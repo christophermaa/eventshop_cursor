@@ -1,0 +1,166 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Cursor Project Rules: Event & Trip Marketplace (Flutter + Supabase)
+
+**Project Version:** Based on Schema v2.2.1 & RLS Implementation
+**Date:** [Current Date]
+
+## 1. Project Overview & Vision
+
+This project is a **Flutter-based mobile and web application** designed as an event and trip marketplace, initially targeting Finland and the Nordics.
+- **Core Goal:** Enable event/trip organizations to market their offerings, sell tickets (with flexible tiers and add-ons), manage attendees, and engage with customers. Users can discover, book, and manage their participation.
+- **Focus:** Real-life experiences, user-friendliness, group trip models.
+- **MVP Scope:** A robust web application is the primary MVP target, with the Flutter codebase structured for future native mobile app (iOS/Android) expansion.
+- **Compliance:** Strict GDPR compliance is mandatory.
+
+## 2. Core Technology Stack
+
+- **Frontend Framework:** Flutter (for Web MVP, then Mobile)
+- **Programming Language:** Dart (with sound null safety)
+- **State Management:** **BLoC / flutter_bloc** package. Strictly adhere to BLoC patterns (Events, States, BLoCs, Repositories).
+- **Routing:** **go_router** package for declarative, type-safe navigation. Use `ShellRoute` for main app structure.
+- **Backend (BaaS):** **Supabase**
+    - Database: PostgreSQL (Schema v2.2.1 as extensively documented, including ENUMs).
+    - Authentication: Supabase Auth (Email/Password, with future potential for Social Logins). Profile creation in `public.profiles` is automated via Auth Hooks/DB Triggers.
+    - Storage: Supabase Storage (for event images, organization logos, user avatars).
+    *   Serverless Logic: **Supabase Edge Functions (Deno/TypeScript)** for:
+        *   Stripe PaymentIntent creation (server-side price validation).
+        *   Stripe Webhook handling (order confirmation, ticket issuance).
+        *   Secure backend operations requiring `service_role` key (e.g., platform admin checks, specific privileged DB interactions).
+    *   Database Functions & Triggers: As documented (for `updated_at`, user setup, organization setup, denormalization like `lowest_ticket_price`).
+- **Payment Gateway:** **Stripe**
+    *   Integration Method: **Payment Intents API with Stripe Elements** (via `flutter_stripe` package) for maximum flexibility and future Stripe Connect compatibility.
+    *   Confirmation: Stripe Webhooks processed by a Supabase Edge Function.
+- **UI Toolkit:** **Material 3 Design System** (`material3: true` in `pubspec.yaml` theme).
+- **Key Utility Packages (Flutter):**
+    *   `supabase_flutter`: Supabase client.
+    *   `flutter_bloc`: State management.
+    *   `provider`: For DI alongside `flutter_bloc` if needed.
+    *   `go_router`: Navigation.
+    *   `equatable`: For BLoC state/event value comparison.
+    *   `intl`: Date, number, currency formatting.
+    *   `http` / `dio`: Calling Supabase Edge Functions.
+    *   `image_picker`: For image uploads (web & mobile).
+    *   `qr_flutter`: Generating QR codes for `issued_tickets`.
+    *   `mobile_scanner` (or similar): For QR code scanning (webcam & mobile camera).
+    *   `flutter_dotenv`: For managing environment variables.
+- **Deployment (Web MVP):** Vercel / Netlify (due to free tiers & CI/CD).
+- **Deployment (Supabase):** Supabase Cloud (target EU region for GDPR).
+
+## 3. Architecture & Design Patterns (Flutter App)
+
+- **State Management (BLoC):**
+    *   Events represent user actions or lifecycle events.
+    *   States represent immutable UI state.
+    *   BLoCs process events, interact with Repositories, emit new states.
+    *   Use `BlocProvider`, `BlocBuilder`, `BlocListener`, `BlocConsumer` appropriately.
+- **Data Layer (Repository Pattern):**
+    *   Repositories abstract data sources (Supabase DB queries, Edge Function calls).
+    *   BLoCs depend on Repositories. Repositories handle direct interaction with `supabase_flutter` client or HTTP clients for Edge Functions.
+- **Navigation (`go_router`):**
+    *   Centralized route configuration.
+    *   Use `ShellRoute` for the main application scaffold (AppBar, potential persistent navigation).
+    *   Implement route guards for authentication and role-based access (e.g., redirecting if not logged in, or if not an org admin trying to access admin panels).
+- **Dependency Injection (DI):** Primarily use `BlocProvider` and `RepositoryProvider`. `get_it` can be considered for non-widget tree dependencies if complexity grows.
+- **Feature-First Directory Structure:**
+    *   `lib/features/authentication/`
+    *   `lib/features/events_discovery/`
+    *   `lib/features/event_details/`
+    *   `lib/features/booking_checkout/`
+    *   `lib/features/user_profile_settings/`
+    *   `lib/features/user_tickets/`
+    *   `lib/features/organization_admin/` (for org-specific admin tools)
+    *   `lib/features/platform_admin/` (for super admin tools)
+    *   `lib/core/` (config, navigation, network, models, core repositories, utility functions, error handling)
+    *   `lib/shared/` (reusable widgets, constants, themes)
+- **Error Handling:** Implement comprehensive error handling. BLoCs should emit error states. UI should display user-friendly messages. Log errors appropriately.
+- **Models:** Define clear Dart data models for all database entities (e.g., `Profile`, `Event`, `Product`, `Order`, `IssuedTicket`). These models should include `fromJson` and `toJson` methods.
+
+## 4. Backend Interaction & Database (Supabase)
+
+- **Client:** Use `supabase_flutter` package.
+- **Security (RLS):** All database tables have Row Level Security (RLS) policies enabled (as extensively documented). RLS is the primary database-level security mechanism. **Application logic must respect and align with these RLS boundaries.**
+    *   Helper SQL functions (`is_platform_super_admin`, `is_org_member_with_role`) are used in RLS policies.
+- **Authentication:** Supabase Auth. User profile creation in `public.profiles` (and `public.user_settings`) is automated by DB triggers/functions called from an Auth Hook (via Edge Function: `on-new-user` calls `sync_auth_user_to_profile`).
+    *   **Onboarding Flow:** A mandatory post-authentication onboarding flow in Flutter collects essential profile details and consents (`terms_accepted_at`, `privacy_policy_accepted_at` in `profiles`). `profiles.onboarding_completed` flag tracks this.
+- **Supabase Edge Functions (TypeScript/Deno):**
+    *   `on-new-user`: Triggered by Auth Hook, calls `sync_auth_user_to_profile` DB function.
+    *   `/create-payment-intent`: Called by Flutter app to initiate Stripe payment. Validates order, creates `orders` (pending), interacts with Stripe API.
+    *   `/stripe-webhooks`: Receives Stripe events (e.g., `payment_intent.succeeded`). Verifies signature, updates `orders` status, triggers `issued_tickets` creation.
+    *   Potential future functions for platform admin checks or privileged operations.
+    *   **Security:** Edge Functions requiring elevated privileges must use Supabase client initialized with `SUPABASE_SERVICE_ROLE_KEY`.
+- **Database Functions & Triggers:**
+    *   `trigger_set_timestamp`: Auto-updates `updated_at` columns.
+    *   `handle_new_profile_create_settings`: Auto-creates `user_settings`.
+    *   `handle_new_organization_setup`: Auto-creates owner in `organization_members` and default "Free Tier" `organization_subscriptions`.
+    *   `update_event_lowest_ticket_price`: Denormalizes `lowest_ticket_price_cents` and `is_free` on `events` table.
+- **Stripe Connect Preparation:** Schema includes `organizations.stripe_account_id`. Initial payment flow uses Payment Intents for single platform account. Future migration to Stripe Connect will involve updating PaymentIntent creation logic in Edge Functions to use `transfer_data` or `on_be_half_of` with the organization's `stripe_account_id`.
+
+## 5. UI/UX Principles & Style Guide (Flutter App)
+
+- **Framework:** Material 3 components and principles.
+- **Aesthetic:** Clean, functional, minimalist Nordic-inspired design. Prioritize whitespace, readability, clarity.
+- **Responsiveness:** All UI must be responsive and adapt gracefully between web (MVP) and mobile (future). Use `LayoutBuilder`, `MediaQuery`, `Wrap`, `Expanded`, `Flex`, etc.
+- **Color Palette:** (As previously defined: Light Grey/Off-White base, Dark Grey text, Muted Blue/Green primary action, potential Terracotta accent). Define these in Flutter `ThemeData`.
+- **Typography:** Clean sans-serif (`Inter`, `Lato`, `Nunito Sans` via `google_fonts` package). Clear type scale using Material 3 defaults. Generous line height.
+- **User Feedback:** Implement clear loading states (`CircularProgressIndicator`), error messages (`SnackBar`, inline text, dialogs), success confirmations. Ensure interactive elements have visual feedback.
+- **Accessibility (A11y):** Use semantic labels (`Semantics` widget), ensure sufficient color contrast, support screen readers where possible.
+- **User Settings:** Implement hybrid approach for user settings (local cache for speed, server sync for persistence via `user_settings` table).
+
+## 6. Key Features & Logic Considerations (Highlights)
+
+- **Event & Product Display:** Fetch and display `events` with their details (conditional joins for `trip_details`, `concert_details`, `itinerary_items`). Display associated `products` (tickets, add-ons) with pricing and availability.
+- **Participant Custom Fields:** `participant_custom_field_definitions` allow orgs to define forms. Flutter app must render these forms dynamically and submit `participant_custom_field_values`.
+- **Group Bookings:** `order_groups` table supports this. UI needs to allow lead booker to manage group, and orders can be linked.
+- **Add-on Logic:**
+    *   Event-wide add-ons (`products.parent_product_id IS NULL`).
+    *   Ticket-specific add-ons (`products.parent_product_id` links to base ticket product).
+    *   Display available add-ons contextually.
+- **Verification (QR Codes):**
+    *   `issued_tickets` stores unique `qr_code_data`.
+    *   `products.requires_separate_verification_qr` flag determines if an add-on gets its own scannable QR. Hybrid approach.
+    *   Flutter UI to display QR codes from `issued_tickets`.
+    *   Admin UI (Flutter) to scan QR codes and call backend to verify/update `issued_tickets.status`.
+- **Organization Admin Panel:**
+    *   Accessible only to users with appropriate roles in `organization_members`.
+    *   UI for CRUD on `events`, `products`, `participant_custom_field_definitions`, `promo_codes`.
+    *   View sales, attendees, manage organization members.
+    *   Access controlled by RLS and backend API authorization checks (role + plan features from `organization_subscriptions` -> `plan_features`).
+- **Platform Super Admin:** Access via highly secured backend check (`is_platform_super_admin` helper, called by Edge Function). Dedicated UI for managing `plans`, `categories`, etc.
+
+## 7. Security & GDPR
+
+- **RLS:** Enforced on all tables (see detailed RLS documentation).
+- **API Authorization:** Backend API endpoints must validate user authentication, organization membership, roles, and plan feature limits *in addition* to RLS.
+- **Input Validation:** Validate all user inputs on client-side (basic) and server-side (thoroughly, e.g., using Zod in Edge Functions).
+- **Secrets Management:** `SUPABASE_SERVICE_ROLE_KEY`, Stripe Secret Keys, Webhook Secrets MUST be stored securely as environment variables/secrets in Supabase (for Edge Functions) and Vercel/Netlify (for potential future Next.js admin panel or other backend services). **Never commit to repository or expose to client.**
+- **HTTPS:** Enforced by Supabase and hosting providers.
+- **GDPR:**
+    *   Collect explicit consent (`profiles.terms_accepted_at`, `privacy_policy_accepted_at`, `user_settings.marketing_consent`, `user_settings.data_processing_for_personalization`).
+    *   Data minimization.
+    *   Mechanisms for data access, rectification, and deletion requests (e.g., `profiles.deletion_requested_at`).
+    *   Use EU region for Supabase.
+    *   Clear Privacy Policy and Terms of Service accessible in-app.
+
+## 8. Code Style & Quality (Dart/Flutter)
+
+- **Effective Dart:** Follow guidelines from [dart.dev/effective-dart](https://dart.dev/effective-dart).
+- **Linting:** Use strict linting rules (`analysis_options.yaml`).
+- **Formatting:** Use `dart format`.
+- **Null Safety:** Utilize sound null safety thoroughly.
+- **Immutability:** Prefer immutable classes for models and BLoC states (e.g., using `@immutable` annotation or packages like `freezed`).
+- **Widget Structure:** Keep widgets small and focused. Extract reusable components into `shared/widgets`.
+- **Comments:** Add `///` DartDoc comments for public APIs (classes, methods, BLoCs, states, events). Use `//` for explaining complex or non-obvious inline logic.
+- **Testing:** Aim for good test coverage (unit tests for BLoCs/Repositories, widget tests for UI components).
+
+## 9. Future-Proofing Considerations (Post-MVP)
+
+- Audit Logging, Background Job Processing, Advanced Search (MeiliSearch/Typesense/Algolia), API Versioning, Advanced Analytics, Deeper i18n for content, Realtime features.
+- These are not for MVP but the current architecture (especially decoupled services and database schema) provides a good base for integrating them later.
+
+---
+
+This comprehensive ruleset should provide a strong contextual foundation for AI-assisted development, ensuring consistency with the architectural decisions, best practices, and security considerations we've established.

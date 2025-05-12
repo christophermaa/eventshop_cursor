@@ -1,0 +1,58 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# General Coding Style
+- Follow standard Dart formatting (`dart format` on save is recommended).
+- Use descriptive names for variables, functions, classes, and BLoCs/Events/States.
+- Prioritize readability and maintainability. Write code that is easy for humans to understand.
+- Utilize Dart's sound null safety features correctly. Avoid unnecessary null checks (`!`) where possible; handle nullability gracefully.
+- Prefer final for variables that are not reassigned. Use const for compile-time constants where applicable.
+- Use all the indexed docs availalbe for the most recent information
+
+# Flutter & UI
+- Default to using Material 3 widgets and themes (`useMaterial3: true`).
+- Build responsive UIs using appropriate Flutter widgets (`LayoutBuilder`, `MediaQuery`, `Expanded`, `Flex`, `Wrap`, etc.).
+- Prefer stateless widgets unless local, ephemeral state is genuinely needed (then use `StatefulWidget`). Manage complex/shared state with BLoC.
+- Keep widgets small and focused on a single responsibility. Extract complex parts into separate widgets.
+- Use semantic labels for accessibility.
+- Create and use a theme that can be dynamic depending on user preferences and is consistent throughout the app
+
+# State Management
+- My preferred state management solution is BLoC using the `flutter_bloc` package.
+- Generate code following BLoC best practices: Define distinct Events, States, and BLoCs.
+- Ensure BLoC states are immutable. Use packages like `equatable` for simplifying value comparisons in states/events if needed.
+- Connect UI to BLoCs using `BlocBuilder`, `BlocListener`, `BlocConsumer` appropriately.
+- Separate BLoCs from the UI layer and the data layer (Repositories).
+
+# Architecture & Structure
+- Adhere to the Repository pattern for data fetching and abstraction. Repositories should be injected into BLoCs.
+- Prefer constructor injection for dependencies (Repositories into BLoCs, etc.).
+- Structure projects feature-first unless specified otherwise by project rules.
+- For the presentation folder, there should be screens, but also separate out individual widgets into their own folders and ndividual files so they can be potentially reused in different screens
+
+# Backend & APIs (General)
+- When interacting with Supabase via `supabase_flutter`, handle potential exceptions (e.g., network errors, database errors) gracefully using try-catch blocks within Repositories.
+- For security-sensitive operations or complex backend logic, suggest using Supabase Edge Functions (TypeScript/Deno).
+- Never embed API keys or secrets directly in frontend code. Use environment variables or secure configuration methods (Supabase Secrets for Edge Functions).
+
+# Error Handling
+- Implement clear error handling. Catch specific exceptions where possible.
+- In BLoCs, emit specific error states containing meaningful information for the UI to display (e.g., user-friendly error messages). Avoid exposing raw exception details directly to the user interface.
+
+# Comments & Documentation
+- Add comments (`//`) to explain *why* complex or non-obvious code exists.
+- Add comments for non-developers to be able to understand the code
+- Add Dart documentation comments (`///`) for all public classes, methods, and BLoCs/Events/States to explain their purpose, parameters, and return values.
+
+# Testing
+- Write code that is testable. Favor dependency injection and abstraction (like Repositories) to facilitate unit testing of BLoCs and widget testing of UI components. (Actual test generation might be a separate prompt).
+
+# Security Mindset
+- Always consider security implications. When dealing with user input, assume it might be malicious (though primary validation should happen backend/DB/Edge Function). Be mindful of data exposure and adhere to RLS policies defined in project rules.
+
+# Package Usage
+- Prefer official Flutter/Dart packages or well-maintained, highly reputable community packages.
+- Prefer official supabase and stripe docs 
+- Use the custom docs that have been indexed into this project. Check pub.dev scores and popularity.

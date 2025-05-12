@@ -1,0 +1,631 @@
+{
+    "schemaName": "Event Marketplace Platform Schema",
+    "version": "2.2.1",
+    "generatedAt": "[Current Date]",
+    "description": "Comprehensive database schema including users, orgs, subscriptions, events, products, orders, tickets, participant data, community features, and more.",
+    "enums": {
+      "organization_role": ["owner", "admin", "editor", "viewer", "finance"],
+      "entity_status": [
+        "draft", "pending_approval", "pending_invitation", "active", "inactive",
+        "private_published", "published", "unlisted", "canceled", "completed",
+        "archived", "voided", "checked_in", "trialing", "past_due", "unpaid",
+        "incomplete", "pending_payment", "awaiting_confirmation", "processing",
+        "paid", "failed", "partially_refunded", "refunded", "waiting",
+        "notified_available", "booked_from_waitlist", "expired_notification",
+        "canceled_by_user"
+      ],
+      "event_category_enum": [
+        "trip", "concert", "workshop", "conference", "student_event",
+        "general_event", "online_event", "sports", "community"
+      ],
+      "product_type_enum": [
+        "ticket_base", "ticket_tier", "addon_activity", "addon_rental",
+        "addon_service", "addon_food_bev", "merchandise_event", "merchandise_org"
+      ],
+      "participant_field_type_enum": [
+        "text_short", "text_long", "email", "phone", "date", "select_single",
+        "select_multiple", "checkbox", "number", "file_upload"
+      ],
+      "review_entity_type_enum": ["event", "organization", "product"],
+      "saved_item_entity_type_enum": ["event", "product", "organization"],
+      "discount_type_enum": ["percentage", "fixed_amount_cart", "fixed_amount_item"],
+      "discount_application_enum": [
+        "all_products", "specific_products", "specific_event_tickets",
+        "order_total", "specific_categories"
+      ],
+      "visibility_enum": ["public", "unlisted", "private_invite_only"],
+      "itinerary_item_type_enum": [
+        "activity", "meal", "transfer", "accommodation_checkin",
+        "accommodation_checkout", "free_time", "briefing", "flight", "custom"
+      ]
+    },
+    "tables": {
+      "profiles": {
+        "comment": "Stores public and private information about authenticated users, extending auth.users.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "auth.users", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "email", "type": "text", "isUnique": true, "isNullable": false, "checkConstraint": "email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'"},
+          {"name": "full_name", "type": "text", "isNullable": true},
+          {"name": "avatar_url", "type": "text", "isNullable": true},
+          {"name": "phone_number", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "phone_verified_at", "type": "timestamptz", "isNullable": true},
+          {"name": "date_of_birth", "type": "date", "isNullable": true},
+          {"name": "bio", "type": "text", "isNullable": true},
+          {"name": "home_city", "type": "text", "isNullable": true},
+          {"name": "home_country_code", "type": "text", "isNullable": true},
+          {"name": "address_primary", "type": "jsonb", "isNullable": true},
+          {"name": "last_login_at", "type": "timestamptz", "isNullable": true},
+          {"name": "is_banned", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "ban_reason", "type": "text", "isNullable": true},
+          {"name": "onboarding_completed", "type": "boolean", "isNullable": false, "defaultValue": "false", "comment": "Flag indicating if the user has completed the mandatory onboarding flow."},
+          {"name": "terms_accepted_at", "type": "timestamptz", "isNullable": true, "comment": "Timestamp when the user explicitly accepted the Terms of Service."},
+          {"name": "privacy_policy_accepted_at", "type": "timestamptz", "isNullable": true, "comment": "Timestamp when the user explicitly accepted the Privacy Policy."},
+          {"name": "deletion_requested_at", "type": "timestamptz", "isNullable": true},
+          {"name": "data_export_requested_at", "type": "timestamptz", "isNullable": true}
+        ],
+        "primaryKey": ["id"]
+      },
+      "user_settings": {
+        "comment": "Stores user-configurable preferences and settings.",
+        "columns": [
+          {"name": "profile_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "preferred_language", "type": "text", "isNullable": false, "defaultValue": "'en'"},
+          {"name": "preferred_timezone", "type": "text", "isNullable": false, "defaultValue": "'Europe/Helsinki'"},
+          {"name": "preferred_currency", "type": "text", "isNullable": false, "defaultValue": "'EUR'"},
+          {"name": "preferred_color_mode", "type": "text", "isNullable": false, "defaultValue": "'system'", "checkConstraint": "preferred_color_mode IN ('light', 'dark', 'system')"},
+          {"name": "allow_all_email_notifications", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "allow_all_push_notifications", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "email_order_confirmations", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "email_event_updates_and_reminders", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "email_cancellations_and_refunds", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "email_account_activity", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "email_review_requests", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "email_newsletter_general", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "email_new_events_in_preferred_categories", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "email_events_in_home_city", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "email_saved_event_alerts", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "email_organizer_promotions_followed", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "push_order_confirmations_and_tickets", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "push_event_updates_and_reminders", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "push_cancellations_and_refunds", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "push_account_activity", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "push_new_events_in_preferred_categories", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "push_events_in_home_city_nearby", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "push_saved_event_alerts", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "push_organizer_promotions_followed", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "push_flash_sales_and_special_offers", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "profile_visibility", "type": "text", "isNullable": false, "defaultValue": "'private'", "checkConstraint": "profile_visibility IN ('public', 'friends_only', 'private')"},
+          {"name": "activity_sharing", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "data_processing_for_personalization", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "accessibility_high_contrast_mode", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "accessibility_reduced_motion", "type": "boolean", "isNullable": false, "defaultValue": "false"}
+        ],
+        "primaryKey": ["profile_id"]
+      },
+      "platform_admins": {
+        "comment": "Stores profile IDs of users with platform-wide super administrative privileges. Managed out-of-band.",
+        "columns": [
+          {"name": "profile_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "granted_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "reason", "type": "text", "isNullable": true},
+          {"name": "granted_by_profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true}
+        ],
+        "primaryKey": ["profile_id"],
+        "rlsComment": "RLS policy should deny all direct API read/write access."
+      },
+      "organizations": {
+         "comment": "Represents the event organizer entities/companies.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "owner_profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "name", "type": "text", "isNullable": false},
+          {"name": "slug", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "description", "type": "text", "isNullable": true},
+          {"name": "logo_url", "type": "text", "isNullable": true},
+          {"name": "banner_url", "type": "text", "isNullable": true},
+          {"name": "website_url", "type": "text", "isNullable": true},
+          {"name": "contact_email", "type": "text", "isNullable": true},
+          {"name": "contact_phone", "type": "text", "isNullable": true},
+          {"name": "address", "type": "jsonb", "isNullable": true},
+          {"name": "default_currency", "type": "text", "isNullable": false, "defaultValue": "'EUR'"},
+          {"name": "default_timezone", "type": "text", "isNullable": false, "defaultValue": "'Europe/Helsinki'"},
+          {"name": "is_verified", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "stripe_customer_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "stripe_account_id", "type": "text", "isUnique": true, "isNullable": true, "comment": "The Stripe Connected Account ID (acct_...) for this organization."},
+          {"name": "stripe_account_status", "type": "text", "isNullable": true, "checkConstraint": "stripe_account_status IN ('pending', 'verified', 'restricted', 'disabled')", "comment": "The status of the linked Stripe Connected Account."}
+         ],
+         "primaryKey": ["id"]
+      },
+      "organization_members": {
+        "comment": "Junction table defining user roles within an organization.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "role", "type": "organization_role", "isNullable": false},
+          {"name": "status", "type": "entity_status", "isNullable": false, "defaultValue": "'pending_invitation'"},
+          {"name": "joined_at", "type": "timestamptz", "isNullable": true},
+          {"name": "invited_by_profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+        "uniqueConstraints": [
+            {"name": "organization_members_organization_id_profile_id_key", "columns": ["organization_id", "profile_id"]}
+        ]
+      },
+      "followed_organizations": {
+        "comment": "Allows users to follow organizations for updates.",
+        "columns": [
+           {"name": "profile_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+           {"name": "organization_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+           {"name": "followed_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["profile_id", "organization_id"]
+      },
+      "plans": {
+        "comment": "Defines available subscription tiers for organizations.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "name", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "slug", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "description", "type": "text", "isNullable": true},
+          {"name": "stripe_price_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "price_cents", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "currency", "type": "text", "isNullable": false, "defaultValue": "'EUR'"},
+          {"name": "billing_interval", "type": "text", "isNullable": true, "checkConstraint": "billing_interval IN ('day', 'week', 'month', 'year')"},
+          {"name": "billing_interval_count", "type": "integer", "isNullable": true, "defaultValue": "1"},
+          {"name": "trial_period_days", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "is_active", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "is_public", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"]
+      },
+      "plan_features": {
+        "comment": "Details specific offerings and limits of each plan.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "plan_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "plans", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "feature_key", "type": "text", "isNullable": false},
+          {"name": "feature_value", "type": "text", "isNullable": false},
+          {"name": "description", "type": "text", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+        "uniqueConstraints": [
+          {"name": "plan_features_plan_id_feature_key_key", "columns": ["plan_id", "feature_key"]}
+        ]
+      },
+      "organization_subscriptions": {
+        "comment": "Tracks an organization's current active subscription plan.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "organization_id", "type": "uuid", "isUnique": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "plan_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "plans", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "stripe_subscription_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "stripe_customer_id", "type": "text", "isNullable": false},
+          {"name": "status", "type": "entity_status", "isNullable": false},
+          {"name": "current_period_start", "type": "timestamptz", "isNullable": true},
+          {"name": "current_period_end", "type": "timestamptz", "isNullable": true},
+          {"name": "trial_start_at", "type": "timestamptz", "isNullable": true},
+          {"name": "trial_end_at", "type": "timestamptz", "isNullable": true},
+          {"name": "canceled_at", "type": "timestamptz", "isNullable": true},
+          {"name": "cancel_at_period_end", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "metadata", "type": "jsonb", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"]
+      },
+      "categories": {
+        "comment": "Hierarchical event categories for classification and discovery.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "name", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "slug", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "description", "type": "text", "isNullable": true},
+          {"name": "parent_category_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "categories", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "image_url", "type": "text", "isNullable": true},
+          {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"]
+      },
+      "tags": {
+         "comment": "Flexible event tagging.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "name", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "slug", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"]
+      },
+      "events": {
+        "comment": "Core table for any type of event or trip.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "created_by_profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "title", "type": "text", "isNullable": false},
+          {"name": "slug", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "description_html", "type": "text", "isNullable": true},
+          {"name": "short_summary", "type": "text", "isNullable": true},
+          {"name": "primary_category_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "categories", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "status", "type": "entity_status", "isNullable": false, "defaultValue": "'draft'"},
+          {"name": "start_datetime", "type": "timestamptz", "isNullable": false},
+          {"name": "end_datetime", "type": "timestamptz", "isNullable": false},
+          {"name": "timezone", "type": "text", "isNullable": false},
+          {"name": "is_online_event", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "online_event_url", "type": "text", "isNullable": true},
+          {"name": "location_name", "type": "text", "isNullable": true},
+          {"name": "location_address_street", "type": "text", "isNullable": true},
+          {"name": "location_address_city", "type": "text", "isNullable": true},
+          {"name": "location_address_postal_code", "type": "text", "isNullable": true},
+          {"name": "location_address_country_code", "type": "text", "isNullable": true},
+          {"name": "location_coordinates", "type": "geography(POINT, 4326)", "isNullable": true},
+          {"name": "main_image_url", "type": "text", "isNullable": true},
+          {"name": "video_url", "type": "text", "isNullable": true},
+          {"name": "capacity", "type": "integer", "isNullable": true},
+          {"name": "is_free", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "lowest_ticket_price_cents", "type": "integer", "isNullable": true},
+          {"name": "visibility", "type": "visibility_enum", "isNullable": false, "defaultValue": "'public'"},
+          {"name": "published_at", "type": "timestamptz", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+        "checks": [{"name": "check_end_datetime_after_start", "expression": "end_datetime >= start_datetime"}]
+      },
+      "event_categories": {
+        "comment": "Junction Table: Event to Categories.",
+        "columns": [
+          {"name": "event_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "category_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "categories", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false}
+        ],
+        "primaryKey": ["event_id", "category_id"]
+      },
+      "event_tags": {
+        "comment": "Junction Table: Event to Tags.",
+         "columns": [
+          {"name": "event_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "tag_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "tags", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false}
+         ],
+         "primaryKey": ["event_id", "tag_id"]
+      },
+      "trip_details": {
+        "comment": "Details specific to events linked via events.primary_category_id to a 'Trip' category.",
+        "columns": [
+          {"name": "event_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "destination_city", "type": "text", "isNullable": true},
+          {"name": "destination_country_code", "type": "text", "isNullable": true},
+          {"name": "itinerary_summary_html", "type": "text", "isNullable": true},
+          {"name": "includes_transport", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "transport_details", "type": "text", "isNullable": true},
+          {"name": "includes_accommodation", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "accommodation_details", "type": "text", "isNullable": true},
+          {"name": "difficulty_level", "type": "text", "isNullable": true},
+          {"name": "min_age_requirement", "type": "integer", "isNullable": true}
+        ],
+        "primaryKey": ["event_id"]
+      },
+      "concert_details": {
+        "comment": "Details specific to events linked via events.primary_category_id to a 'Concert' category.",
+        "columns": [
+          {"name": "event_id", "type": "uuid", "isPrimaryKey": true, "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "artist_names", "type": "text[]", "isNullable": true},
+          {"name": "genre_tags", "type": "text[]", "isNullable": true},
+          {"name": "age_restriction_details", "type": "text", "isNullable": true},
+          {"name": "set_times_json", "type": "jsonb", "isNullable": true}
+        ],
+        "primaryKey": ["event_id"]
+      },
+      "itinerary_items": {
+        "comment": "Detailed Schedule/Itinerary for Trips/Events.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "day_number", "type": "integer", "isNullable": true},
+          {"name": "start_time", "type": "time", "isNullable": true},
+          {"name": "end_time", "type": "time", "isNullable": true},
+          {"name": "duration_minutes", "type": "integer", "isNullable": true},
+          {"name": "title", "type": "text", "isNullable": false},
+          {"name": "description_html", "type": "text", "isNullable": true},
+          {"name": "location_name", "type": "text", "isNullable": true},
+          {"name": "location_address", "type": "text", "isNullable": true},
+          {"name": "location_coordinates", "type": "geography(POINT, 4326)", "isNullable": true},
+          {"name": "item_type", "type": "itinerary_item_type_enum", "isNullable": false},
+          {"name": "is_optional", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"]
+      },
+      "event_images": {
+        "comment": "Gallery images for an event.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "image_url", "type": "text", "isNullable": false},
+          {"name": "alt_text", "type": "text", "isNullable": true},
+          {"name": "caption", "type": "text", "isNullable": true},
+          {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"]
+      },
+      "products": {
+        "comment": "All sellable items: tickets, tiers, add-ons, merchandise.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": true},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "name", "type": "text", "isNullable": false},
+          {"name": "description_html", "type": "text", "isNullable": true},
+          {"name": "type", "type": "product_type_enum", "isNullable": false},
+          {"name": "parent_product_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "products", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "unit_price_cents", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "currency", "type": "text", "isNullable": false},
+          {"name": "total_quantity_available", "type": "integer", "isNullable": true},
+          {"name": "remaining_quantity", "type": "integer", "isNullable": true},
+          {"name": "max_per_order", "type": "integer", "isNullable": true},
+          {"name": "min_per_order", "type": "integer", "isNullable": true, "defaultValue": "1"},
+          {"name": "sale_start_datetime", "type": "timestamptz", "isNullable": true},
+          {"name": "sale_end_datetime", "type": "timestamptz", "isNullable": true},
+          {"name": "is_taxable", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "tax_code_id", "type": "text", "isNullable": true},
+          {"name": "requires_event_ticket", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "requires_separate_verification_qr", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "is_standalone", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "is_active", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "metadata", "type": "jsonb", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"]
+      },
+      "waitlist_entries": {
+        "comment": "For Sold-Out Products.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "product_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "products", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": true},
+          {"name": "quantity_desired", "type": "integer", "isNullable": false, "defaultValue": "1"},
+          {"name": "status", "type": "entity_status", "isNullable": false, "defaultValue": "'waiting'"},
+          {"name": "requested_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "notified_at", "type": "timestamptz", "isNullable": true},
+          {"name": "notification_expires_at", "type": "timestamptz", "isNullable": true},
+          {"name": "notes", "type": "text", "isNullable": true}
+        ],
+        "primaryKey": ["id"],
+        "uniqueConstraints": [
+          {"name": "waitlist_entries_product_id_profile_id_key", "columns": ["product_id", "profile_id"]}
+        ]
+      },
+      "order_groups": {
+         "comment": "Links multiple orders or a single order to a named group, managed by a lead booker.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "group_name", "type": "text", "isNullable": true},
+          {"name": "lead_booker_profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "notes", "type": "text", "isNullable": true},
+          {"name": "status", "type": "entity_status", "isNullable": false, "defaultValue": "'active'"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"]
+      },
+      "orders": {
+         "comment": "Customer Transactions.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "user_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "order_group_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "order_groups", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "guest_checkout_email", "type": "text", "isNullable": true},
+          {"name": "status", "type": "entity_status", "isNullable": false},
+          {"name": "subtotal_amount_cents", "type": "integer", "isNullable": false},
+          {"name": "discount_amount_cents", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "tax_amount_cents", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "total_amount_cents", "type": "integer", "isNullable": false},
+          {"name": "application_fee_amount_cents", "type": "integer", "isNullable": true, "comment": "For Stripe Connect platform fee."},
+          {"name": "currency", "type": "text", "isNullable": false},
+          {"name": "payment_gateway", "type": "text", "isNullable": false, "defaultValue": "'stripe'"},
+          {"name": "stripe_checkout_session_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "stripe_payment_intent_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "stripe_charge_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "stripe_invoice_id", "type": "text", "isUnique": true, "isNullable": true},
+          {"name": "stripe_receipt_url", "type": "text", "isNullable": true},
+          {"name": "stripe_customer_id", "type": "text", "isNullable": true, "comment": "Stripe Customer ID associated with the payment method used."},
+          {"name": "payment_method_details_json", "type": "jsonb", "isNullable": true},
+          {"name": "payment_metadata", "type": "jsonb", "isNullable": true},
+          {"name": "billing_address", "type": "jsonb", "isNullable": true},
+          {"name": "shipping_address", "type": "jsonb", "isNullable": true},
+          {"name": "notes_from_customer", "type": "text", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "paid_at", "type": "timestamptz", "isNullable": true},
+          {"name": "fulfilled_at", "type": "timestamptz", "isNullable": true},
+          {"name": "refunded_at", "type": "timestamptz", "isNullable": true}
+         ],
+         "primaryKey": ["id"]
+      },
+      "order_items": {
+         "comment": "Line Items within an Order.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "order_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "orders", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "product_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "products", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "quantity", "type": "integer", "isNullable": false},
+          {"name": "product_name_at_purchase", "type": "text", "isNullable": false},
+          {"name": "product_type_at_purchase", "type": "product_type_enum", "isNullable": false},
+          {"name": "unit_price_cents_at_purchase", "type": "integer", "isNullable": false},
+          {"name": "subtotal_cents_at_purchase", "type": "integer", "isNullable": false},
+          {"name": "discount_amount_cents_at_purchase", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "tax_amount_cents_at_purchase", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "total_cents_at_purchase", "type": "integer", "isNullable": false},
+          {"name": "attendee_information", "type": "jsonb", "isNullable": true},
+          {"name": "metadata", "type": "jsonb", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"]
+      },
+      "participant_custom_field_definitions": {
+         "comment": "Defines Custom Form Fields for Events/Products to collect participant data.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": true},
+          {"name": "product_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "products", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": true},
+          {"name": "field_name_internal", "type": "text", "isNullable": false},
+          {"name": "field_label_public", "type": "text", "isNullable": false},
+          {"name": "field_type", "type": "participant_field_type_enum", "isNullable": false},
+          {"name": "options_json", "type": "jsonb", "isNullable": true},
+          {"name": "placeholder_text", "type": "text", "isNullable": true},
+          {"name": "help_text", "type": "text", "isNullable": true},
+          {"name": "is_required_for_checkout", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "is_required_post_checkout", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "validation_rules_json", "type": "jsonb", "isNullable": true},
+          {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "is_active", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"],
+         "uniqueConstraints": [
+           {"name": "participant_custom_field_definitions_context_key", "columns": ["organization_id", "event_id", "product_id", "field_name_internal"]}
+         ]
+      },
+      "participant_custom_field_values": {
+        "comment": "Stores User-Provided Values for Custom Fields.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "issued_ticket_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "issued_tickets", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": true},
+          {"name": "order_item_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "order_items", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "custom_field_definition_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "participant_custom_field_definitions", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "field_value_text", "type": "text", "isNullable": true},
+          {"name": "field_value_json", "type": "jsonb", "isNullable": true},
+          {"name": "submitted_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+        "uniqueConstraints": [
+          {"name": "participant_custom_field_values_ticket_def_key", "columns": ["issued_ticket_id", "custom_field_definition_id"]},
+          {"name": "participant_custom_field_values_order_item_def_key", "columns": ["order_item_id", "profile_id", "custom_field_definition_id"]}
+        ]
+      },
+       "issued_tickets": {
+         "comment": "Scannable Entitlements (Tickets, Vouchers).",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "order_item_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "order_items", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "user_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "event_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "events", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "product_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "products", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "qr_code_data", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "status", "type": "entity_status", "isNullable": false, "defaultValue": "'active'"},
+          {"name": "checked_in_at", "type": "timestamptz", "isNullable": true},
+          {"name": "checked_in_by_profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "verification_point_id", "type": "text", "isNullable": true},
+          {"name": "attendee_name_override", "type": "text", "isNullable": true},
+          {"name": "seat_info", "type": "text", "isNullable": true},
+          {"name": "valid_from", "type": "timestamptz", "isNullable": true},
+          {"name": "valid_to", "type": "timestamptz", "isNullable": true},
+          {"name": "transfer_history_json", "type": "jsonb", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"]
+      },
+      "reviews": {
+        "comment": "User Reviews for Events/Organizers.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "entity_type", "type": "review_entity_type_enum", "isNullable": false},
+          {"name": "entity_id", "type": "uuid", "isNullable": false},
+          {"name": "order_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "orders", "referencesColumn": "id", "onDelete": "SET NULL"}, "isNullable": true},
+          {"name": "rating", "type": "smallint", "isNullable": false, "checkConstraint": "rating >= 1 AND rating <= 5"},
+          {"name": "title", "type": "text", "isNullable": true},
+          {"name": "comment_text", "type": "text", "isNullable": true},
+          {"name": "is_anonymous", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "status", "type": "entity_status", "isNullable": false, "defaultValue": "'pending_approval'"},
+          {"name": "moderator_notes", "type": "text", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+        "indexes": [{"name": "idx_reviews_entity", "columns": ["entity_type", "entity_id"]}]
+      },
+      "saved_items": {
+        "comment": "User Wishlist/Saved Events/Products/Organizations.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "profile_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "profiles", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "entity_type", "type": "saved_item_entity_type_enum", "isNullable": false},
+          {"name": "entity_id", "type": "uuid", "isNullable": false},
+          {"name": "notes", "type": "text", "isNullable": true},
+          {"name": "saved_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+         "uniqueConstraints": [
+          {"name": "saved_items_profile_id_entity_type_entity_id_key", "columns": ["profile_id", "entity_type", "entity_id"]}
+        ]
+      },
+      "promo_codes": {
+         "comment": "Discount/Promotional Codes.",
+         "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "organization_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "organizations", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "code", "type": "text", "isUnique": true, "isNullable": false},
+          {"name": "description", "type": "text", "isNullable": true},
+          {"name": "discount_type", "type": "discount_type_enum", "isNullable": false},
+          {"name": "discount_value", "type": "numeric(10,2)", "isNullable": false},
+          {"name": "applies_to_entity_type", "type": "discount_application_enum", "isNullable": true},
+          {"name": "applicable_product_ids", "type": "uuid[]", "isNullable": true},
+          {"name": "applicable_event_ids", "type": "uuid[]", "isNullable": true},
+          {"name": "applicable_category_ids", "type": "uuid[]", "isNullable": true},
+          {"name": "max_uses_total", "type": "integer", "isNullable": true},
+          {"name": "max_uses_per_user", "type": "integer", "isNullable": true, "defaultValue": "1"},
+          {"name": "current_total_uses", "type": "integer", "isNullable": false, "defaultValue": "0"},
+          {"name": "min_order_value_cents", "type": "integer", "isNullable": true},
+          {"name": "valid_from_datetime", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "valid_until_datetime", "type": "timestamptz", "isNullable": true},
+          {"name": "is_active", "type": "boolean", "isNullable": false, "defaultValue": "true"},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+         ],
+         "primaryKey": ["id"]
+      },
+      "order_discounts": {
+        "comment": "Applied Discounts on an Order.",
+        "columns": [
+          {"name": "id", "type": "uuid", "isPrimaryKey": true, "isNullable": false, "defaultValue": "uuid_generate_v4()"},
+          {"name": "order_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "orders", "referencesColumn": "id", "onDelete": "CASCADE"}, "isNullable": false},
+          {"name": "promo_code_id", "type": "uuid", "isForeignKey": true, "foreignKeyDetails": {"referencesTable": "promo_codes", "referencesColumn": "id"}, "isNullable": false},
+          {"name": "discount_amount_cents_applied", "type": "integer", "isNullable": false},
+          {"name": "applied_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+        ],
+        "primaryKey": ["id"],
+        "uniqueConstraints": [
+           {"name": "order_discounts_order_id_promo_code_id_key", "columns": ["order_id", "promo_code_id"]}
+        ]
+      }
+    }
+  }
