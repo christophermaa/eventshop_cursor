@@ -25,8 +25,9 @@ class AppConstants {
   static const Duration shortAnimationDuration = Duration(milliseconds: 150);
 
   // --- Responsive Breakpoints ---
-  static const double mobileBreakpoint = 600; // Max width for mobile layout (BottomNavigationBar)
-  static const double tabletBreakpoint = 900; // Max width for tablet layout (NavigationRail)
+  static const double mobileBreakpoint = 700.0; // Max width for mobile layout (BottomNavigationBar)
+  static const double tabletBreakpoint = 700.0; // Max width for tablet layout (NavigationRail)
+  static const double desktopBreakpoint = 1100.0; // Min width for desktop-specific layout (e.g., adaptive AppBar with search)
   // Above tabletBreakpoint can be considered desktop (potentially different nav)
 
   // --- Storage Keys (for SharedPreferences or SecureStorage) ---

@@ -1,50 +1,121 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/config/app_constants.dart';
+import '../../../core/navigation/route_names.dart';
+import '../fields/search_bar_widget.dart'; // Import the new SearchBarWidget
 
-/// A custom AppBar widget that can be used across different screens.
-/// It applies Material 3 design principles and uses the app's theme.
+/// An adaptive AppBar that changes layout for mobile vs. tablet/desktop.
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String? titleText;
-  final Widget? titleWidget;
-  final List<Widget>? actions;
-  final Widget? leading;
-  final bool centerTitle;
-  final Color? backgroundColor;
-  final Color? foregroundColor; // For icons and title text
-  final double? elevation;
-  final double? scrolledUnderElevation; // M3 specific for elevation on scroll
+  final String? mobileTitleText; // Title for mobile view
+  final VoidCallback? onMenuPressed;
+  final bool showMobileTitle;
+  // TODO: Add controller and callbacks for SearchBarWidget if needed at this level
 
   const CustomAppBar({
     super.key,
-    this.titleText,
-    this.titleWidget,
-    this.actions,
-    this.leading,
-    this.centerTitle = false, // Default for Material 3 is often false (start-aligned)
-    this.backgroundColor,
-    this.foregroundColor,
-    this.elevation,
-    this.scrolledUnderElevation,
-  }) : assert(titleText == null || titleWidget == null, 'Cannot provide both titleText and titleWidget.');
+    this.mobileTitleText,
+    this.onMenuPressed,
+    this.showMobileTitle = true, // Default to true, screen can make it scroll-dependent
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final appBarTheme = theme.appBarTheme;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isMobile = screenWidth < AppConstants.mobileBreakpoint;
+
+    Widget titleWidget;
+    List<Widget> actions = [];
+
+    // Leading menu button is common
+    Widget leading = IconButton(
+      icon: const Icon(Icons.menu),
+      onPressed: onMenuPressed,
+      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+    );
+
+    if (isMobile) {
+      // --- Mobile Layout ---
+      titleWidget = showMobileTitle && mobileTitleText != null
+          ? Text(mobileTitleText!)
+          : const SizedBox.shrink();
+      
+      actions.addAll([
+        IconButton(
+          icon: const Icon(Icons.favorite_border),
+          tooltip: 'Favorites',
+          onPressed: () {
+            // TODO: Navigate to Favorites or show message
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Favorites not implemented yet.')),
+            );
+          },
+        ),
+        IconButton(
+          icon: const Icon(Icons.shopping_cart_outlined),
+          tooltip: 'Cart',
+          onPressed: () => context.go(RouteNames.bookingCart),
+        ),
+      ]);
+    } else {
+      // --- Tablet/Desktop Layout ---
+      titleWidget = Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppConstants.defaultPadding),
+            child: Text(AppConstants.appName, style: theme.textTheme.titleMedium),
+          ),
+          const Expanded(
+            child: Center(
+              child: SizedBox(
+                width: 400, // Constrain search bar width
+                height: 35, // Constrain search bar height
+                child: SearchBarWidget(
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+
+      actions.addAll([
+        IconButton(
+          icon: const Icon(Icons.chat_bubble_outline),
+          tooltip: 'Messages',
+          onPressed: () => context.go(RouteNames.messages),
+        ),
+        IconButton(
+          icon: const Icon(Icons.person_outline),
+          tooltip: 'Profile',
+          onPressed: () => context.go(RouteNames.userProfile),
+        ),
+        IconButton(
+          icon: const Icon(Icons.favorite_border),
+          tooltip: 'Favorites',
+          onPressed: () {
+             ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Favorites not implemented yet.')),
+            );
+          },
+        ),
+        IconButton(
+          icon: const Icon(Icons.shopping_cart_outlined),
+          tooltip: 'Cart',
+          onPressed: () => context.go(RouteNames.bookingCart),
+        ),
+      ]);
+    }
 
     return AppBar(
-      title: titleWidget ?? (titleText != null ? Text(titleText!) : null),
-      actions: actions,
       leading: leading,
-      centerTitle: centerTitle,
-      backgroundColor: backgroundColor ?? appBarTheme.backgroundColor ?? theme.colorScheme.surface,
-      foregroundColor: foregroundColor ?? appBarTheme.foregroundColor ?? theme.colorScheme.onSurface,
-      elevation: elevation ?? appBarTheme.elevation ?? 0,
-      scrolledUnderElevation: scrolledUnderElevation ?? appBarTheme.scrolledUnderElevation ?? 0.5,
-      surfaceTintColor: appBarTheme.surfaceTintColor ?? theme.colorScheme.surfaceTint, // Important for M3
-      // Ensure other properties from appBarTheme are considered if needed
-      // titleTextStyle: appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge?.copyWith(color: foregroundColor ?? appBarTheme.foregroundColor ?? theme.colorScheme.onSurface),
-      // iconTheme: appBarTheme.iconTheme ?? IconThemeData(color: foregroundColor ?? appBarTheme.foregroundColor ?? theme.colorScheme.onSurface),
-      // actionsIconTheme: appBarTheme.actionsIconTheme ?? IconThemeData(color: foregroundColor ?? appBarTheme.foregroundColor ?? theme.colorScheme.onSurface),
+      title: titleWidget,
+      centerTitle: isMobile ? true : false, // Center title on mobile, start on desktop for search bar
+      actions: actions,
+      backgroundColor: theme.appBarTheme.backgroundColor ?? theme.colorScheme.surface,
+      foregroundColor: theme.appBarTheme.foregroundColor ?? theme.colorScheme.onSurface,
+      elevation: theme.appBarTheme.elevation ?? (isMobile ? 0 : 1),
+      scrolledUnderElevation: theme.appBarTheme.scrolledUnderElevation,
+      surfaceTintColor: theme.appBarTheme.surfaceTintColor,
     );
   }
 

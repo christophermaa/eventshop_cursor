@@ -9,6 +9,8 @@ import '../../features/search/presentation/screens/search_screen.dart';
 import '../../features/user_tickets/presentation/screens/user_tickets_screen.dart';
 import '../../features/messages/presentation/screens/messages_screen.dart';
 import '../../features/user_profile/presentation/screens/user_profile_screen.dart';
+import '../../features/splash/splash.dart';
+import '../../features/booking/booking.dart'; // Corrected import for BookingCartScreen
 
 // TODO: Import auth and other screen widgets as they are created
 // Example: import '../../features/authentication/presentation/screens/login_screen.dart';
@@ -30,7 +32,7 @@ class AppRouter {
       GoRoute(
         path: RouteNames.splash,
         name: RouteNames.splash,
-        builder: (context, state) => const Scaffold(body: Center(child: Text('Splash Screen'))), // TODO: Replace with actual Splash Screen
+        builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
         path: RouteNames.login,
@@ -109,8 +111,29 @@ class AppRouter {
           return Scaffold(appBar: AppBar(title: Text('Standalone Event: $eventId')), body: Center(child: Text('Standalone Details for event $eventId')));
         },
       ),
+      // Example: Booking Flow
+      GoRoute(
+        path: RouteNames.bookingCart,
+        name: RouteNames.bookingCart,
+        builder: (context, state) => const BookingCartScreen(),
+      ),
+      // GoRoute(
+      //   path: RouteNames.bookingCheckout,
+      //   name: RouteNames.bookingCheckout,
+      //   builder: (context, state) => const BookingCheckoutScreen(), // Placeholder
+      // ),
+      // GoRoute(
+      // path: RouteNames.bookingConfirmationPath(':orderId'),
+      // name: RouteNames.bookingConfirmation,
+      // builder: (context, state) => BookingConfirmationScreen(orderId: state.pathParameters['orderId']!),
+      // ),
+
       // Define other top-level routes for flows like booking, admin panels, etc.
       // These will not have the MainScaffold unless nested under another ShellRoute
+
+      // TODO: Add Onboarding, Auth routes (login, signup, password reset)
+      // TODO: Add Organization Admin routes
+      // TODO: Add Platform Admin routes
     ],
 
     errorBuilder: (context, state) {
@@ -122,27 +145,68 @@ class AppRouter {
 
     // TODO: Refine redirect logic based on AuthBloc and OnboardingBloc states
     redirect: (BuildContext context, GoRouterState state) {
-      // Placeholder redirect logic (adapt with your actual auth/onboarding BLoC states)
-      final bool loggedIn = false; // Replace with actual check: context.read<AuthBloc>().state is Authenticated;
-      final bool onboardingComplete = false; // Replace with actual check
-      
-      final String currentLocation = state.uri.toString();
+      // Placeholder for actual authentication state.
+      // Replace with: final bool loggedIn = context.watch<AuthBloc>().state is Authenticated;
+      final bool loggedIn = false; // Simulate not logged in for now
 
-      if (currentLocation == RouteNames.splash) return null;
+      // Placeholder for actual onboarding completion state.
+      // Replace with: final bool onboardingComplete = context.watch<UserProfileBloc>().state.onboardingCompleted;
+      final bool onboardingComplete = false; // Simulate onboarding not complete for now
+
+      final String currentPath = state.uri.toString().split('?').first; // Get path without query parameters
+
+      // Define public route paths and path prefixes that do not require authentication.
+      final List<String> publicExactPaths = [
+        RouteNames.splash,
+        RouteNames.login,
+        RouteNames.signup,
+        RouteNames.discovery,
+        RouteNames.search,
+        RouteNames.bookingCart,
+      ];
+
+      final List<String> publicPathPrefixes = [
+        '/event/', // Matches /event/:id and any sub-routes like /event/:id/details
+        '${RouteNames.discovery}/event/' // Matches /discovery/event/:id...
+      ];
+
+      // Check if the current path is public
+      bool isPublic = publicExactPaths.contains(currentPath) || 
+                      publicPathPrefixes.any((prefix) => currentPath.startsWith(prefix));
+
+      // Allow splash screen to proceed; it handles its own navigation.
+      if (currentPath == RouteNames.splash) {
+        return null;
+      }
 
       if (!loggedIn) {
-        if (currentLocation != RouteNames.login && currentLocation != RouteNames.signup) {
+        // If the user is not logged in and not trying to access a public path,
+        // redirect to login.
+        if (!isPublic) {
+          // Consider saving the intended location (state.uri.toString()) 
+          // to redirect back after successful login (future enhancement).
           return RouteNames.login;
         }
-      } else { // Logged in
-        if (!onboardingComplete && currentLocation != RouteNames.onboarding) {
+        // If not logged in but accessing a public path, allow (return null).
+      } else { // User is loggedIn
+        // If logged in but onboarding is not complete, and not already on onboarding page,
+        // redirect to onboarding.
+        if (!onboardingComplete && currentPath != RouteNames.onboarding) {
           return RouteNames.onboarding;
         }
-        if (onboardingComplete && (currentLocation == RouteNames.login || currentLocation == RouteNames.signup || currentLocation == RouteNames.onboarding)) {
+
+        // If logged in and onboarding is complete, but user is on login, signup, or onboarding pages,
+        // redirect them to the discovery screen.
+        if (onboardingComplete &&
+            (currentPath == RouteNames.login ||
+             currentPath == RouteNames.signup ||
+             currentPath == RouteNames.onboarding)) {
           return RouteNames.discovery;
         }
       }
-      return null; // No redirect needed
+
+      // If none of the above conditions met, no redirect is needed.
+      return null;
     },
   );
 } 
