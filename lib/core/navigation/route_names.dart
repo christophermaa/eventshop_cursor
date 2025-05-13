@@ -1,0 +1,44 @@
+// Route names 
+
+// Defines a class to hold all route names as static constants.
+// This helps avoid typos and provides a single source of truth for route paths.
+
+class RouteNames {
+  RouteNames._(); // Private constructor to prevent instantiation
+
+  static const String splash = '/'; // Often, the initial route
+  static const String onboarding = '/onboarding';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  
+  static const String discovery = '/discovery'; // Main content discovery page
+  static const String search = '/search'; // Search page
+  static const String messages = '/messages'; // Messages page (future feature)
+  
+  static const String eventDetails = '/event/:eventId'; // Example with path parameter
+  // Helper function to build the eventDetails path with an ID
+  static String eventDetailsPath(String eventId) => '/event/$eventId';
+
+  static const String userProfile = '/profile';
+  static const String userSettings = '/profile/settings';
+  static const String userTickets = '/tickets';
+
+  static const String bookingCart = '/booking/cart';
+  static const String bookingCheckout = '/booking/checkout';
+  static const String bookingConfirmation = '/booking/confirmation/:orderId';
+  static String bookingConfirmationPath(String orderId) => '/booking/confirmation/$orderId';
+
+  // Organization Admin Routes
+  static const String orgAdminDashboard = '/org-admin/dashboard';
+  static const String orgAdminEvents = '/org-admin/events';
+  static const String orgAdminEventCreate = '/org-admin/events/create';
+  static const String orgAdminEventEdit = '/org-admin/events/edit/:eventId';
+  static String orgAdminEventEditPath(String eventId) => '/org-admin/events/edit/$eventId';
+  // ... other org admin routes
+
+  // Platform Admin Routes
+  static const String platformAdminDashboard = '/platform-admin/dashboard';
+  // ... other platform admin routes
+
+  static const String unknown = '/404'; // For handling unknown routes
+} 

@@ -1,0 +1,1 @@
+// Commonly used data models (with fromJson/toJson) 

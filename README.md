@@ -233,5 +233,3 @@ Beyond the MVP, planned enhancements include:
 [Specify Your License Here - e.g., MIT, Apache 2.0, or Proprietary]
 
 ---
-
-This README should provide a solid overview for your project. Remember to fill in placeholders like `[Your Project Name Here]` and the repository URL.

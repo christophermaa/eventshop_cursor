@@ -1,0 +1,1 @@
+// Base event structure if widely used 

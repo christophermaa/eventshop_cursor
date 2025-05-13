@@ -147,12 +147,12 @@ This project is a **Flutter-based mobile and web application** designed as an ev
 
 ## 8. Code Style & Quality (Dart/Flutter)
 
-- **Effective Dart:** Follow guidelines from [dart.dev/effective-dart](https://dart.dev/effective-dart).
+- **Effective Dart:** Follow guidelines from [dart.dev/effective-dart](mdc:https:/dart.dev/effective-dart).
 - **Linting:** Use strict linting rules (`analysis_options.yaml`).
 - **Formatting:** Use `dart format`.
 - **Null Safety:** Utilize sound null safety thoroughly.
 - **Immutability:** Prefer immutable classes for models and BLoC states (e.g., using `@immutable` annotation or packages like `freezed`).
-- **Widget Structure:** Keep widgets small and focused. Extract reusable components into `shared/widgets`.
+- **Widget Structure:** Keep widgets small and focused. Extract reusable components into `shared/widgets`. Or extra widgets out of the screen files and put them in a separate folder in separate files so that different presentation/screens (under features) can use them.
 - **Comments:** Add `///` DartDoc comments for public APIs (classes, methods, BLoCs, states, events). Use `//` for explaining complex or non-obvious inline logic.
 - **Testing:** Aim for good test coverage (unit tests for BLoCs/Repositories, widget tests for UI components).
 

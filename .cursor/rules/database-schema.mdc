@@ -1,7 +1,7 @@
 ---
-description: 
+description: full table definitions of database and schema for project in supabase
 globs: 
-alwaysApply: true
+alwaysApply: false
 ---
 # Comprehensive Database Schema for Event/Trip/Tour Marketplace Platform
 

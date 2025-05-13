@@ -1,0 +1,1 @@
+// Events discovery specific models (e.g., EventCardModel - can reuse shared.event_model or extend) 

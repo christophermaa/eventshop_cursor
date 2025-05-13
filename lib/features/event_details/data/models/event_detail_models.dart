@@ -1,0 +1,1 @@
+// Event details specific models (FullEventDetailModel - might compose shared models) 
