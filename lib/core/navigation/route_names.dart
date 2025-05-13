@@ -6,7 +6,7 @@
 class RouteNames {
   RouteNames._(); // Private constructor to prevent instantiation
 
-  static const String splash = '/'; // Often, the initial route
+  static const String splash = '/splash';
   static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String signup = '/signup';
@@ -41,4 +41,21 @@ class RouteNames {
   // ... other platform admin routes
 
   static const String unknown = '/404'; // For handling unknown routes
+
+  // Authentication
+  static const String otpVerification = '/otp';
+  static const String forgotPassword = '/forgot-password';
+  static const String changePassword = '/profile/change-password';
+
+  // Onboarding Routes
+  static const String onboardingProfileDetails = '/onboarding/profile-details';
+  static const String onboardingConsents = '/onboarding/consents';
+  static const String onboardingPreferences = '/onboarding/preferences';
+
+  // Remove old onboarding route names if they are fully replaced
+  // static const String onboardingProfile = '/onboarding-profile';
+  // static const String onboardingConsents = '/onboarding-consents'; // Already matches
+  // static const String onboardingPreferences = '/onboarding-preferences'; // Already matches
+
+  // Add other route names here
 } 

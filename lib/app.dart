@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'core/theme/app_theme.dart';
-import 'core/navigation/app_router.dart'; // Assuming your GoRouter config is here
 
 /// The main application widget.
 /// This widget is the root of your application.
 class App extends StatelessWidget {
-  const App({super.key});
+  final GoRouter router; // Expect the configured router
+
+  const App({
+    super.key,
+    required this.router,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Here, you would typically get the GoRouter instance.
-    // For this example, I'm assuming AppRouter.router is a static getter or instance.
-    // You might initialize it differently based on your DI setup or preferences.
-    final router = AppRouter.router; // Placeholder for your router instance
-
     return MaterialApp.router(
       debugShowCheckedModeBanner: false, // Disable the debug banner
       
@@ -23,9 +23,7 @@ class App extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
 
       // --- Router Configuration ---
-      routerDelegate: router.routerDelegate,
-      routeInformationParser: router.routeInformationParser,
-      routeInformationProvider: router.routeInformationProvider,
+      routerConfig: router, // Use the passed router directly
       
       // --- Localization (Example) ---
       // localizationsDelegates: [

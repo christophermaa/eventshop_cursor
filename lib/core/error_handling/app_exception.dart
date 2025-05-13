@@ -8,7 +8,6 @@ class AppException implements Exception {
   final StackTrace? stackTrace;
 
   AppException([this.message, this.prefix, this.stackTrace]);
-
   @override
   String toString() {
     String result = '';

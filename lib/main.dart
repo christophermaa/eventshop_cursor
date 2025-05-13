@@ -1,48 +1,76 @@
+import 'dart:async';
+
+import 'package:eventshop_cursor/core/utils/simple_bloc_observer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:eventshop_cursor/core/navigation/app_router.dart';
+import 'package:eventshop_cursor/core/theme/app_theme.dart';
+import 'package:eventshop_cursor/features/authentication/data/repositories/auth_repository_impl.dart';
+import 'package:eventshop_cursor/features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
+import 'package:logger/logger.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart'; // Import flutter_dotenv
-// TODO: Import your app_config.dart if you plan to use it for Supabase URL/Anon Key
-// import 'core/config/app_config.dart'; 
-import 'app.dart'; // Your main App widget
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final Logger logger = Logger();
+  await runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      await dotenv.load(fileName: "assets/.env");
 
-  // Load environment variables from .env file
-  try {
-    await dotenv.load(fileName: ".env");
-  } catch (e) {
-    debugPrint("Error loading .env file: $e");
-    // Optionally, handle the error more gracefully or exit if .env is critical
-  }
+      final String supabaseUrl = dotenv.env['SUPABASE_URL'] ?? '';
+      final String supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
 
-  // Initialize Supabase
-  // IMPORTANT: Ensure SUPABASE_URL and SUPABASE_ANON_KEY are in your .env file
-  final String supabaseUrl = dotenv.env['SUPABASE_URL'] ?? '';
-  final String supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+      if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
+        logger.e("Supabase URL or Anon Key is missing in .env file.");
+      }
 
-  if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
-    debugPrint("Supabase URL or Anon Key is missing in .env file or environment variables.");
-    // Handle this critical error: perhaps show an error screen or exit.
-    // For this example, we'll proceed, but Supabase initialization will likely fail.
-  }
+      await Supabase.initialize(
+        url: supabaseUrl,
+        anonKey: supabaseAnonKey,
+      );
 
-  try {
-    await Supabase.initialize(
-      url: supabaseUrl,
-      anonKey: supabaseAnonKey,
-      // authFlowType: AuthFlowType.pkce, // Optional: Consider PKCE for web/mobile
+      Bloc.observer = SimpleBlocObserver();
+
+      runApp(
+        MultiProvider(
+          providers: [
+            Provider<SupabaseClient>(create: (_) => Supabase.instance.client),
+            Provider<AuthRepositoryImpl>(
+              create: (context) => AuthRepositoryImpl(
+                context.read<SupabaseClient>(),
+              ),
+            ),
+            BlocProvider<AuthBloc>(
+              create: (context) => AuthBloc(
+                authRepository: context.read<AuthRepositoryImpl>(),
+              ),
+            ),
+          ],
+          child: const EventShopApp(),
+        ),
+      );
+    },
+    (error, stackTrace) {
+      logger.e('Unhandled error', error: error, stackTrace: stackTrace);
+    },
+  );
+}
+
+class EventShopApp extends StatelessWidget {
+  const EventShopApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final appRouter = AppRouter(authBloc: context.watch<AuthBloc>());
+    return MaterialApp.router(
+      title: 'EventShop',
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      routerConfig: appRouter.router,
+      debugShowCheckedModeBanner: false,
     );
-    debugPrint("Supabase initialized successfully.");
-  } catch (e) {
-    // Handle Supabase initialization error, perhaps log it or show a fallback UI.
-    // For a production app, you might want more sophisticated error reporting.
-    debugPrint("Error initializing Supabase: $e");
-    // You could potentially re-throw or exit if Supabase is critical for app start.
   }
-  
-  // TODO: Initialize other core services here if needed (e.g., dependency injection, logging via AppConfig)
-  // AppConfig.initialize(); // If you use AppConfig for other .env-loaded settings
-
-  runApp(const App());
 }

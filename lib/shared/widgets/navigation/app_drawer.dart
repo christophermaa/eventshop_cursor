@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/config/app_constants.dart';
 import '../../../core/navigation/route_names.dart';
+import '../../../features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
 
 /// The main application drawer providing navigation links.
 class AppDrawer extends StatelessWidget {
@@ -79,6 +81,36 @@ class AppDrawer extends StatelessWidget {
             routeName: RouteNames.bookingCart,
           ),
           // TODO: Add Login/Logout or other relevant items based on auth state
+          BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, state) {
+              if (state.status == AuthStatus.unauthenticated) {
+                return _buildDrawerItem(
+                  context: context,
+                  icon: Icons.login,
+                  text: 'Login / Sign Up',
+                  routeName: RouteNames.login,
+                );
+              } else if (state.status == AuthStatus.authenticated || state.status == AuthStatus.needsOnboarding) {
+                // Placeholder for Logout
+                return _buildDrawerItem(
+                  context: context,
+                  icon: Icons.logout,
+                  text: 'Logout',
+                  routeName: '/', // Placeholder, should trigger logout action
+                  onTapExtra: () {
+                    // Trigger logout
+                    context.read<AuthBloc>().add(AuthSignOutRequested());
+                    // Optionally show a snackbar or navigate after logout
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Logged out successfully.')),
+                    );
+                     context.go(RouteNames.discovery); // Navigate to a public route
+                  },
+                );
+              }
+              return const SizedBox.shrink(); // Should not happen if states are handled
+            },
+          ),
         ],
       ),
     );

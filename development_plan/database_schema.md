@@ -34,7 +34,8 @@ All tables are intended for a PostgreSQL database, managed via Supabase. Row Lev
 *   `updated_at` (timestamptz, default: `now()`, not null)
 *   `email` (text, unique, not null)
     *   Kept in sync or derived from `auth.users.email`. Constraint: `CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')`.
-*   `full_name` (text, nullable)
+*   `first_name` (text, nullable)
+*   `last_name` (text, nullable)
     *   User's display name.
 *   `avatar_url` (text, nullable)
     *   URL to profile picture (e.g., Supabase Storage).

@@ -1,1 +1,0 @@
-// Now contains data fetching logic (interacts with Supabase/network) 
