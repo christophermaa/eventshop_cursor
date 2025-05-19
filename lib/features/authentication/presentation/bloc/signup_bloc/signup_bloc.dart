@@ -18,6 +18,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     on<SignupConfirmPasswordChanged>(_onConfirmPasswordChanged);
     on<SignupFullNameChanged>(_onFullNameChanged);
     on<SignupSubmitted>(_onSignupSubmitted);
+    on<SignupWithGoogleRequested>(_onSignupWithGoogleRequested);
   }
 
   bool _isValidEmail(String email) => email.contains('@') && email.length > 5;
@@ -90,6 +91,33 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
         emit(state.copyWith(status: SignupStatus.failure, errorMessage: "Signup failed: No user returned."));
       }
     } catch (e) {
+      emit(state.copyWith(status: SignupStatus.failure, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onSignupWithGoogleRequested(
+    SignupWithGoogleRequested event,
+    Emitter<SignupState> emit,
+  ) async {
+    emit(state.copyWith(status: SignupStatus.loading, errorMessage: null));
+    try {
+      await _authRepository.signInWithGoogle();
+      // On successful OAuth, Supabase handles user creation if new, or login if existing.
+      // The AuthBloc will receive an onAuthStateChange event from Supabase client,
+      // which will then update the app's auth state and trigger navigation (e.g., to onboarding or home).
+      // So, SignupBloc itself doesn't need to emit SignupStatus.success here explicitly for OAuth,
+      // as the global AuthBloc will take over.
+      // We can emit an intermediate success or just clear loading if needed, but often not required.
+      // For now, we'll assume AuthBloc handles the next steps.
+      // To prevent the SignupScreen from showing its own success/failure message specific to email/pass signup:
+      // we can emit a specific status like SignupStatus.oauthInProgress, or simply revert to initial.
+      // Or, rely on the fact that successful Google sign-in will navigate away via AuthBloc.
+      print('[SignupBloc] Google Sign-In attempt initiated. AuthBloc will handle further state.');
+      // No explicit state.success needed here as AuthBloc will handle it.
+      // If navigation doesn't happen quickly, consider an intermediate state or clearing loading.
+      emit(state.copyWith(status: SignupStatus.initial)); // Or a new status like .oauthRedirect
+    } catch (e) {
+      print('[SignupBloc] Google Sign-In Error: ${e.toString()}');
       emit(state.copyWith(status: SignupStatus.failure, errorMessage: e.toString()));
     }
   }

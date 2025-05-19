@@ -57,5 +57,8 @@ class RouteNames {
   // static const String onboardingConsents = '/onboarding-consents'; // Already matches
   // static const String onboardingPreferences = '/onboarding-preferences'; // Already matches
 
+  // Password Reset
+  static const String resetPassword = '/reset-password'; // Ensure leading slash for top-level route
+
   // Add other route names here
 } 

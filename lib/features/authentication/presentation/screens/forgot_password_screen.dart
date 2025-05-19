@@ -34,7 +34,7 @@ class ForgotPasswordScreen extends StatelessWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                const SnackBar(content: Text('Password reset email sent. Please check your inbox.')),
+                const SnackBar(content: Text('If an account exists for this email, a password reset link has been sent. Please check your inbox.')),
               );
             // Optionally navigate back or to login screen
             if (context.canPop()) {

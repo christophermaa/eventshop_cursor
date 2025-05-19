@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_model.dart';
 import './auth_repository.dart';
 import '../../../../core/error_handling/app_exception.dart';
+import 'package:flutter/foundation.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final SupabaseClient _supabaseClient;
@@ -149,7 +150,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> sendPasswordResetEmail(String email) async {
     try {
-      await _supabaseClient.auth.resetPasswordForEmail(email);
+      await _supabaseClient.auth.resetPasswordForEmail(
+        email,
+        redirectTo: kIsWeb 
+          ? '\${Uri.base.origin}/reset-password' 
+          : 'io.eventshop.cursor://reset-password',
+      );
     } on AuthException catch (e,s) {
       print('AuthRepositoryImpl.sendPasswordResetEmail AuthException: ${e.message}');
       throw AuthenticationException(e.message,s);

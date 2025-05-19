@@ -4,6 +4,7 @@ class AuthFormField extends StatelessWidget {
   final String labelText;
   final String? hintText;
   final IconData? prefixIcon;
+  final Widget? suffixIconWidget;
   final TextInputType keyboardType;
   final bool obscureText;
   final ValueChanged<String>? onChanged;
@@ -18,6 +19,7 @@ class AuthFormField extends StatelessWidget {
     required this.labelText,
     this.hintText,
     this.prefixIcon,
+    this.suffixIconWidget,
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
     this.onChanged,
@@ -40,6 +42,7 @@ class AuthFormField extends StatelessWidget {
           labelText: labelText,
           hintText: hintText,
           prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+          suffixIcon: suffixIconWidget,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
           ),

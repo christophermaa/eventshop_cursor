@@ -67,9 +67,7 @@ class LoginScreen extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {
-                        // TODO: Navigate to Forgot Password Screen
-                        // context.push(RouteNames.forgotPassword);
-                        print('Forgot password pressed');
+                        context.pushNamed(RouteNames.forgotPassword);
                       },
                       child: const Text('Forgot Password?'),
                     ),
@@ -112,13 +110,41 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-class _EmailInput extends StatelessWidget {
+class _EmailInput extends StatefulWidget {
+  const _EmailInput({super.key});
+
+  @override
+  State<_EmailInput> createState() => _EmailInputState();
+}
+
+class _EmailInputState extends State<_EmailInput> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: context.read<LoginBloc>().state.email);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LoginBloc, LoginState>(
+    return BlocConsumer<LoginBloc, LoginState>(
+      listenWhen: (previous, current) => previous.email != current.email,
+      listener: (context, state) {
+        if (_controller.text != state.email) {
+          _controller.text = state.email;
+        }
+      },
       buildWhen: (previous, current) => previous.email != current.email || previous.status != current.status,
       builder: (context, state) {
         return AuthFormField(
+          controller: _controller,
           labelText: 'Email',
           hintText: 'you@example.com',
           prefixIcon: Icons.email_outlined,
@@ -136,24 +162,65 @@ class _EmailInput extends StatelessWidget {
   }
 }
 
-class _PasswordInput extends StatelessWidget {
+class _PasswordInput extends StatefulWidget {
+  const _PasswordInput({super.key});
+
+  @override
+  State<_PasswordInput> createState() => _PasswordInputState();
+}
+
+class _PasswordInputState extends State<_PasswordInput> {
+  late final TextEditingController _controller;
+  bool _obscureText = true; // Added to manage password visibility
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: context.read<LoginBloc>().state.password);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LoginBloc, LoginState>(
+    return BlocConsumer<LoginBloc, LoginState>(
+      listenWhen: (previous, current) => previous.password != current.password,
+      listener: (context, state) {
+        if (_controller.text != state.password) {
+          _controller.text = state.password;
+        }
+      },
       buildWhen: (previous, current) => previous.password != current.password || previous.status != current.status,
       builder: (context, state) {
         return AuthFormField(
+          controller: _controller,
           labelText: 'Password',
           prefixIcon: Icons.lock_outline,
-          obscureText: true,
+          obscureText: _obscureText, // Bind to local state
           onChanged: (password) => context.read<LoginBloc>().add(LoginPasswordChanged(password)),
           validator: (value) {
             if (value == null || value.isEmpty) return 'Please enter your password';
+            // The 6 char validation is from the original LoginScreen, not from ChangePassword complexity rules
             if (value.length < 6) return 'Password must be at least 6 characters';
             return null;
           },
           textInputAction: TextInputAction.done,
           onEditingComplete: () => context.read<LoginBloc>().add(const LoginSubmitted()),
+          suffixIconWidget: IconButton(
+            icon: Icon(
+              _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscureText = !_obscureText;
+              });
+            },
+          ),
         );
       },
     );

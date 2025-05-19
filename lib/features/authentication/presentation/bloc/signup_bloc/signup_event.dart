@@ -37,4 +37,9 @@ class SignupFullNameChanged extends SignupEvent {
 
 class SignupSubmitted extends SignupEvent {
   const SignupSubmitted();
+}
+
+/// Event triggered when the user requests to sign up using Google OAuth.
+class SignupWithGoogleRequested extends SignupEvent {
+  const SignupWithGoogleRequested();
 } 

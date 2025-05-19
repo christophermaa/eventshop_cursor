@@ -90,13 +90,7 @@ class SignupScreen extends StatelessWidget {
                       type: SocialAuthType.google,
                       text: 'Sign up with Google',
                       onPressed: () {
-                        // TODO: Implement Google Sign UP (similar to LoginBloc's Google Sign IN)
-                        // This would ideally be a different event in SignupBloc if it needs
-                        // to handle profile creation differently than standard Supabase Google Sign In.
-                        // For now, it might just redirect to login which then handles Google sign in/up.
-                        ScaffoldMessenger.of(context).showSnackBar(
-                           const SnackBar(content: Text('Google Sign-up: Not yet implemented via this button. Use login page.')),
-                        );
+                        context.read<SignupBloc>().add(const SignupWithGoogleRequested());
                       },
                     ),
                   ),
@@ -165,7 +159,16 @@ class _EmailInput extends StatelessWidget {
   }
 }
 
-class _PasswordInput extends StatelessWidget {
+class _PasswordInput extends StatefulWidget {
+  const _PasswordInput({super.key});
+
+  @override
+  State<_PasswordInput> createState() => _PasswordInputState();
+}
+
+class _PasswordInputState extends State<_PasswordInput> {
+  bool _obscureText = true;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SignupBloc, SignupState>(
@@ -174,16 +177,36 @@ class _PasswordInput extends StatelessWidget {
         return AuthFormField(
           labelText: 'Password',
           prefixIcon: Icons.lock_outline,
-          obscureText: true,
+          obscureText: _obscureText,
           onChanged: (password) => context.read<SignupBloc>().add(SignupPasswordChanged(password)),
           textInputAction: TextInputAction.next,
+          suffixIconWidget: IconButton(
+            icon: Icon(
+              _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscureText = !_obscureText;
+              });
+            },
+          ),
         );
       },
     );
   }
 }
 
-class _ConfirmPasswordInput extends StatelessWidget {
+class _ConfirmPasswordInput extends StatefulWidget {
+  const _ConfirmPasswordInput({super.key});
+
+  @override
+  State<_ConfirmPasswordInput> createState() => _ConfirmPasswordInputState();
+}
+
+class _ConfirmPasswordInputState extends State<_ConfirmPasswordInput> {
+  bool _obscureText = true;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SignupBloc, SignupState>(
@@ -192,11 +215,22 @@ class _ConfirmPasswordInput extends StatelessWidget {
         return AuthFormField(
           labelText: 'Confirm Password',
           prefixIcon: Icons.lock_outline,
-          obscureText: true,
+          obscureText: _obscureText,
           onChanged: (confirmPassword) => 
               context.read<SignupBloc>().add(SignupConfirmPasswordChanged(confirmPassword)),
           textInputAction: TextInputAction.done,
           onEditingComplete: () => context.read<SignupBloc>().add(const SignupSubmitted()),
+          suffixIconWidget: IconButton(
+            icon: Icon(
+              _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscureText = !_obscureText;
+              });
+            },
+          ),
         );
       },
     );

@@ -42,7 +42,12 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   Future<void> _onLoginSubmitted(LoginSubmitted event, Emitter<LoginState> emit) async {
     if (!state.isValid) {
-      emit(state.copyWith(status: LoginStatus.validationFailure, errorMessage: "Invalid email or password."));
+      // Keep specific message for client-side validation failure before hitting the server
+      emit(state.copyWith(
+        status: LoginStatus.validationFailure, 
+        errorMessage: "Please ensure email and password are valid.",
+        // Do not clear fields on client-side validation failure, user might be fixing a typo
+      ));
       return;
     }
     emit(state.copyWith(status: LoginStatus.loading, errorMessage: null));
@@ -53,7 +58,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       );
       emit(state.copyWith(status: LoginStatus.success));
     } catch (e) {
-      emit(state.copyWith(status: LoginStatus.failure, errorMessage: e.toString()));
+      // Generic error message for any server-side failure (e.g., wrong creds, network error)
+      emit(state.copyWith(
+        status: LoginStatus.failure, 
+        errorMessage: 'Invalid email or password. Please try again.',
+        email: '', // Clear email field
+        password: '', // Clear password field
+        isValid: false, // Reset validation status
+      ));
     }
   }
 
@@ -64,7 +76,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       // AuthBloc will pick up the state change from its stream listener
       emit(state.copyWith(status: LoginStatus.success)); 
     } catch (e) {
-      emit(state.copyWith(status: LoginStatus.failure, errorMessage: e.toString()));
+      // Generic error for Google sign-in as well, though it often shows its own UI for issues.
+      // Don't clear email/password here as they are not used for Google sign-in
+      emit(state.copyWith(status: LoginStatus.failure, errorMessage: 'Could not sign in with Google. Please try again.'));
     }
   }
 } 

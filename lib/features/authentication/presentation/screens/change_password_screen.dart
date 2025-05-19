@@ -69,9 +69,8 @@ class ChangePasswordScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: spacing.xl),
-                  // Current Password (Optional, as Supabase doesn't require it for logged-in user password change)
-                  // _CurrentPasswordInput(), 
-                  // SizedBox(height: spacing.m),
+                  _CurrentPasswordInput(),
+                  SizedBox(height: spacing.m),
                   _NewPasswordInput(),
                   SizedBox(height: spacing.m),
                   _ConfirmPasswordInput(),
@@ -87,42 +86,63 @@ class ChangePasswordScreen extends StatelessWidget {
   }
 }
 
-// Optional: Field for current password if we want to enforce it client-side
-// class _CurrentPasswordInput extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return BlocBuilder<ChangePasswordBloc, ChangePasswordState>(
-//       buildWhen: (p, c) => p.currentPassword != c.currentPassword,
-//       builder: (context, state) {
-//         return AuthFormField(
-//           labelText: 'Current Password',
-//           obscureText: true,
-//           onChanged: (password) => context.read<ChangePasswordBloc>().add(ChangePasswordCurrentPasswordChanged(password)),
-//           prefixIcon: Icons.lock_outline,
-//         );
-//       },
-//     );
-//   }
-// }
+// Current Password Input Field
+class _CurrentPasswordInput extends StatefulWidget {
+  const _CurrentPasswordInput({super.key});
 
-class _NewPasswordInput extends StatelessWidget {
+  @override
+  State<_CurrentPasswordInput> createState() => _CurrentPasswordInputState();
+}
+
+class _CurrentPasswordInputState extends State<_CurrentPasswordInput> {
+  bool _obscureText = true;
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: context.read<ChangePasswordBloc>().state.currentPassword);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChangePasswordBloc, ChangePasswordState>(
-      buildWhen: (p, c) => p.newPassword != c.newPassword || p.status != c.status,
+    return BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
+      listenWhen: (p, c) => p.currentPassword != c.currentPassword,
+      listener: (context, state) {
+        if (_controller.text != state.currentPassword) {
+          _controller.text = state.currentPassword;
+        }
+      },
+      buildWhen: (p, c) => p.currentPassword != c.currentPassword || 
+                           (c.status == ChangePasswordStatus.validationFailure && p.status != ChangePasswordStatus.validationFailure),
       builder: (context, state) {
         return AuthFormField(
-          labelText: 'New Password',
-          hintText: 'Enter new password (min 6 characters)',
-          obscureText: true,
-          onChanged: (password) => context.read<ChangePasswordBloc>().add(ChangePasswordNewPasswordChanged(password)),
-          prefixIcon: Icons.lock_reset_outlined,
-          // Simple error display, can be enhanced
+          controller: _controller,
+          labelText: 'Current Password',
+          hintText: 'Enter your current password',
+          obscureText: _obscureText,
+          onChanged: (password) => context.read<ChangePasswordBloc>().add(ChangePasswordCurrentPasswordChanged(password)),
+          prefixIcon: Icons.lock_outline,
+          suffixIconWidget: IconButton(
+            icon: Icon(
+              _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscureText = !_obscureText;
+              });
+            },
+          ),
           validator: (_) {
-            if (state.status == ChangePasswordStatus.validationFailure && 
-                state.newPassword.isNotEmpty && 
-                state.newPassword.length < 6) {
-              return 'Password must be at least 6 characters.';
+            if (state.status == ChangePasswordStatus.validationFailure && state.currentPassword.isEmpty) {
+              return state.errorMessage;
             }
             return null;
           },
@@ -132,24 +152,120 @@ class _NewPasswordInput extends StatelessWidget {
   }
 }
 
-class _ConfirmPasswordInput extends StatelessWidget {
+class _NewPasswordInput extends StatefulWidget {
+  const _NewPasswordInput({super.key});
+
+  @override
+  State<_NewPasswordInput> createState() => _NewPasswordInputState();
+}
+
+class _NewPasswordInputState extends State<_NewPasswordInput> {
+  bool _obscureText = true;
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: context.read<ChangePasswordBloc>().state.newPassword);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChangePasswordBloc, ChangePasswordState>(
+    return BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
+      listenWhen: (p, c) => p.newPassword != c.newPassword,
+      listener: (context, state) {
+        if (_controller.text != state.newPassword) {
+          _controller.text = state.newPassword;
+        }
+      },
+      buildWhen: (p, c) => p.newPassword != c.newPassword || p.status != c.status,
+      builder: (context, state) {
+        return AuthFormField(
+          controller: _controller,
+          labelText: 'New Password',
+          hintText: 'Enter new password (min 8 chars, complex)',
+          obscureText: _obscureText,
+          onChanged: (password) => context.read<ChangePasswordBloc>().add(ChangePasswordNewPasswordChanged(password)),
+          prefixIcon: Icons.lock_reset_outlined,
+          suffixIconWidget: IconButton(
+            icon: Icon(
+              _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscureText = !_obscureText;
+              });
+            },
+          ),
+          validator: (_) {
+            return null;
+          },
+        );
+      },
+    );
+  }
+}
+
+class _ConfirmPasswordInput extends StatefulWidget {
+  const _ConfirmPasswordInput({super.key});
+
+  @override
+  State<_ConfirmPasswordInput> createState() => _ConfirmPasswordInputState();
+}
+
+class _ConfirmPasswordInputState extends State<_ConfirmPasswordInput> {
+  bool _obscureText = true;
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: context.read<ChangePasswordBloc>().state.confirmPassword);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
+      listenWhen: (p, c) => p.confirmPassword != c.confirmPassword,
+      listener: (context, state) {
+        if (_controller.text != state.confirmPassword) {
+          _controller.text = state.confirmPassword;
+        }
+      },
       buildWhen: (p, c) => p.confirmPassword != c.confirmPassword || p.newPassword != c.newPassword || p.status != c.status,
       builder: (context, state) {
         return AuthFormField(
+          controller: _controller,
           labelText: 'Confirm New Password',
-          hintText: 'Re-enter new password',
-          obscureText: true,
+          hintText: 'Re-enter your new password',
+          obscureText: _obscureText,
           onChanged: (password) => context.read<ChangePasswordBloc>().add(ChangePasswordConfirmPasswordChanged(password)),
           prefixIcon: Icons.lock_reset_outlined,
+          suffixIconWidget: IconButton(
+            icon: Icon(
+              _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscureText = !_obscureText;
+              });
+            },
+          ),
           validator: (_) {
-            if (state.status == ChangePasswordStatus.validationFailure &&
-                state.confirmPassword.isNotEmpty &&
-                state.newPassword != state.confirmPassword) {
-              return 'Passwords do not match.';
-            }
             return null;
           },
         );

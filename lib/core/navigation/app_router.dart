@@ -12,6 +12,7 @@ import '../../features/authentication/presentation/bloc/otp_bloc/otp_bloc.dart';
 import '../../features/authentication/presentation/bloc/forgot_password_bloc/forgot_password_bloc.dart';
 import '../../features/authentication/presentation/bloc/change_password_bloc/change_password_bloc.dart'; // Added import
 import '../../features/authentication/presentation/bloc/onboarding_bloc/onboarding_bloc.dart'; // Added OnboardingBloc
+import '../../features/authentication/presentation/bloc/reset_password_bloc/reset_password_bloc.dart'; // Import ResetPasswordBloc
 // Import OTPBloc and OnboardingBloc when created
 
 import '../../features/authentication/presentation/screens/login_screen.dart';
@@ -19,6 +20,7 @@ import '../../features/authentication/presentation/screens/signup_screen.dart'; 
 import '../../features/authentication/presentation/screens/otp_verification_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/authentication/presentation/screens/change_password_screen.dart'; // Added import
+import '../../features/authentication/presentation/screens/reset_password_screen.dart'; // Import ResetPasswordScreen
 // Import OTPScreen and Onboarding screens when created
 import '../../features/authentication/presentation/screens/onboarding/onboarding_profile_details_screen.dart';
 import '../../features/authentication/presentation/screens/onboarding/onboarding_consents_screen.dart';
@@ -66,6 +68,7 @@ class AppRouter {
         RouteNames.signup,
         RouteNames.otpVerification,
         RouteNames.forgotPassword,
+        RouteNames.resetPassword, // Add resetPassword to accessible paths
       ];
       
       final List<String> onboardingPaths = [
@@ -152,6 +155,22 @@ class AppRouter {
           ),
           child: const ForgotPasswordScreen(),
         ),
+      ),
+      GoRoute(
+        path: RouteNames.resetPassword, // Path should be /reset-password
+        name: RouteNames.resetPassword,
+        builder: (context, state) {
+          // Supabase client handles session from URL fragment (access_token, etc.)
+          // when app is launched via the password recovery link.
+          // The AuthStateListenable in SupabaseFlutter (used by onAuthStateChange)
+          // should pick this up and set a recovery session.
+          return BlocProvider<ResetPasswordBloc>(
+            create: (context) => ResetPasswordBloc(
+              authRepository: context.read<AuthRepositoryImpl>(),
+            ),
+            child: const ResetPasswordScreen(),
+          );
+        },
       ),
       // Removed the duplicate top-level ChangePassword route
       ShellRoute(
