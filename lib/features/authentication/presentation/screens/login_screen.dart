@@ -18,6 +18,15 @@ class LoginScreen extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.goNamed(RouteNames.discovery), // Corrected to RouteNames.discovery
+        ),
+        title: const Text('Login'), // Optional: Add a title
+        backgroundColor: Colors.transparent, // Optional: Make AppBar transparent if it sits over a colored background
+        elevation: 0, // Optional: Remove shadow
+      ),
       body: BlocListener<LoginBloc, LoginState>(
         listener: (context, state) {
           if (state.status == LoginStatus.failure) {

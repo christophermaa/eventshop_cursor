@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'; // For Supabase.instance.client
 
 import '../../features/authentication/data/repositories/auth_repository_impl.dart';
-import '../../features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
+import '../../features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart' as app_auth;
 import '../../features/authentication/presentation/bloc/login_bloc/login_bloc.dart';
 import '../../features/authentication/presentation/bloc/signup_bloc/signup_bloc.dart'; // Commented out
 import '../../features/authentication/presentation/bloc/otp_bloc/otp_bloc.dart';
@@ -42,7 +42,7 @@ final _onboardingNavigatorKey = GlobalKey<NavigatorState>(); // Key for onboardi
 
 /// Manages the application's routing using GoRouter.
 class AppRouter {
-  final AuthBloc authBloc; 
+  final app_auth.AuthBloc authBloc; 
 
   AppRouter({required this.authBloc});
 
@@ -50,7 +50,7 @@ class AppRouter {
     navigatorKey: _rootNavigatorKey,
     initialLocation: RouteNames.splash,
     debugLogDiagnostics: true,
-    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    refreshListenable: GoRouterRefreshStream(authBloc.stream.cast<app_auth.AuthState>()),
     redirect: (BuildContext context, GoRouterState state) {
       final authStatus = authBloc.state.status;
       final subLocation = state.uri.toString();
@@ -77,25 +77,25 @@ class AppRouter {
       final bool isPublicPath = publicPaths.any((path) => subLocation.startsWith(path));
       final bool isAuthProcessPath = authProcessPaths.any((path) => subLocation.startsWith(path));
 
-      if (authStatus == AuthStatus.unknown) {
+      if (authStatus == app_auth.AuthStatus.unknown) {
         return subLocation == RouteNames.splash ? null : RouteNames.splash;
       }
 
-      if (authStatus == AuthStatus.unauthenticated) {
-        if (isPublicPath || isAuthProcessPath || isOnboardingPath) {
+      if (authStatus == app_auth.AuthStatus.unauthenticated) {
+        if (isPublicPath || isAuthProcessPath) {
           return null; 
         }
         return RouteNames.login; 
       }
 
-      if (authStatus == AuthStatus.needsOnboarding) {
+      if (authStatus == app_auth.AuthStatus.needsOnboarding) {
         if (isOnboardingPath) {
           return null; 
         }
         return RouteNames.onboardingProfileDetails;
       }
       
-      if (authStatus == AuthStatus.authenticated) {
+      if (authStatus == app_auth.AuthStatus.authenticated) {
         if (isOnboardingPath || isAuthProcessPath) {
             return RouteNames.discovery;
         }
@@ -160,7 +160,7 @@ class AppRouter {
           return BlocProvider<OnboardingBloc>(
             create: (context) => OnboardingBloc(
               authRepository: context.read<AuthRepositoryImpl>(),
-              authBloc: context.read<AuthBloc>(),
+              authBloc: context.read<app_auth.AuthBloc>(),
             )..add(const OnboardingLoadCurrentStep()), 
             child: child, 
           );
@@ -231,9 +231,17 @@ class AppRouter {
 // Helper class for GoRouter's refreshListenable
 class GoRouterRefreshStream extends ChangeNotifier {
   late final StreamSubscription<dynamic> _subscription;
-  GoRouterRefreshStream(Stream<dynamic> stream) {
-    notifyListeners();
-    _subscription = stream.asBroadcastStream().listen((_) => notifyListeners());
+
+  // Assume the stream emits AuthState objects from your AuthBloc
+  GoRouterRefreshStream(Stream<app_auth.AuthState> stream) {
+    notifyListeners(); // Initial notification
+
+    // Use distinct to only listen to changes in AuthState.status
+    _subscription = stream
+        .distinct((previous, next) => previous.status == next.status)
+        .listen((_) {
+      notifyListeners();
+    });
   }
 
   @override

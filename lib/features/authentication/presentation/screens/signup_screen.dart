@@ -18,6 +18,10 @@ class SignupScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.goNamed(RouteNames.discovery),
+        ),
         title: const Text('Create Account'),
         elevation: 0,
         backgroundColor: Colors.transparent,

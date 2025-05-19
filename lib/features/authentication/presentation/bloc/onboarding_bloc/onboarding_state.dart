@@ -37,6 +37,7 @@ class OnboardingState extends Equatable {
   final String? language;
   final String? themeMode;
   final String? homeCity;
+  final String? homeCountryCode;
 
   const OnboardingState({
     this.status = OnboardingStatus.initial,
@@ -53,6 +54,7 @@ class OnboardingState extends Equatable {
     this.language,
     this.themeMode,
     this.homeCity,
+    this.homeCountryCode,
   });
 
   OnboardingState copyWith({
@@ -70,6 +72,7 @@ class OnboardingState extends Equatable {
     String? language,
     String? themeMode,
     String? homeCity,
+    String? homeCountryCode,
     bool clearErrorMessage = false,
   }) {
     return OnboardingState(
@@ -87,6 +90,7 @@ class OnboardingState extends Equatable {
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       homeCity: homeCity ?? this.homeCity,
+      homeCountryCode: homeCountryCode ?? this.homeCountryCode,
     );
   }
 
@@ -106,6 +110,7 @@ class OnboardingState extends Equatable {
         language,
         themeMode,
         homeCity,
+        homeCountryCode,
       ];
 }
 

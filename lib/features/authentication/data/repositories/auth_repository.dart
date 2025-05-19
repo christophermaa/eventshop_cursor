@@ -66,6 +66,7 @@ abstract class AuthRepository {
     String? lastName,
     String? avatarUrl,
     String? homeCity,
+    String? homeCountryCode,
     String? phoneNumber,
     DateTime? dateOfBirth,
   });

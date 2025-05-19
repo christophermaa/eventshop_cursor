@@ -1,0 +1,17 @@
+        {
+          "@@locale": "en",
+          "helloWorld": "Hello World!",
+          "@helloWorld": {
+            "description": "A greeting"
+          },
+          "welcomeMessage": "Welcome to EventShop, {userName}!",
+          "@welcomeMessage": {
+            "description": "Welcome message on the home screen",
+            "placeholders": {
+              "userName": {
+                "type": "String",
+                "example": "Chris"
+              }
+            }
+          }
+        }

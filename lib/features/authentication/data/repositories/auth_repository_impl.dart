@@ -215,6 +215,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? lastName,
     String? avatarUrl,
     String? homeCity,
+    String? homeCountryCode,
     String? phoneNumber,
     DateTime? dateOfBirth,
   }) async {
@@ -226,6 +227,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (lastName != null) updates['last_name'] = lastName;
       if (avatarUrl != null) updates['avatar_url'] = avatarUrl;
       if (homeCity != null) updates['home_city'] = homeCity;
+      if (homeCountryCode != null) updates['home_country_code'] = homeCountryCode;
       if (phoneNumber != null) updates['phone_number'] = phoneNumber;
       if (dateOfBirth != null) updates['date_of_birth'] = dateOfBirth.toIso8601String().substring(0,10);
 
@@ -246,108 +248,112 @@ class AuthRepositoryImpl implements AuthRepository {
     final currentUser = _supabaseClient.auth.currentUser;
     if (currentUser == null || currentUser.id != userId) {
         print('AuthRepositoryImpl.updateUserSettings Error: User not authorized or not authenticated.');
-        throw UnauthorizedException('User not authorized to update these settings or not authenticated.');
+        throw UnauthorizedException('User not authorized to update these settings.');
     }
-    final Map<String, dynamic> updatedSettings = Map.from(settings);
-    updatedSettings['updated_at'] = DateTime.now().toIso8601String();
-
     try {
+      // Ensure 'updated_at' is always set for user_settings table as well
+      final Map<String, dynamic> settingsWithTimestamp = Map.from(settings);
+      settingsWithTimestamp['updated_at'] = DateTime.now().toIso8601String();
+
       await _supabaseClient
           .from('user_settings')
-          .update(updatedSettings)
-          .eq('profile_id', userId); 
+          .update(settingsWithTimestamp)
+          .eq('profile_id', userId);
     } on PostgrestException catch (e,s) {
-      print('AuthRepositoryImpl.updateUserSettings PostgrestException for $userId: ${e.message}');
+      print('AuthRepositoryImpl.updateUserSettings PostgrestException: ${e.message}');
       throw DatabaseException(e.message,s);
     } catch (e,s) {
-      print('AuthRepositoryImpl.updateUserSettings Exception for $userId: ${e.toString()}');
-      throw UnexpectedException('An unexpected error occurred while updating settings: ${e.toString()}',s);
+      print('AuthRepositoryImpl.updateUserSettings Exception: ${e.toString()}');
+      throw UnexpectedException('Error updating user settings: ${e.toString()}',s);
     }
   }
 
   @override
-  Future<void> updateUserPreferences({String? language, String? themeMode, String? homeCity, List<String>? interests}) async {
-    final currentUser = _supabaseClient.auth.currentUser;
-    if (currentUser == null) {
-      print('AuthRepositoryImpl.updateUserPreferences Error: User not authenticated.');
-      throw UnauthorizedException('User not authenticated to update preferences.');
+  Future<void> updateUserPreferences({
+    String? language,
+    String? themeMode,
+    String? homeCity, // This is also in updateUserProfile
+    List<String>? interests,
+  }) async {
+    final userId = _supabaseClient.auth.currentUser?.id;
+    if (userId == null) {
+      throw UnauthorizedException('User not authenticated');
     }
-    
-    final updates = <String, dynamic>{};
-    if (language != null) updates['preferred_language'] = language;
-    if (themeMode != null) updates['preferred_color_mode'] = themeMode;
+    try {
+      final updates = <String, dynamic>{};
+      if (language != null) updates['preferred_language'] = language;
+      if (themeMode != null) updates['preferred_theme_mode'] = themeMode;
+      // homeCity is managed by updateUserProfile, if this is for user_settings, schema needs update.
+      // if (homeCity != null) updates['home_city'] = homeCity; 
+      if (interests != null) updates['preferred_interests'] = interests; // Assumes a 'preferred_interests' column
 
-    if (updates.isEmpty && homeCity == null) {
-        print('AuthRepositoryImpl.updateUserPreferences: No actual preference updates to send to user_settings.');
-        if (homeCity == null) return; 
+      if (updates.isNotEmpty) {
+        updates['updated_at'] = DateTime.now().toIso8601String(); // Ensure updated_at for user_settings
+        await _supabaseClient.from('user_settings').update(updates).eq('profile_id', userId);
+      }
+    } on PostgrestException catch (e,s) {
+      print('AuthRepositoryImpl.updateUserPreferences PostgrestException: ${e.message}');
+      throw DatabaseException(e.message,s);
+    } catch (e,s) {
+      print('AuthRepositoryImpl.updateUserPreferences Exception: ${e.toString()}');
+      throw UnexpectedException('Error updating user preferences: ${e.toString()}',s);
     }
-
-    if (updates.isNotEmpty) {
-        try {
-            await updateUserSettings(currentUser.id, updates);
-        } catch (e) {
-            rethrow; 
-        }
-    }
-    // homeCity is handled by OnboardingBloc calling updateUserProfile directly.
-    await Future.value(); 
   }
 
   @override
   Future<void> acceptTerms() async {
-    final currentUser = _supabaseClient.auth.currentUser;
-    if (currentUser == null) {
-      print('AuthRepositoryImpl.acceptTerms Error: User not authenticated.');
-      throw UnauthorizedException('User not authenticated to accept terms.');
-    }
+    final userId = _supabaseClient.auth.currentUser?.id;
+    if (userId == null) throw UnauthorizedException('User not authenticated');
     try {
-      await _supabaseClient
-          .from('profiles')
-          .update({'terms_accepted_at': DateTime.now().toIso8601String(), 'updated_at': DateTime.now().toIso8601String()})
-          .eq('id', currentUser.id);
+      await _supabaseClient.from('profiles').update({
+        'terms_accepted_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', userId);
     } on PostgrestException catch (e,s) {
-      print('AuthRepositoryImpl.acceptTerms PostgrestException for user ${currentUser.id}: ${e.message}');
+      print('AuthRepositoryImpl.acceptTerms PostgrestException: ${e.message}');
       throw DatabaseException(e.message,s);
-    } catch (e, stackTrace) {
-      print('AuthRepositoryImpl.acceptTerms Exception for user ${currentUser.id}: $e');
-      throw UnexpectedException('An unexpected error occurred while accepting terms: ${e.toString()}', stackTrace);
+    } catch (e,s) {
+      print('AuthRepositoryImpl.acceptTerms Exception: ${e.toString()}');
+      throw UnexpectedException('Error accepting terms: ${e.toString()}',s);
     }
   }
 
   @override
   Future<void> acceptPrivacyPolicy() async {
-    final currentUser = _supabaseClient.auth.currentUser;
-    if (currentUser == null) {
-      print('AuthRepositoryImpl.acceptPrivacyPolicy Error: User not authenticated.');
-      throw UnauthorizedException('User not authenticated to accept privacy policy.');
-    }
+    final userId = _supabaseClient.auth.currentUser?.id;
+    if (userId == null) throw UnauthorizedException('User not authenticated');
     try {
-      await _supabaseClient
-          .from('profiles')
-          .update({'privacy_policy_accepted_at': DateTime.now().toIso8601String(), 'updated_at': DateTime.now().toIso8601String()})
-          .eq('id', currentUser.id);
+      await _supabaseClient.from('profiles').update({
+        'privacy_policy_accepted_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', userId);
     } on PostgrestException catch (e,s) {
-      print('AuthRepositoryImpl.acceptPrivacyPolicy PostgrestException for user ${currentUser.id}: ${e.message}');
+      print('AuthRepositoryImpl.acceptPrivacyPolicy PostgrestException: ${e.message}');
       throw DatabaseException(e.message,s);
-    } catch (e, stackTrace) {
-      print('AuthRepositoryImpl.acceptPrivacyPolicy Exception for user ${currentUser.id}: $e');
-      throw UnexpectedException('An unexpected error occurred while accepting privacy policy: ${e.toString()}', stackTrace);
+    } catch (e,s) {
+      print('AuthRepositoryImpl.acceptPrivacyPolicy Exception: ${e.toString()}');
+      throw UnexpectedException('Error accepting privacy policy: ${e.toString()}',s);
     }
   }
 
   @override
   Future<void> setOnboardingCompleted(String userId) async {
+    if (userId.isEmpty) {
+       print('AuthRepositoryImpl.setOnboardingCompleted Error: userId is empty.');
+      throw ValidationException('User ID cannot be empty to set onboarding completed.');
+    }
     try {
-      await _supabaseClient
-          .from('profiles')
-          .update({'onboarding_completed': true, 'updated_at': DateTime.now().toIso8601String()})
-          .eq('id', userId);
+      await _supabaseClient.from('profiles').update({
+        'onboarding_completed': true,
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', userId);
+      print('AuthRepositoryImpl.setOnboardingCompleted: Profile onboarding_completed set to true for $userId');
     } on PostgrestException catch (e,s) {
       print('AuthRepositoryImpl.setOnboardingCompleted PostgrestException for $userId: ${e.message}');
       throw DatabaseException(e.message,s);
     } catch (e,s) {
       print('AuthRepositoryImpl.setOnboardingCompleted Exception for $userId: ${e.toString()}');
-      throw UnexpectedException('An unexpected error occurred setting onboarding completed: ${e.toString()}',s);
+      throw UnexpectedException('Error setting onboarding completed status: ${e.toString()}',s);
     }
   }
 } 

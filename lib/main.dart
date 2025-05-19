@@ -12,6 +12,12 @@ import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Localization imports
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:country_code_picker/country_code_picker.dart';
+// Import your app-specific localizations if/when you create them, e.g.:
+// import 'package:eventshop_cursor/shared/localization/app_localizations.dart'; 
+
 Future<void> main() async {
   final Logger logger = Logger();
   await runZonedGuarded(
@@ -71,6 +77,22 @@ class EventShopApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       routerConfig: appRouter.router,
       debugShowCheckedModeBanner: false,
+
+      // --- Localization Configuration ---
+      localizationsDelegates: const [
+        CountryLocalizations.delegate, // For country_code_picker
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        // Add AppLocalizations.delegate here when you set up your own app strings
+        // AppLocalizations.delegate, 
+      ],
+      supportedLocales: const [
+        Locale('en', ''), // English, no country code (for general app)
+        Locale('fi', ''), // Finnish, no country code (for general app)
+        // country_code_picker provides its own translations for country names for many locales
+      ],
+      // locale: Locale('en'), // Optionally set a default locale, or let system decide
     );
   }
 }

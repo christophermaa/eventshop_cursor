@@ -32,6 +32,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingPreferencesSubmitted>(_onOnboardingPreferencesSubmitted);
     on<OnboardingStepCompleted>(_onOnboardingStepCompleted);
     on<OnboardingSkipped>(_onOnboardingSkipped);
+    on<OnboardingPreviousStepRequested>(_onOnboardingPreviousStepRequested);
+
+    // Handlers for live data updates
+    on<OnboardingProfileDataChanged>(_onOnboardingProfileDataChanged);
+    on<OnboardingPreferencesDataChanged>(_onOnboardingPreferencesDataChanged);
+    on<OnboardingConsentsDataChanged>(_onOnboardingConsentsDataChanged);
   }
 
   /// Handles the [OnboardingLoadCurrentStep] event.
@@ -40,8 +46,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingLoadCurrentStep event,
     Emitter<OnboardingState> emit,
   ) {
-    // For simplicity, always start at step 0.
-    // Could be enhanced to load saved progress if user quits mid-onboarding.
+    // Start at profile details (step 0)
     emit(state.copyWith(currentStep: 0, status: OnboardingStatus.profileDetails));
   }
 
@@ -66,16 +71,15 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         phoneNumber: event.phoneNumber,
         dateOfBirth: event.dateOfBirth,
       );
-      // Refresh the user model in AuthBloc as profile has changed
-      final updatedUserModel = await _authRepository.fetchUserProfile(userId);
-      _authBloc.add(AuthUserProfileUpdated(updatedUserModel));
 
-      emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 1));
+      print('[OnboardingBloc] Profile Details Submitted. Emitting OnboardingStatus.preferences, currentStep: 1');
+      // New flow: Profile -> Preferences
+      emit(state.copyWith(status: OnboardingStatus.preferences, currentStep: 1)); 
     } catch (e) {
       print('OnboardingBloc._onOnboardingProfileDetailsSubmitted Exception: ${e.toString()}');
       emit(state.copyWith(status: OnboardingStatus.error, errorMessage: e.toString()));
-      // Keep user on the same step to correct errors
-      emit(state.copyWith(status: OnboardingStatus.profileDetails, currentStep: 0));
+      // Fallback to current step on error
+      emit(state.copyWith(status: OnboardingStatus.profileDetails, currentStep: 0)); 
     }
   }
 
@@ -97,7 +101,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         await _authRepository.acceptTerms();
       } else {
         emit(state.copyWith(status: OnboardingStatus.error, errorMessage: 'Terms and Conditions must be accepted.'));
-        emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 1)); // Stay on consents
+        // Fallback to current step (consents) on error
+        emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 2)); 
         return;
       }
 
@@ -105,28 +110,28 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         await _authRepository.acceptPrivacyPolicy();
       } else {
         emit(state.copyWith(status: OnboardingStatus.error, errorMessage: 'Privacy Policy must be accepted.'));
-        emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 1)); // Stay on consents
+        // Fallback to current step (consents) on error
+        emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 2)); 
         return;
       }
       
-      // Update marketing consent in user_settings
-      // Assuming 'email_newsletter_general' is the key for general marketing consent
       await _authRepository.updateUserSettings(userId, {
         'email_newsletter_general': event.marketingConsent,
-        // Add other consent-related settings here if they are in user_settings
-        // For example, if 'data_processing_for_personalization' was a checkbox:
-        // 'data_processing_for_personalization': event.personalizationConsent, (would need to add to event)
       });
       
-      // Refresh the user model in AuthBloc as profile (terms_accepted_at) has changed
+      // Consents is now the FINAL step before completion
+      await _authRepository.setOnboardingCompleted(userId);
+      print('[OnboardingBloc] Consents Submitted & Onboarding Completed. Fetching updated user model for AuthBloc.');
       final updatedUserModel = await _authRepository.fetchUserProfile(userId);
       _authBloc.add(AuthUserProfileUpdated(updatedUserModel));
-
-      emit(state.copyWith(status: OnboardingStatus.preferences, currentStep: 2));
+      
+      print('[OnboardingBloc] Emitting OnboardingStatus.complete, currentStep: 3');
+      emit(state.copyWith(status: OnboardingStatus.complete, currentStep: 3));
     } catch (e) {
       print('OnboardingBloc._onOnboardingConsentsSubmitted Exception: ${e.toString()}');
       emit(state.copyWith(status: OnboardingStatus.error, errorMessage: e.toString()));
-      emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 1)); // Stay on consents
+      // Fallback to current step (consents) on error
+      emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 2)); 
     }
   }
 
@@ -144,12 +149,15 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         return;
       }
 
-      // Update profile for homeCity
-      if (event.homeCity != null && event.homeCity!.isNotEmpty) {
-        await _authRepository.updateUserProfile(userId: userId, homeCity: event.homeCity);
+      if ((event.homeCity != null && event.homeCity!.isNotEmpty) || 
+          (event.countryCode != null && event.countryCode!.isNotEmpty)) {
+        await _authRepository.updateUserProfile(
+          userId: userId,
+          homeCity: event.homeCity?.isNotEmpty == true ? event.homeCity : null,
+          homeCountryCode: event.countryCode?.isNotEmpty == true ? event.countryCode : null,
+        );
       }
 
-      // Update user_settings for language and themeMode
       final settingsToUpdate = <String, dynamic>{};
       if (event.language != null) {
         settingsToUpdate['preferred_language'] = event.language;
@@ -157,28 +165,23 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       if (event.themeMode != null) {
         settingsToUpdate['preferred_color_mode'] = event.themeMode;
       }
-      // Add other preference settings here from user_settings table
-      // e.g. 'email_events_in_home_city': true/false based on a checkbox
 
       if (settingsToUpdate.isNotEmpty) {
         await _authRepository.updateUserSettings(userId, settingsToUpdate);
       }
       
-      await _authRepository.setOnboardingCompleted(userId);
+      // DO NOT set onboarding completed here anymore. Moved to _onOnboardingConsentsSubmitted.
+      // DO NOT notify AuthBloc here anymore. Moved to _onOnboardingConsentsSubmitted.
 
-      // Crucially, inform AuthBloc that user profile (onboarding_completed) has been updated.
-      // AuthBloc will then re-fetch the profile and emit AuthState.authenticated if onboarding is complete.
-      final updatedUserModel = await _authRepository.fetchUserProfile(userId);
-      _authBloc.add(AuthUserProfileUpdated(updatedUserModel));
-      
-      // This signals the OnboardingBloc itself has finished its job.
-      // The AuthBloc and GoRouter redirect logic will handle navigation away from onboarding.
-      emit(state.copyWith(status: OnboardingStatus.complete, currentStep: 3));
+      print('[OnboardingBloc] Preferences Submitted. Emitting OnboardingStatus.consents, currentStep: 2');
+      // New flow: Preferences -> Consents
+      emit(state.copyWith(status: OnboardingStatus.consents, currentStep: 2)); 
 
     } catch (e) {
       print('OnboardingBloc._onOnboardingPreferencesSubmitted Exception: ${e.toString()}');
       emit(state.copyWith(status: OnboardingStatus.error, errorMessage: e.toString()));
-      emit(state.copyWith(status: OnboardingStatus.preferences, currentStep: 2)); // Stay on preferences
+      // Fallback to current step (preferences) on error
+      emit(state.copyWith(status: OnboardingStatus.preferences, currentStep: 1)); 
     }
   }
 
@@ -188,14 +191,13 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingStepCompleted event,
     Emitter<OnboardingState> emit,
   ) {
-    // This event might be used if steps are completed by some other means
-    // or for more granular tracking. For now, primary transitions are in submit handlers.
     final nextStep = event.completedStep + 1;
     OnboardingStatus nextStatus;
-    if (nextStep == 1) nextStatus = OnboardingStatus.consents;
-    else if (nextStep == 2) nextStatus = OnboardingStatus.preferences;
-    else if (nextStep >=3) nextStatus = OnboardingStatus.complete;
-    else nextStatus = OnboardingStatus.profileDetails; // default or error
+    // Adjusted logic for new flow
+    if (nextStep == 1) nextStatus = OnboardingStatus.preferences;  // After profile (0) -> preferences (1)
+    else if (nextStep == 2) nextStatus = OnboardingStatus.consents;    // After preferences (1) -> consents (2)
+    else if (nextStep >=3) nextStatus = OnboardingStatus.complete;    // After consents (2) -> complete (3)
+    else nextStatus = OnboardingStatus.profileDetails; 
 
     emit(state.copyWith(currentStep: nextStep, status: nextStatus));
      if (nextStatus == OnboardingStatus.complete) {
@@ -234,5 +236,69 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     } else {
        emit(state.copyWith(status: OnboardingStatus.error, errorMessage: 'User not found for skipping.'));
     }
+  }
+
+  /// Handles the [OnboardingPreviousStepRequested] event.
+  /// Updates the BLoC state to reflect the previous step in the onboarding flow.
+  /// The UI listeners are responsible for triggering the actual navigation.
+  void _onOnboardingPreviousStepRequested(
+    OnboardingPreviousStepRequested event,
+    Emitter<OnboardingState> emit,
+  ) {
+    print('[OnboardingBloc] Previous step requested. Current OnboardingStatus: ${state.status}, Current step: ${state.currentStep}');
+    // Current flow: Profile (0) -> Preferences (1) -> Consents (2) -> Complete (3)
+    switch (state.status) {
+      case OnboardingStatus.consents: // If current is Consents (step 2)
+        // Target is Preferences (step 1)
+        print('[OnboardingBloc] Moving state from Consents to Preferences');
+        emit(state.copyWith(status: OnboardingStatus.preferences, currentStep: 1, errorMessage: null));
+        break;
+      case OnboardingStatus.preferences: // If current is Preferences (step 1)
+        // Target is Profile Details (step 0)
+        print('[OnboardingBloc] Moving state from Preferences to ProfileDetails');
+        emit(state.copyWith(status: OnboardingStatus.profileDetails, currentStep: 0, errorMessage: null));
+        break;
+      // No action needed for ProfileDetails, as back navigation from there would typically pop the OnboardingShell
+      // or be handled by GoRouter popping to a previous route (e.g., OTP screen).
+      default:
+        print('[OnboardingBloc] No specific previous step action defined for status: ${state.status}');
+        break;
+    }
+  }
+
+  // --- Handlers for live data updates ---
+
+  void _onOnboardingProfileDataChanged(
+    OnboardingProfileDataChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(
+      firstName: event.firstName ?? state.firstName,
+      lastName: event.lastName ?? state.lastName,
+      phoneNumber: event.phoneNumber ?? state.phoneNumber, // Consider nullability carefully
+      dateOfBirth: event.dateOfBirth ?? state.dateOfBirth,
+    ));
+  }
+
+  void _onOnboardingPreferencesDataChanged(
+    OnboardingPreferencesDataChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(
+      language: event.language ?? state.language,
+      themeMode: event.themeMode ?? state.themeMode,
+      homeCountryCode: event.countryCode ?? state.homeCountryCode,
+    ));
+  }
+
+  void _onOnboardingConsentsDataChanged(
+    OnboardingConsentsDataChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(
+      termsAccepted: event.termsAccepted ?? state.termsAccepted,
+      privacyPolicyAccepted: event.privacyPolicyAccepted ?? state.privacyPolicyAccepted,
+      marketingConsent: event.marketingConsent ?? state.marketingConsent,
+    ));
   }
 } 

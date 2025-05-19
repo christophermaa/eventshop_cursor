@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart'; // For opening links
 import '../../../../../core/navigation/route_names.dart'; // Corrected path
 import '../../../../../core/theme/app_theme.dart';
 import '../../bloc/onboarding_bloc/onboarding_bloc.dart';
-import '../../../../../shared/widgets/buttons/auth_gradient_button.dart'; // Corrected import
+// import '../../../../../shared/widgets/buttons/auth_gradient_button.dart'; // Removed AuthGradientButton
 
 class OnboardingConsentsScreen extends StatefulWidget {
   const OnboardingConsentsScreen({super.key});
@@ -16,10 +16,6 @@ class OnboardingConsentsScreen extends StatefulWidget {
 }
 
 class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
-  bool _termsAccepted = false;
-  bool _privacyPolicyAccepted = false;
-  bool _marketingConsent = false; // Default to false
-
   void _launchURL(String urlString) async {
     final Uri url = Uri.parse(urlString);
     if (await canLaunchUrl(url)) {
@@ -33,16 +29,14 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
     }
   }
 
-  void _submitConsents(OnboardingState currentState) { // Pass current state to check loading status
-    if (currentState.status == OnboardingStatus.loading) return; // Prevent multiple submissions
-
-    if (!_termsAccepted) {
+  void _submitConsents(OnboardingState blocState) { // Pass BLoC state
+    if (!blocState.termsAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You must accept the Terms of Service to continue.')),
       );
       return;
     }
-    if (!_privacyPolicyAccepted) {
+    if (!blocState.privacyPolicyAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You must accept the Privacy Policy to continue.')),
       );
@@ -51,9 +45,9 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
 
     context.read<OnboardingBloc>().add(
           OnboardingConsentsSubmitted(
-            termsAccepted: _termsAccepted,
-            privacyPolicyAccepted: _privacyPolicyAccepted,
-            marketingConsent: _marketingConsent,
+            termsAccepted: blocState.termsAccepted,
+            privacyPolicyAccepted: blocState.privacyPolicyAccepted,
+            marketingConsent: blocState.marketingConsent,
           ),
         );
   }
@@ -67,16 +61,28 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
       appBar: AppBar(
         title: const Text('Legal & Consents'),
         automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.read<OnboardingBloc>().add(const OnboardingPreviousStepRequested());
+          },
+        ),
       ),
       body: BlocConsumer<OnboardingBloc, OnboardingState>(
         listener: (context, state) {
-          if (state.status == OnboardingStatus.preferences) {
-            context.goNamed(RouteNames.onboardingPreferences);
-          }
           if (state.status == OnboardingStatus.error && state.errorMessage != null) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          } else if (state.status == OnboardingStatus.complete) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(const SnackBar(content: Text('Onboarding complete! Welcome!')));
+            // Navigation to main app is handled by AuthBloc stream via GoRouter
+          } else if (state.status == OnboardingStatus.preferences) {
+            // This is for BACKWARD navigation from Consents to Preferences
+            print('[OnboardingConsentsScreen] Navigating BACK to ${RouteNames.onboardingPreferences}');
+            context.goNamed(RouteNames.onboardingPreferences);
           }
         },
         builder: (context, state) {
@@ -104,16 +110,14 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                             TextSpan(
                               text: 'Terms of Service',
                               style: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
-                              recognizer: TapGestureRecognizer()..onTap = () => _launchURL('https://example.com/terms'), // Replace with actual URL
+                              recognizer: TapGestureRecognizer()..onTap = () => _launchURL('https://example.com/terms'),
                             ),
                           ],
                         ),
                       ),
-                      value: _termsAccepted,
+                      value: state.termsAccepted,
                       onChanged: (bool? value) {
-                        setState(() {
-                          _termsAccepted = value ?? false;
-                        });
+                        context.read<OnboardingBloc>().add(OnboardingConsentsDataChanged(termsAccepted: value ?? false));
                       },
                       controlAffinity: ListTileControlAffinity.leading,
                       activeColor: Theme.of(context).colorScheme.primary,
@@ -128,16 +132,14 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                             TextSpan(
                               text: 'Privacy Policy',
                               style: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
-                              recognizer: TapGestureRecognizer()..onTap = () => _launchURL('https://example.com/privacy'), // Replace with actual URL
+                              recognizer: TapGestureRecognizer()..onTap = () => _launchURL('https://example.com/privacy'),
                             ),
                           ],
                         ),
                       ),
-                      value: _privacyPolicyAccepted,
+                      value: state.privacyPolicyAccepted,
                       onChanged: (bool? value) {
-                        setState(() {
-                          _privacyPolicyAccepted = value ?? false;
-                        });
+                        context.read<OnboardingBloc>().add(OnboardingConsentsDataChanged(privacyPolicyAccepted: value ?? false));
                       },
                       controlAffinity: ListTileControlAffinity.leading,
                       activeColor: Theme.of(context).colorScheme.primary,
@@ -145,23 +147,31 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                     SizedBox(height: appSpacing.m),
                     CheckboxListTile(
                       title: Text(
-                        'I agree to receive marketing emails and updates (optional)',
+                        'Yes, I\'d like to receive occasional emails with exclusive travel deals, event news, and platform updates! (You can unsubscribe anytime).',
                         style: textTheme.bodyLarge,
                       ),
-                      value: _marketingConsent,
+                      value: state.marketingConsent,
                       onChanged: (bool? value) {
-                        setState(() {
-                          _marketingConsent = value ?? false;
-                        });
+                        context.read<OnboardingBloc>().add(OnboardingConsentsDataChanged(marketingConsent: value ?? false));
                       },
                       controlAffinity: ListTileControlAffinity.leading,
                       activeColor: Theme.of(context).colorScheme.primary,
                     ),
                     SizedBox(height: appSpacing.xxl),
-                    AuthGradientButton(
-                        text: 'Continue',
-                        isLoading: state.status == OnboardingStatus.loading && state.currentStep == 1,
-                        onPressed: () => _submitConsents(state), // Pass current state
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(double.infinity, appSpacing.buttonHeight),
+                      ),
+                      onPressed: (state.status == OnboardingStatus.loading && state.currentStep == 2)
+                          ? null
+                          : () => _submitConsents(state),
+                      child: (state.status == OnboardingStatus.loading && state.currentStep == 2)
+                          ? const SizedBox(
+                              height: 24,
+                              width: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('Finish Onboarding'),
                     ),
                   ],
                 ),

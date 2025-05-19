@@ -50,17 +50,19 @@ class OnboardingPreferencesSubmitted extends OnboardingEvent {
   final String? language;
   final String? themeMode;
   final String? homeCity;
+  final String? countryCode;
   // final List<String>? interests; // Example
 
   const OnboardingPreferencesSubmitted({
     this.language,
     this.themeMode,
     this.homeCity,
+    this.countryCode,
     // this.interests,
   });
 
   @override
-  List<Object?> get props => [language, themeMode, homeCity, /*interests*/];
+  List<Object?> get props => [language, themeMode, homeCity, countryCode, /*interests*/];
 }
 
 /// Event to indicate a specific onboarding step has been successfully processed.
@@ -151,4 +153,61 @@ class OnboardingEmailMarketingChanged extends OnboardingEvent {
   const OnboardingEmailMarketingChanged(this.allow);
    @override
   List<Object> get props => [allow];
+}
+
+/// Event to signal the BLoC to navigate to the previous onboarding step.
+class OnboardingPreviousStepRequested extends OnboardingEvent {
+  const OnboardingPreviousStepRequested();
+}
+
+// --- Events for live data updates in OnboardingState ---
+
+/// Event to update profile details in BLoC state as user types/selects.
+class OnboardingProfileDataChanged extends OnboardingEvent {
+  final String? firstName;
+  final String? lastName;
+  final String? phoneNumber; // Storing as raw string, validation happens on submit
+  final DateTime? dateOfBirth;
+
+  const OnboardingProfileDataChanged({
+    this.firstName,
+    this.lastName,
+    this.phoneNumber,
+    this.dateOfBirth,
+  });
+
+  @override
+  List<Object?> get props => [firstName, lastName, phoneNumber, dateOfBirth];
+}
+
+/// Event to update preferences data in BLoC state as user selects.
+class OnboardingPreferencesDataChanged extends OnboardingEvent {
+  final String? language;
+  final String? themeMode;
+  final String? countryCode;
+
+  const OnboardingPreferencesDataChanged({
+    this.language,
+    this.themeMode,
+    this.countryCode,
+  });
+
+  @override
+  List<Object?> get props => [language, themeMode, countryCode];
+}
+
+/// Event to update consent choices in BLoC state as user toggles.
+class OnboardingConsentsDataChanged extends OnboardingEvent {
+  final bool? termsAccepted;
+  final bool? privacyPolicyAccepted;
+  final bool? marketingConsent;
+
+  const OnboardingConsentsDataChanged({
+    this.termsAccepted,
+    this.privacyPolicyAccepted,
+    this.marketingConsent,
+  });
+
+  @override
+  List<Object?> get props => [termsAccepted, privacyPolicyAccepted, marketingConsent];
 } 
