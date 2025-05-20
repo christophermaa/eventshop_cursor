@@ -8,6 +8,9 @@ import 'package:eventshop_cursor/core/navigation/app_router.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
 import 'package:eventshop_cursor/features/authentication/data/repositories/auth_repository_impl.dart';
 import 'package:eventshop_cursor/features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
+import 'package:eventshop_cursor/features/user_profile/data/repositories/user_profile_repository.dart';
+import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile_bloc/profile_bloc.dart';
+import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_bloc.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -48,9 +51,24 @@ Future<void> main() async {
                 context.read<SupabaseClient>(),
               ),
             ),
+            Provider<UserProfileRepositoryImpl>(
+              create: (context) => UserProfileRepositoryImpl(
+                context.read<SupabaseClient>(),
+              ),
+            ),
             BlocProvider<AuthBloc>(
               create: (context) => AuthBloc(
                 authRepository: context.read<AuthRepositoryImpl>(),
+              ),
+            ),
+            BlocProvider<ProfileBloc>(
+              create: (context) => ProfileBloc(
+                userProfileRepository: context.read<UserProfileRepositoryImpl>(),
+              ),
+            ),
+            BlocProvider<SettingsBloc>(
+              create: (context) => SettingsBloc(
+                userProfileRepository: context.read<UserProfileRepositoryImpl>(),
               ),
             ),
           ],

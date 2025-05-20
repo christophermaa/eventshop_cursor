@@ -264,31 +264,36 @@ class AppTheme {
 @immutable
 class AppSpacing extends ThemeExtension<AppSpacing> {
   const AppSpacing({
+    this.xxs = 2.0,
     this.xs = 4.0,
     this.s = 8.0,
     this.m = 12.0,
     this.l = 16.0,
     this.xl = 24.0,
     this.xxl = 32.0,
-    this.edge = 16.0, // Default edge padding for screens/major sections
+    this.xxxl = 48.0,
+    this.edge = 16.0,
     this.cardPadding = 12.0,
     this.iconSizeSmall = 16.0,
     this.iconSizeMedium = 24.0,
     this.iconSizeLarge = 32.0,
-    this.buttonHeight = 48.0, // Standard button height
-    this.inputHeight = 56.0,  // Standard input field height
+    this.buttonHeight = 48.0,
+    this.inputHeight = 56.0,
     this.borderRadiusSmall = 4.0,
     this.borderRadiusMedium = 8.0,
     this.borderRadiusLarge = 12.0,
-    this.borderRadiusXLarge = 24.0, // For elements like bottom sheets
+    this.borderRadiusXLarge = 24.0,
+    this.listBottom = 80.0,
   });
 
+  final double xxs;
   final double xs;
   final double s;
   final double m;
   final double l;
   final double xl;
   final double xxl;
+  final double xxxl;
   final double edge;
   final double cardPadding;
   final double iconSizeSmall;
@@ -300,15 +305,18 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   final double borderRadiusMedium;
   final double borderRadiusLarge;
   final double borderRadiusXLarge;
+  final double listBottom;
 
   @override
   AppSpacing copyWith({
+    double? xxs,
     double? xs,
     double? s,
     double? m,
     double? l,
     double? xl,
     double? xxl,
+    double? xxxl,
     double? edge,
     double? cardPadding,
     double? iconSizeSmall,
@@ -320,14 +328,17 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     double? borderRadiusMedium,
     double? borderRadiusLarge,
     double? borderRadiusXLarge,
+    double? listBottom,
   }) {
     return AppSpacing(
+      xxs: xxs ?? this.xxs,
       xs: xs ?? this.xs,
       s: s ?? this.s,
       m: m ?? this.m,
       l: l ?? this.l,
       xl: xl ?? this.xl,
       xxl: xxl ?? this.xxl,
+      xxxl: xxxl ?? this.xxxl,
       edge: edge ?? this.edge,
       cardPadding: cardPadding ?? this.cardPadding,
       iconSizeSmall: iconSizeSmall ?? this.iconSizeSmall,
@@ -339,6 +350,7 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       borderRadiusMedium: borderRadiusMedium ?? this.borderRadiusMedium,
       borderRadiusLarge: borderRadiusLarge ?? this.borderRadiusLarge,
       borderRadiusXLarge: borderRadiusXLarge ?? this.borderRadiusXLarge,
+      listBottom: listBottom ?? this.listBottom,
     );
   }
 
@@ -348,12 +360,14 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       return this;
     }
     return AppSpacing(
+      xxs: lerpDouble(xxs, other.xxs, t)!,
       xs: lerpDouble(xs, other.xs, t)!,
       s: lerpDouble(s, other.s, t)!,
       m: lerpDouble(m, other.m, t)!,
       l: lerpDouble(l, other.l, t)!,
       xl: lerpDouble(xl, other.xl, t)!,
       xxl: lerpDouble(xxl, other.xxl, t)!,
+      xxxl: lerpDouble(xxxl, other.xxxl, t)!,
       edge: lerpDouble(edge, other.edge, t)!,
       cardPadding: lerpDouble(cardPadding, other.cardPadding, t)!,
       iconSizeSmall: lerpDouble(iconSizeSmall, other.iconSizeSmall, t)!,
@@ -365,11 +379,45 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       borderRadiusMedium: lerpDouble(borderRadiusMedium, other.borderRadiusMedium, t)!,
       borderRadiusLarge: lerpDouble(borderRadiusLarge, other.borderRadiusLarge, t)!,
       borderRadiusXLarge: lerpDouble(borderRadiusXLarge, other.borderRadiusXLarge, t)!,
+      listBottom: lerpDouble(listBottom, other.listBottom, t)!,
     );
   }
 
-  // Optional: Add a static getter to easily access AppSpacing from context
-  // static AppSpacing of(BuildContext context) => Theme.of(context).extension<AppSpacing>()!;
+  @override
+  bool operator ==(Object other) {
+    if (other is! AppSpacing) {
+      return false;
+    }
+    final AppSpacing otherSpacing = other as AppSpacing;
+    return xxs == otherSpacing.xxs &&
+           xs == otherSpacing.xs &&
+           s == otherSpacing.s &&
+           m == otherSpacing.m &&
+           l == otherSpacing.l &&
+           xl == otherSpacing.xl &&
+           xxl == otherSpacing.xxl &&
+           xxxl == otherSpacing.xxxl &&
+           edge == otherSpacing.edge &&
+           cardPadding == otherSpacing.cardPadding &&
+           iconSizeSmall == otherSpacing.iconSizeSmall &&
+           iconSizeMedium == otherSpacing.iconSizeMedium &&
+           iconSizeLarge == otherSpacing.iconSizeLarge &&
+           buttonHeight == otherSpacing.buttonHeight &&
+           inputHeight == otherSpacing.inputHeight &&
+           borderRadiusSmall == otherSpacing.borderRadiusSmall &&
+           borderRadiusMedium == otherSpacing.borderRadiusMedium &&
+           borderRadiusLarge == otherSpacing.borderRadiusLarge &&
+           borderRadiusXLarge == otherSpacing.borderRadiusXLarge &&
+           listBottom == otherSpacing.listBottom;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    xxs, xs, s, m, l, xl, xxl, xxxl, edge, cardPadding,
+    iconSizeSmall, iconSizeMedium, iconSizeLarge, buttonHeight, inputHeight,
+    borderRadiusSmall, borderRadiusMedium, borderRadiusLarge, borderRadiusXLarge,
+    listBottom
+  );
 }
 
 // Example of how to use responsive sizing/spacing values with ThemeExtensions:

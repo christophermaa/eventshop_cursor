@@ -30,7 +30,9 @@ import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/events_discovery/presentation/screens/discovery_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
 import '../../features/messages/presentation/screens/messages_screen.dart';
-import '../../features/user_profile/presentation/screens/user_profile_screen.dart';
+import '../../features/user_profile/presentation/screens/profile_screen.dart';
+import '../../features/user_profile/presentation/screens/edit_profile_screen.dart'; // Added
+import '../../features/user_profile/presentation/screens/account_settings_screen.dart'; // Added
 import '../../features/user_tickets/presentation/screens/my_tickets_screen.dart'; // Added import
 // Import other feature screens as needed
 
@@ -204,7 +206,11 @@ class AppRouter {
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
-        builder: (context, state, child) => MainScaffold(child: child),
+        builder: (BuildContext context, GoRouterState state, Widget child) {
+          // This is where you could provide BLoCs specific to this shell, if any.
+          // For now, relying on global providers from main.dart for AuthBloc, ProfileBloc, SettingsBloc.
+          return MainScaffold(child: child);
+        },
         routes: <RouteBase>[
           GoRoute(
             path: RouteNames.discovery,
@@ -214,33 +220,47 @@ class AppRouter {
           GoRoute(
             path: RouteNames.search,
             name: RouteNames.search,
-            builder: (context, state) => const SearchScreen(),
-          ),
-          GoRoute(
-            path: RouteNames.messages,
-            name: RouteNames.messages,
-            builder: (context, state) => const MessagesScreen(), 
-          ),
-          GoRoute(
-            path: RouteNames.userProfile,
-            name: RouteNames.userProfile,
-            builder: (context, state) => const UserProfileScreen(), 
+            builder: (context, state) => const SearchScreen(), 
           ),
           GoRoute(
             path: RouteNames.userTickets,
             name: RouteNames.userTickets,
-            builder: (context, state) => const MyTicketsScreen(), 
+            builder: (context, state) => const MyTicketsScreen(),
           ),
           GoRoute(
-            path: RouteNames.changePassword, 
-            name: RouteNames.changePassword, // This is the correct place for it
-            builder: (context, state) => BlocProvider(
-              create: (context) => ChangePasswordBloc(
-                authRepository: context.read<AuthRepositoryImpl>(),
-              ),
-              child: const ChangePasswordScreen(),
-            ),
+            path: RouteNames.messages,
+            name: RouteNames.messages,
+            builder: (context, state) => const MessagesScreen(),
           ),
+          GoRoute(
+            path: RouteNames.userProfile,
+            name: RouteNames.userProfile,
+            builder: (context, state) => const ProfileScreen(),
+            routes: <RouteBase>[
+              GoRoute(
+                path: 'edit', // Relative path: /profile/edit
+                name: RouteNames.editProfile, // Assuming you have this in RouteNames
+                builder: (context, state) => const EditProfileScreen(),
+              ),
+              GoRoute(
+                path: 'settings', // Relative path: /profile/settings
+                name: RouteNames.accountSettings, // Assuming you have this in RouteNames
+                builder: (context, state) => const AccountSettingsScreen(),
+              ),
+              GoRoute(
+                path: 'change-password', // Relative path: /profile/change-password
+                name: RouteNames.changePassword, // Assuming you have this in RouteNames
+                builder: (context, state) => BlocProvider<ChangePasswordBloc>(
+                  create: (context) => ChangePasswordBloc(
+                    authRepository: context.read<AuthRepositoryImpl>(),
+                  ),
+                  child: const ChangePasswordScreen(),
+                ),
+              ),
+            ],
+          ),
+          // TODO: Add other main feature routes here as GoRoutes within this ShellRoute
+          // Example: Event Details, Booking, etc.
         ],
       ),
     ],

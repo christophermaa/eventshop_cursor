@@ -28,6 +28,7 @@ class AppConstants {
   static const double mobileBreakpoint = 700.0; // Max width for mobile layout (BottomNavigationBar)
   static const double tabletBreakpoint = 700.0; // Max width for tablet layout (NavigationRail)
   static const double desktopBreakpoint = 1100.0; // Min width for desktop-specific layout (e.g., adaptive AppBar with search)
+  static const double maxContentWidth = 700.0; // Added: Max width for centered content on large screens
   // Above tabletBreakpoint can be considered desktop (potentially different nav)
 
   // --- Storage Keys (for SharedPreferences or SecureStorage) ---

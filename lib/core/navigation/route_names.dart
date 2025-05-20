@@ -20,7 +20,8 @@ class RouteNames {
   static String eventDetailsPath(String eventId) => '/event/$eventId';
 
   static const String userProfile = '/profile';
-  static const String userSettings = '/profile/settings';
+  static const String editProfile = '/profile/edit';
+  static const String accountSettings = '/profile/settings';
   static const String userTickets = '/tickets';
 
   static const String bookingCart = '/booking/cart';
@@ -59,6 +60,9 @@ class RouteNames {
 
   // Password Reset
   static const String resetPassword = '/reset-password'; // Ensure leading slash for top-level route
+
+  // Ensure Change Password is under profile as per router changes
+  // static const String changePassword = '/profile/change-password'; // This is already defined correctly above
 
   // Add other route names here
 } 

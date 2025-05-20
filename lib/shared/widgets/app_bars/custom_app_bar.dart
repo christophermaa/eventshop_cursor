@@ -9,6 +9,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? mobileTitleText; // Title for mobile view
   final VoidCallback? onMenuPressed;
   final bool showMobileTitle;
+  final bool showBackButton; // Added
   // TODO: Add controller and callbacks for SearchBarWidget if needed at this level
 
   const CustomAppBar({
@@ -16,6 +17,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.mobileTitleText,
     this.onMenuPressed,
     this.showMobileTitle = true, // Default to true, screen can make it scroll-dependent
+    this.showBackButton = false, // Added, default to false
   });
 
   @override
@@ -28,11 +30,28 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     List<Widget> actions = [];
 
     // Leading menu button is common
-    Widget leading = IconButton(
-      icon: const Icon(Icons.menu),
-      onPressed: onMenuPressed,
-      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-    );
+    Widget? leadingWidget; // Changed to nullable
+    if (showBackButton) {
+      leadingWidget = IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            // Fallback if cannot pop, e.g., navigate to a default parent route
+            // This case should be rare if routes are set up hierarchically
+            context.go(RouteNames.discovery); 
+          }
+        },
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      );
+    } else {
+      leadingWidget = IconButton(
+        icon: const Icon(Icons.menu),
+        onPressed: onMenuPressed ?? () => Scaffold.of(context).openDrawer(), // Provide default if onMenuPressed is null
+        tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+      );
+    }
 
     if (isMobile) {
       // --- Mobile Layout ---
@@ -107,7 +126,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     }
 
     return AppBar(
-      leading: leading,
+      leading: leadingWidget, // Use the determined leading widget
       title: titleWidget,
       centerTitle: isMobile ? true : false, // Center title on mobile, start on desktop for search bar
       actions: actions,

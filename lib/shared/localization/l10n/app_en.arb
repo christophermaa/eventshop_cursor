@@ -1,17 +1,17 @@
-        {
-          "@@locale": "en",
-          "helloWorld": "Hello World!",
-          "@helloWorld": {
-            "description": "A greeting"
-          },
-          "welcomeMessage": "Welcome to EventShop, {userName}!",
-          "@welcomeMessage": {
-            "description": "Welcome message on the home screen",
-            "placeholders": {
-              "userName": {
-                "type": "String",
-                "example": "Chris"
-              }
-            }
-          }
-        }
+{
+  "@@locale": "en",
+  "profileScreenTitle": "My Profile",
+  "settingsLanguageLabel": "Language",
+  "settingsThemeModeLabel": "Theme Mode",
+  "themeModeSystem": "System Default",
+  "themeModeLight": "Light Mode",
+  "themeModeDark": "Dark Mode",
+  "logoutButtonText": "Logout",
+
+  "editProfileScreenTitle": "Edit Profile",
+  "accountSettingsScreenTitle": "Account Settings",
+
+  "languageEnglish": "English",
+  "languageFinnish": "Suomi (Finnish)",
+  "languageSwedish": "Svenska (Swedish)"
+}

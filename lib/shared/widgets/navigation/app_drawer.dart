@@ -72,7 +72,7 @@ class AppDrawer extends StatelessWidget {
             context: context,
             icon: Icons.settings_outlined,
             text: 'Settings',
-            routeName: RouteNames.userSettings,
+            routeName: RouteNames.accountSettings,
           ),
           _buildDrawerItem(
             context: context,

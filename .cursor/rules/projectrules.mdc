@@ -104,7 +104,7 @@ This project is a **Flutter-based mobile and web application** designed as an ev
 - **Framework:** Material 3 components and principles.
 - **Aesthetic:** Clean, functional, minimalist Nordic-inspired design. Prioritize whitespace, readability, clarity.
 - **Responsiveness:** All UI must be responsive and adapt gracefully between web (MVP) and mobile (future). Use `LayoutBuilder`, `MediaQuery`, `Wrap`, `Expanded`, `Flex`, etc.
-- **Color Palette:** (As previously defined: Light Grey/Off-White base, Dark Grey text, Muted Blue/Green primary action, potential Terracotta accent). Define these in Flutter `ThemeData`.
+- **Color Palette:** (As previously defined: Light Grey/Off-White base, Dark Grey text, Muted Blue/Green primary action, potential Terracotta accent). Define these in Flutter `ThemeData`. Use M3 dynamic color principles so that theme can be easily adjusted later.
 - **Typography:** Clean sans-serif (`Inter`, `Lato`, `Nunito Sans` via `google_fonts` package). Clear type scale using Material 3 defaults. Generous line height.
 - **User Feedback:** Implement clear loading states (`CircularProgressIndicator`), error messages (`SnackBar`, inline text, dialogs), success confirmations. Ensure interactive elements have visual feedback.
 - **Accessibility (A11y):** Use semantic labels (`Semantics` widget), ensure sufficient color contrast, support screen readers where possible.
@@ -115,6 +115,7 @@ This project is a **Flutter-based mobile and web application** designed as an ev
 - **Event & Product Display:** Fetch and display `events` with their details (conditional joins for `trip_details`, `concert_details`, `itinerary_items`). Display associated `products` (tickets, add-ons) with pricing and availability.
 - **Participant Custom Fields:** `participant_custom_field_definitions` allow orgs to define forms. Flutter app must render these forms dynamically and submit `participant_custom_field_values`.
 - **Group Bookings:** `order_groups` table supports this. UI needs to allow lead booker to manage group, and orders can be linked.
+- **Group Tour and Travel Focus** Focus considerations and MVP features to be designed for trips, tourism, travel, and especially group travel. While the app will support all sorts of events, guided travel and tourism will be a primary focus for the MVP.
 - **Add-on Logic:**
     *   Event-wide add-ons (`products.parent_product_id IS NULL`).
     *   Ticket-specific add-ons (`products.parent_product_id` links to base ticket product).

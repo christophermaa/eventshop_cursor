@@ -56,6 +56,12 @@ class UnexpectedFailure extends Failure {
       : super(message, stackTrace: stackTrace, originalException: originalException);
 }
 
+/// Represents a failure originating from the server (e.g., Supabase PostgrestException, StorageException).
+class ServerFailure extends Failure {
+  const ServerFailure(String message, {StackTrace? stackTrace, dynamic originalException})
+      : super(message, stackTrace: stackTrace, originalException: originalException);
+}
+
 // Example: You might have a helper function in your repositories or use cases
 // to convert AppExceptions to Failures:
 // Failure handleException(AppException exception) {
