@@ -16,7 +16,7 @@ import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart';
 import 'package:eventshop_cursor/shared/widgets/fields/custom_text_form_field.dart'; // Assuming this exists
 import 'package:eventshop_cursor/core/config/app_constants.dart';
 import 'package:phone_form_field/phone_form_field.dart'; // Added for phone field
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 
 /// Screen for editing user profile information.
 ///

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:phone_form_field/phone_form_field.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 import '../../../../../core/navigation/route_names.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../bloc/onboarding_bloc/onboarding_bloc.dart';

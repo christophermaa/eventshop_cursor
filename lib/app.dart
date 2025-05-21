@@ -8,7 +8,7 @@ import 'package:eventshop_cursor/features/user_profile/presentation/bloc/setting
 import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart'; // Still needed for model usage
 // import 'package:flutter_localizations/flutter_localizations.dart'; // Likely moved to main.dart or EventShopApp
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 
 /// This widget might be deprecated if EventShopApp in main.dart is the true root.
 /// If it is used, it should consume SettingsBloc from an ancestor provider,

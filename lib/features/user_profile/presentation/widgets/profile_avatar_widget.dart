@@ -7,7 +7,7 @@ import 'package:eventshop_cursor/features/user_profile/data/models/profile_model
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile_bloc/profile_event.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile_bloc/profile_state.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
 import 'dart:typed_data'; // For Uint8List
 

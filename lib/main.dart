@@ -22,7 +22,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // Localization imports
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 
 Future<void> main() async {
   final Logger logger = Logger();

@@ -69,7 +69,7 @@ class AppTheme {
         scrolledUnderElevation: 0.5, // Subtle elevation on scroll
         surfaceTintColor: colorScheme.surfaceTint,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 1,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: colorScheme.surfaceContainerLowest, // Use M3 surface container colors
@@ -134,7 +134,8 @@ class AppTheme {
         checkmarkColor: colorScheme.onPrimaryContainer,
         iconTheme: IconThemeData(color: colorScheme.onSecondaryContainer, size: 18),
       ),
-      dialogTheme: DialogTheme(
+      //Dialog theme updates due to Flutter SDK breaking changes, please review and updated as needed
+      dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surfaceContainerHigh, // M3 dialog surface
         elevation: 3,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), // Softer corners
@@ -180,7 +181,7 @@ class AppTheme {
         scrolledUnderElevation: 0.5,
         surfaceTintColor: colorScheme.surfaceTint,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 1,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: colorScheme.surfaceContainerLowest,
@@ -245,7 +246,7 @@ class AppTheme {
         checkmarkColor: colorScheme.onPrimaryContainer,
         iconTheme: IconThemeData(color: colorScheme.onSecondaryContainer, size: 18),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surfaceContainerHigh,
         elevation: 3,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

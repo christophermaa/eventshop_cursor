@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart'; // For context.goNamed
 import 'package:url_launcher/url_launcher.dart'; // For opening links
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 import '../../../../../core/navigation/route_names.dart'; // Corrected path
 import '../../../../../core/theme/app_theme.dart';
 import '../../bloc/onboarding_bloc/onboarding_bloc.dart';

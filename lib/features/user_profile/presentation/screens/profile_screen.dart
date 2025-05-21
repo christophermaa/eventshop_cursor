@@ -13,7 +13,7 @@ import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart'; /
 import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart'; // Assuming shared primary button
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/setting_tile_widget.dart';
 import 'package:eventshop_cursor/core/config/app_constants.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart'; // Import AppLocalizations
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart'; // Import AppLocalizations
 
 /// The main screen for user profile and navigation to related user-centric features.
 class ProfileScreen extends StatefulWidget {

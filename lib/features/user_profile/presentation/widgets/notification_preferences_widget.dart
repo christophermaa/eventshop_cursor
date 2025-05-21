@@ -4,7 +4,7 @@ import 'package:eventshop_cursor/features/user_profile/data/models/user_settings
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_event.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/setting_tile_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart'; // Import AppLocalizations
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart'; // Import AppLocalizations
 
 /// A widget dedicated to displaying and managing notification preferences.
 /// It groups various notification toggles and interacts with the [SettingsBloc].

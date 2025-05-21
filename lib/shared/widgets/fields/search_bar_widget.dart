@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart'; // Adjust the import based on your project structure
 
 /// A dedicated widget for a search input field, styled for consistency.

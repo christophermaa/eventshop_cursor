@@ -12,7 +12,7 @@ import 'package:eventshop_cursor/features/user_profile/presentation/widgets/sett
 import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart';
 import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart';
 import 'package:eventshop_cursor/core/config/app_constants.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 
 /// Screen for managing user account settings.
 ///

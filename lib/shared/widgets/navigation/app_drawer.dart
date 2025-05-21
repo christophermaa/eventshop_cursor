@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 import '../../../core/config/app_constants.dart';
 import '../../../core/navigation/route_names.dart';
 import '../../../features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
