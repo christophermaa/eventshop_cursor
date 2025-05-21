@@ -15,6 +15,7 @@ import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart'; /
 import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart'; // Assuming shared primary button
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/setting_tile_widget.dart';
 import 'package:eventshop_cursor/core/config/app_constants.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart'; // Import AppLocalizations
 
 /// The main screen for user profile and navigation to related user-centric features.
 class ProfileScreen extends StatefulWidget {
@@ -30,6 +31,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
+    // Debug hashCode
+    final settingsBlocFromProfile = context.read<SettingsBloc>();
+    print("ProfileScreen initState: Accessed SettingsBloc instance with hashCode: ${settingsBlocFromProfile.hashCode}"); 
     _loadCurrentUserProfileAndSettings();
   }
 
@@ -63,6 +67,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final AppSpacing spacing = Theme.of(context).extension<AppSpacing>()!;
+    final l10n = AppLocalizations.of(context)!; // Get the localization instance
 
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
@@ -80,7 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
       child: Scaffold(
         appBar: CustomAppBar(
-          mobileTitleText: 'My Profile',
+          mobileTitleText: l10n.profileScreenTitle,
           onMenuPressed: () {
             Scaffold.of(context).openDrawer();
           },
@@ -102,17 +107,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   else 
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: spacing.xxl), 
-                      child: const Center(child: Text('Please log in to view your profile.')),
+                      child: Center(child: Text(l10n.pleaseLogInToViewProfile)),
                     ),
                   SizedBox(height: spacing.xl),
                   _buildNavigationTile(
                     context,
                     icon: Icons.list_alt_outlined,
-                    title: 'My Orders',
-                    subtitle: 'View your past orders and tickets',
+                    title: l10n.myOrders,
+                    subtitle: l10n.viewYourPastOrdersAndTickets,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('My Orders feature coming soon!')),
+                        SnackBar(content: Text(l10n.myOrdersFeatureComingSoon)),
                       );
                     },
                     enabled: _currentUserId != null && _currentUserId!.isNotEmpty,
@@ -120,11 +125,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildNavigationTile(
                     context,
                     icon: Icons.account_balance_wallet_outlined,
-                    title: 'Wallet / Payment Methods',
-                    subtitle: 'Manage your saved payment options',
+                    title: l10n.walletPaymentMethods,
+                    subtitle: l10n.manageYourSavedPaymentOptions,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Wallet feature coming soon!')),
+                        SnackBar(content: Text(l10n.walletFeatureComingSoon)),
                       );
                     },
                     enabled: _currentUserId != null && _currentUserId!.isNotEmpty,
@@ -132,11 +137,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildNavigationTile(
                     context,
                     icon: Icons.storefront_outlined,
-                    title: 'Followed Organizations',
-                    subtitle: 'See updates from organizations you follow',
+                    title: l10n.followedOrganizations,
+                    subtitle: l10n.seeUpdatesFromOrganizationsYouFollow,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Followed Organizations feature coming soon!')),
+                        SnackBar(content: Text(l10n.followedOrganizationsFeatureComingSoon)),
                       );
                     },
                     enabled: _currentUserId != null && _currentUserId!.isNotEmpty,
@@ -144,12 +149,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(), // Divider after Followed Organizations
                   // App Settings Section - Moved here
                   if (_currentUserId != null && _currentUserId!.isNotEmpty)
-                    _buildAppSettingsSection(context, spacing),
+                    _buildAppSettingsSection(context, spacing, l10n),
                   const Divider(), // Divider before Edit Profile
                   _buildNavigationTile(
                     context,
                     icon: Icons.edit_outlined,
-                    title: 'Edit Profile',
+                    title: l10n.editProfileScreenTitle,
                     onTap: () {
                       context.go('/profile/edit'); 
                     },
@@ -158,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildNavigationTile(
                     context,
                     icon: Icons.manage_accounts_outlined,
-                    title: 'Account Settings',
+                    title: l10n.accountSettingsScreenTitle,
                     onTap: () {
                       context.go('/profile/settings');
                     },
@@ -170,17 +175,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: spacing.m),
                       child: PrimaryButton(
-                        text: 'Logout',
+                        text: l10n.logoutButtonText,
                         onPressed: () {
                           context.read<AuthBloc>().add(AuthSignOutRequested()); 
                            ScaffoldMessenger.of(context)
                               ..hideCurrentSnackBar()
                               ..showSnackBar(
-                                 const SnackBar(content: Text('Logging out...')),
+                                 SnackBar(content: Text(l10n.loggingOut)),
                               );
                         },
                         icon: Icons.logout,
-                        isDestructive: true,
+                        iconColor: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
                   SizedBox(height: spacing.xxl), 
@@ -225,23 +230,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // New method to build App Settings Section
-  Widget _buildAppSettingsSection(BuildContext context, AppSpacing spacing) {
+  Widget _buildAppSettingsSection(BuildContext context, AppSpacing spacing, AppLocalizations l10n) {
     return BlocBuilder<SettingsBloc, SettingsState>(
       builder: (context, settingsState) {
-        if (settingsState is SettingsLoaded) {
+        // Show UI if settings are available in the state, regardless of specific state type,
+        // as long as it's not SettingsInitial or pure SettingsLoading without previous data.
+        if (settingsState.userSettings != null) {
           final settings = settingsState.userSettings!;
+          // If in error state, you might want to show an error message or allow retry
+          // For now, we'll just display the settings optimistically.
+          // if (settingsState is SettingsError) {
+          //   // Optionally show an error indication within the settings section
+          // }
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildDropdownSettingTile<String>(
                 context: context,
                 leadingIcon: Icons.translate_outlined,
-                title: 'Language',
+                title: l10n.settingsLanguageLabel,
                 currentValue: settings.preferredLanguage ?? 'en',
-                items: const [
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'fi', child: Text('Suomi (Finnish)')),
-                  DropdownMenuItem(value: 'sv', child: Text('Svenska (Swedish)')),
+                items: [
+                  DropdownMenuItem(value: 'en', child: Text(l10n.languageEnglish)),
+                  DropdownMenuItem(value: 'fi', child: Text(l10n.languageFinnish)),
                   // Add other languages as needed
                 ],
                 onChanged: (newValue) {
@@ -257,12 +269,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildDropdownSettingTile<String>(
                 context: context,
                 leadingIcon: Icons.brightness_medium_outlined,
-                title: 'Theme Mode',
+                title: l10n.settingsThemeModeLabel,
                 currentValue: settings.preferredColorMode ?? 'system',
-                items: const [
-                  DropdownMenuItem(value: 'system', child: Text('System Default')),
-                  DropdownMenuItem(value: 'light', child: Text('Light Mode')),
-                  DropdownMenuItem(value: 'dark', child: Text('Dark Mode')),
+                items: [
+                  DropdownMenuItem(value: 'system', child: Text(l10n.themeModeSystem)),
+                  DropdownMenuItem(value: 'light', child: Text(l10n.themeModeLight)),
+                  DropdownMenuItem(value: 'dark', child: Text(l10n.themeModeDark)),
                 ],
                 onChanged: (newValue) {
                   if (newValue != null && _currentUserId != null) {
@@ -278,8 +290,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: spacing.s), // Add some spacing before the next section divider
             ],
           );
+        } else if (settingsState is SettingsLoading) {
+          // Show a loading indicator if settings are loading and no previous data is available
+          return Center(child: Text(l10n.loading));
         }
-        return const SizedBox.shrink(); // Or a loading indicator
+        // If SettingsInitial or any other state without userSettings, show nothing or placeholder
+        return const SizedBox.shrink(); 
       },
     );
   }

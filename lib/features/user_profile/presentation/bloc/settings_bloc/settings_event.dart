@@ -34,6 +34,9 @@ class UpdateUserSettingsRequested extends SettingsEvent {
 /// Event to clear settings data, typically on logout.
 class ClearSettings extends SettingsEvent {}
 
+/// Event to trigger loading initial settings from local storage.
+class LoadInitialSettings extends SettingsEvent {}
+
 // Future granular events can be added here if needed, for example:
 // class UpdateNotificationPreference extends SettingsEvent {
 //   final String preferenceKey;

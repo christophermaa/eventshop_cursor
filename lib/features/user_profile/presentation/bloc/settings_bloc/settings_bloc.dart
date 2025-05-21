@@ -8,6 +8,7 @@ import 'package:bloc/bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
 import 'package:eventshop_cursor/features/user_profile/data/repositories/user_profile_repository.dart';
 import 'package:eventshop_cursor/core/error_handling/failure.dart';
+import 'package:eventshop_cursor/core/services/local_storage_service.dart';
 import './settings_event.dart';
 import './settings_state.dart';
 
@@ -19,18 +20,52 @@ import './settings_state.dart';
 /// coordinate with other services (e.g., ThemeService) for immediate application of settings.
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final UserProfileRepository _userProfileRepository;
-  // final ThemeService? _themeService; // Optional: for theme changes
+  final LocalStorageService _localStorageService;
 
   SettingsBloc({
     required UserProfileRepository userProfileRepository,
-    // ThemeService? themeService, // Optional
+    required LocalStorageService localStorageService,
   })
       : _userProfileRepository = userProfileRepository,
-        // _themeService = themeService,
+        _localStorageService = localStorageService,
         super(SettingsInitial()) {
     on<LoadUserSettings>(_onLoadUserSettings);
     on<UpdateUserSettingsRequested>(_onUpdateUserSettingsRequested);
     on<ClearSettings>(_onClearSettings);
+    on<LoadInitialSettings>(_onLoadInitialSettings);
+
+    add(LoadInitialSettings());
+  }
+
+  Future<void> _onLoadInitialSettings(
+    LoadInitialSettings event,
+    Emitter<SettingsState> emit,
+  ) async {
+    print("SettingsBloc: Handling LoadInitialSettings");
+    try {
+      final String? themeMode = await _localStorageService.getThemeMode();
+      final String? languageCode = await _localStorageService.getLanguageCode();
+
+      if (themeMode != null || languageCode != null) {
+        // Create a UserSettingsModel using defaults and override with local values.
+        // The profileId will be temporary here; actual user settings load will use the real one.
+        UserSettingsModel initialSettings = const UserSettingsModel(profileId: 'local_temp_profile_id');
+
+        if (themeMode != null) {
+          initialSettings = initialSettings.copyWith(preferredColorMode: themeMode);
+        }
+        if (languageCode != null) {
+          initialSettings = initialSettings.copyWith(preferredLanguage: languageCode);
+        }
+
+        emit(SettingsLoaded(initialSettings));
+        print("SettingsBloc: Emitted SettingsLoaded from local storage - Theme: ${initialSettings.preferredColorMode}, Lang: ${initialSettings.preferredLanguage}");
+      } else {
+        print("SettingsBloc: No initial settings found in local storage.");
+      }
+    } catch (e) {
+      print("SettingsBloc: Error loading initial settings from local storage: ${e.toString()}");
+    }
   }
 
   /// Handles the [LoadUserSettings] event.
@@ -39,16 +74,26 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     LoadUserSettings event,
     Emitter<SettingsState> emit,
   ) async {
-    emit(SettingsLoading());
+    print("SettingsBloc: Received LoadUserSettings for ${event.userId}");
+    final UserSettingsModel? currentOptimisticSettings = (state is SettingsUpdateInProgress) ? state.userSettings : null;
+    emit(SettingsLoading(previousSettings: currentOptimisticSettings ?? state.userSettings));
+    print("SettingsBloc: Emitted SettingsLoading");
     try {
-      final settings = await _userProfileRepository.getUserSettings(event.userId);
-      // Optionally apply settings like theme mode here if a ThemeService is used
-      // _themeService?.applyColorMode(settings.preferredColorMode);
-      emit(SettingsLoaded(settings));
+      final settingsFromSupabase = await _userProfileRepository.getUserSettings(event.userId);
+      if (settingsFromSupabase.preferredColorMode != null) {
+        await _localStorageService.setThemeMode(settingsFromSupabase.preferredColorMode!);
+      }
+      if (settingsFromSupabase.preferredLanguage != null) {
+        await _localStorageService.setLanguageCode(settingsFromSupabase.preferredLanguage!);
+      }
+      emit(SettingsLoaded(settingsFromSupabase));
+      print("SettingsBloc: Emitted SettingsLoaded from Supabase with ${settingsFromSupabase.preferredLanguage} and ${settingsFromSupabase.preferredColorMode}");
     } on Failure catch (e) {
-      emit(SettingsError(e.message));
+      print("SettingsBloc: Failure loading settings from Supabase: ${e.message}");
+      emit(SettingsError(e.message, previousSettings: state.userSettings));
     } catch (e) {
-      emit(SettingsError('An unexpected error occurred while loading settings: ${e.toString()}'));
+      print("SettingsBloc: Exception loading settings from Supabase: ${e.toString()}");
+      emit(SettingsError('An unexpected error occurred while loading settings: ${e.toString()}', previousSettings: state.userSettings));
     }
   }
 
@@ -60,28 +105,29 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     UpdateUserSettingsRequested event,
     Emitter<SettingsState> emit,
   ) async {
-    // Optimistic UI update: emit the new settings in a progress state.
-    // The UI can react to this immediately.
+    print("SettingsBloc: Received UpdateUserSettingsRequested with ${event.updatedSettings.preferredLanguage} and ${event.updatedSettings.preferredColorMode}");
+    final previousSettings = state.userSettings;
     emit(SettingsUpdateInProgress(optimisticSettings: event.updatedSettings));
-
-    // Optionally apply settings like theme mode here if a ThemeService is used
-    // _themeService?.applyColorMode(event.updatedSettings.preferredColorMode);
-
+    print("SettingsBloc: Emitted SettingsUpdateInProgress with ${event.updatedSettings.preferredLanguage} and ${event.updatedSettings.preferredColorMode}");
     try {
       await _userProfileRepository.updateUserSettings(event.updatedSettings);
+      if (event.updatedSettings.preferredColorMode != null) {
+        await _localStorageService.setThemeMode(event.updatedSettings.preferredColorMode!);
+      }
+      if (event.updatedSettings.preferredLanguage != null) {
+        await _localStorageService.setLanguageCode(event.updatedSettings.preferredLanguage!);
+      }
       emit(SettingsUpdateSuccess(event.updatedSettings));
+      print("SettingsBloc: Emitted SettingsUpdateSuccess with ${event.updatedSettings.preferredLanguage} and ${event.updatedSettings.preferredColorMode}");
     } on Failure catch (e) {
-      emit(SettingsError(e.message));
-      // Optional: Revert to a previous loaded state if the optimistic update should be rolled back.
-      // This depends on the desired UX. For settings, often allowing the optimistic UI
-      // to persist and showing an error is acceptable, prompting user to retry.
-      // If rollback is needed, you might need to hold onto the 'last known good state'.
-      // For now, we just show the error and the UI reflects the optimistic state.
-      // if (state is SettingsUpdateInProgress && (state as SettingsUpdateInProgress).previousSettings != null) {
-      //   emit(SettingsLoaded((state as SettingsUpdateInProgress).previousSettings!));
-      // }
+      print("SettingsBloc: Failure updating settings: ${e.message}");
+      emit(SettingsError(e.message, previousSettings: previousSettings));
     } catch (e) {
-      emit(SettingsError('An unexpected error occurred while updating settings: ${e.toString()}'));
+      print("SettingsBloc: Exception updating settings: ${e.toString()}");
+      emit(SettingsError(
+        'An unexpected error occurred while updating settings: ${e.toString()}',
+        previousSettings: previousSettings,
+      ));
     }
   }
 
@@ -91,6 +137,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     ClearSettings event,
     Emitter<SettingsState> emit,
   ) async {
+    print("SettingsBloc: Clearing settings.");
+    await _localStorageService.clearAllAppSettings();
     emit(SettingsInitial());
+    print("SettingsBloc: Emitted SettingsInitial after clearing.");
   }
 } 

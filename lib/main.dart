@@ -7,10 +7,14 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:eventshop_cursor/core/navigation/app_router.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
 import 'package:eventshop_cursor/features/authentication/data/repositories/auth_repository_impl.dart';
-import 'package:eventshop_cursor/features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
+import 'package:eventshop_cursor/features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart' as app_auth;
+import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
 import 'package:eventshop_cursor/features/user_profile/data/repositories/user_profile_repository.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_bloc.dart';
+import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_state.dart';
+import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_event.dart';
+import 'package:eventshop_cursor/core/services/local_storage_service.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -18,8 +22,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // Localization imports
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:country_code_picker/country_code_picker.dart';
-// Import your app-specific localizations if/when you create them, e.g.:
-// import 'package:eventshop_cursor/shared/localization/app_localizations.dart'; 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 Future<void> main() async {
   final Logger logger = Logger();
@@ -42,10 +45,13 @@ Future<void> main() async {
 
       Bloc.observer = SimpleBlocObserver();
 
+      final localStorageService = LocalStorageService();
+
       runApp(
         MultiProvider(
           providers: [
             Provider<SupabaseClient>(create: (_) => Supabase.instance.client),
+            Provider<LocalStorageService>.value(value: localStorageService),
             Provider<AuthRepositoryImpl>(
               create: (context) => AuthRepositoryImpl(
                 context.read<SupabaseClient>(),
@@ -56,8 +62,8 @@ Future<void> main() async {
                 context.read<SupabaseClient>(),
               ),
             ),
-            BlocProvider<AuthBloc>(
-              create: (context) => AuthBloc(
+            BlocProvider<app_auth.AuthBloc>(
+              create: (context) => app_auth.AuthBloc(
                 authRepository: context.read<AuthRepositoryImpl>(),
               ),
             ),
@@ -67,12 +73,28 @@ Future<void> main() async {
               ),
             ),
             BlocProvider<SettingsBloc>(
-              create: (context) => SettingsBloc(
-                userProfileRepository: context.read<UserProfileRepositoryImpl>(),
-              ),
+              create: (context) {
+                final settingsBloc = SettingsBloc(
+                  userProfileRepository: context.read<UserProfileRepositoryImpl>(),
+                  localStorageService: localStorageService, 
+                );
+                print("main.dart MultiProvider: Created SettingsBloc instance with hashCode: ${settingsBloc.hashCode}");
+                return settingsBloc;
+              },
             ),
           ],
-          child: const EventShopApp(),
+          child: BlocListener<app_auth.AuthBloc, app_auth.AuthState>(
+            listener: (context, authState) {
+              final settingsBloc = context.read<SettingsBloc>();
+              if (authState.status == app_auth.AuthStatus.authenticated && authState.user != null && authState.user!.id.isNotEmpty) {
+                print("AuthBloc Listener (main.dart): User authenticated (${authState.user!.id}), dispatching LoadUserSettings.");
+                settingsBloc.add(LoadUserSettings(authState.user!.id));
+              } else if (authState.status == app_auth.AuthStatus.unauthenticated) {
+                print("AuthBloc Listener (main.dart): User became unauthenticated. Current SettingsBloc state: ${settingsBloc.state}. Consider if ClearSettings is always appropriate here vs. on explicit logout.");
+              }
+            },
+            child: const EventShopApp(),
+          ),
         ),
       );
     },
@@ -87,30 +109,66 @@ class EventShopApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appRouter = AppRouter(authBloc: context.watch<AuthBloc>());
-    return MaterialApp.router(
-      title: 'EventShop',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      routerConfig: appRouter.router,
-      debugShowCheckedModeBanner: false,
+    print("EventShopApp (main.dart): Build method EXECUTED"); // Debug
+    final appRouter = AppRouter(authBloc: context.watch<app_auth.AuthBloc>());
+    
+    // Access the SettingsBloc provided by MultiProvider
+    // No need to use context.watch<SettingsBloc>() here unless you want this *exact* spot to rebuild on every SettingsBloc change.
+    // The BlocBuilder below will handle reacting to SettingsBloc changes for theme/locale.
+    // final settingsBlocInstance = context.read<SettingsBloc>(); // Can be used to get hashcode
+    // print("EventShopApp (main.dart): Accessed SettingsBloc instance with hashCode: ${settingsBlocInstance.hashCode}");
 
-      // --- Localization Configuration ---
-      localizationsDelegates: const [
-        CountryLocalizations.delegate, // For country_code_picker
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        // Add AppLocalizations.delegate here when you set up your own app strings
-        // AppLocalizations.delegate, 
-      ],
-      supportedLocales: const [
-        Locale('en', ''), // English, no country code (for general app)
-        Locale('fi', ''), // Finnish, no country code (for general app)
-        // country_code_picker provides its own translations for country names for many locales
-      ],
-      // locale: Locale('en'), // Optionally set a default locale, or let system decide
+    return BlocBuilder<SettingsBloc, SettingsState>(
+      builder: (context, settingsState) {
+        ThemeMode currentThemeMode = ThemeMode.system;
+        Locale? currentLocale;
+
+        // You can get the hashCode of the SettingsBloc instance this builder is using:
+        if (settingsState is SettingsInitial) { // Example: Print hashcode once when initial state is received
+            final settingsBlocForBuilder = context.read<SettingsBloc>();
+            print("EventShopApp (main.dart) BlocBuilder: Using SettingsBloc instance with hashCode: ${settingsBlocForBuilder.hashCode}");
+        }
+
+        if (settingsState.userSettings != null) {
+          final UserSettingsModel currentSettings = settingsState.userSettings!;
+          print("EventShopApp (main.dart) BlocBuilder: Received settingsState with ColorMode: ${currentSettings.preferredColorMode}, Language: ${currentSettings.preferredLanguage}");
+          if (currentSettings.preferredColorMode == 'dark') {
+            currentThemeMode = ThemeMode.dark;
+          } else {
+            currentThemeMode = ThemeMode.light;
+          }
+
+          // Using AppLocalizations from flutter_gen for supportedLocales
+          if (currentSettings.preferredLanguage != null &&
+              AppLocalizations.supportedLocales.any((l) => l.languageCode == currentSettings.preferredLanguage)) {
+            currentLocale = Locale(currentSettings.preferredLanguage!);
+          }
+        } else {
+          print("EventShopApp (main.dart) BlocBuilder: settingsState.userSettings is null. State is: $settingsState. Defaulting to light mode.");
+          currentThemeMode = ThemeMode.light;
+          currentLocale = null;
+        }
+
+        print("EventShopApp (main.dart) BlocBuilder: Applying ThemeMode: $currentThemeMode, Locale: $currentLocale");
+
+        return MaterialApp.router(
+          title: 'EventShop',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: currentThemeMode, // Apply the determined theme mode
+          routerConfig: appRouter.router,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: const [
+            CountryLocalizations.delegate, 
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            AppLocalizations.delegate, 
+          ],
+          supportedLocales: AppLocalizations.supportedLocales, 
+          locale: currentLocale, 
+        );
+      },
     );
   }
 }

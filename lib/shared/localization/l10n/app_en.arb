@@ -13,5 +13,32 @@
 
   "languageEnglish": "English",
   "languageFinnish": "Suomi (Finnish)",
-  "languageSwedish": "Svenska (Swedish)"
+  "languageSwedish": "Svenska (Swedish)",
+
+  "pleaseLogInToViewProfile": "Please log in to view your profile.",
+  "myOrders": "My Orders",
+  "viewYourPastOrdersAndTickets": "View your past orders and tickets",
+  "myOrdersFeatureComingSoon": "My Orders feature coming soon!",
+  "walletPaymentMethods": "Wallet / Payment Methods",
+  "manageYourSavedPaymentOptions": "Manage your saved payment options",
+  "walletFeatureComingSoon": "Wallet feature coming soon!",
+  "followedOrganizations": "Followed Organizations",
+  "seeUpdatesFromOrganizationsYouFollow": "See updates from organizations you follow",
+  "followedOrganizationsFeatureComingSoon": "Followed Organizations feature coming soon!",
+  "loggingOut": "Logging out...",
+  "appSettings": "App Settings",
+
+  "save": "Save",
+  "cancel": "Cancel",
+  "error": "Error",
+  "success": "Success",
+  "loading": "Loading...",
+  "noDataFound": "No data found.",
+  "retry": "Retry",
+  "email": "Email",
+  "password": "Password",
+  "username": "Username",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "ok": "OK"
 }

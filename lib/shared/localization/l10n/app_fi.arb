@@ -1,0 +1,151 @@
+{
+  "@@locale": "fi",
+  "profileScreenTitle": "Oma Profiili",
+  "@profileScreenTitle": {
+    "description": "Title for the profile screen"
+  },
+  "settingsLanguageLabel": "Kieli",
+  "@settingsLanguageLabel": {
+    "description": "Label for language selection in settings"
+  },
+  "settingsThemeModeLabel": "Teematila",
+  "@settingsThemeModeLabel": {
+    "description": "Label for theme mode selection in settings"
+  },
+  "themeModeSystem": "Järjestelmän oletus",
+  "@themeModeSystem": {
+    "description": "System default theme option"
+  },
+  "themeModeLight": "Vaalea tila",
+  "@themeModeLight": {
+    "description": "Light theme option"
+  },
+  "themeModeDark": "Tumma tila",
+  "@themeModeDark": {
+    "description": "Dark theme option"
+  },
+  "logoutButtonText": "Kirjaudu Ulos",
+  "@logoutButtonText": {
+    "description": "Text for the logout button"
+  },
+  "editProfileScreenTitle": "Muokkaa Profiilia",
+  "@editProfileScreenTitle": {
+    "description": "Title for the edit profile screen"
+  },
+  "accountSettingsScreenTitle": "Tilin Asetukset",
+  "@accountSettingsScreenTitle": {
+    "description": "Title for the account settings screen"
+  },
+  "languageEnglish": "Englanti",
+  "@languageEnglish": {
+    "description": "English language option"
+  },
+  "languageFinnish": "Suomi",
+  "@languageFinnish": {
+    "description": "Finnish language option"
+  },
+  "languageSwedish": "Ruotsi",
+  "@languageSwedish": {
+    "description": "Swedish language option (placeholder)"
+  },
+  "pleaseLogInToViewProfile": "Please log in to view your profile.",
+  "@pleaseLogInToViewProfile": {
+    "description": "Message shown when user is not logged in on profile screen"
+  },
+  "myOrders": "My Orders",
+  "@myOrders": {
+    "description": "Navigation tile title for user's orders"
+  },
+  "viewYourPastOrdersAndTickets": "View your past orders and tickets",
+  "@viewYourPastOrdersAndTickets": {
+    "description": "Subtitle for My Orders navigation tile"
+  },
+  "myOrdersFeatureComingSoon": "My Orders feature coming soon!",
+  "@myOrdersFeatureComingSoon": {
+    "description": "Snackbar message for My Orders feature"
+  },
+  "walletPaymentMethods": "Wallet / Payment Methods",
+  "@walletPaymentMethods": {
+    "description": "Navigation tile title for wallet/payment methods"
+  },
+  "manageYourSavedPaymentOptions": "Manage your saved payment options",
+  "@manageYourSavedPaymentOptions": {
+    "description": "Subtitle for Wallet/Payment Methods navigation tile"
+  },
+  "walletFeatureComingSoon": "Wallet feature coming soon!",
+  "@walletFeatureComingSoon": {
+    "description": "Snackbar message for Wallet feature"
+  },
+  "followedOrganizations": "Followed Organizations",
+  "@followedOrganizations": {
+    "description": "Navigation tile title for followed organizations"
+  },
+  "seeUpdatesFromOrganizationsYouFollow": "See updates from organizations you follow",
+  "@seeUpdatesFromOrganizationsYouFollow": {
+    "description": "Subtitle for Followed Organizations navigation tile"
+  },
+  "followedOrganizationsFeatureComingSoon": "Followed Organizations feature coming soon!",
+  "@followedOrganizationsFeatureComingSoon": {
+    "description": "Snackbar message for Followed Organizations feature"
+  },
+  "loggingOut": "Logging out...",
+  "@loggingOut": {
+    "description": "Snackbar message when user is logging out"
+  },
+  "appSettings": "App Settings",
+  "@appSettings": {
+    "description": "Section title for app settings (language, theme)"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button text"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button text"
+  },
+  "error": "Error",
+  "@error": {
+    "description": "Generic error message title or prefix"
+  },
+  "success": "Success",
+  "@success": {
+    "description": "Generic success message title or prefix"
+  },
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Generic loading indicator text"
+  },
+  "noDataFound": "No data found.",
+  "@noDataFound": {
+    "description": "Generic message when no data is available"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button text"
+  },
+  "email": "Email",
+  "@email": {
+    "description": "Label for email input field"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "Label for password input field"
+  },
+  "username": "Username",
+  "@username": {
+    "description": "Label for username input field"
+  },
+  "firstName": "First Name",
+  "@firstName": {
+    "description": "Label for first name input field"
+  },
+  "lastName": "Last Name",
+  "@lastName": {
+    "description": "Label for last name input field"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Generic OK button text"
+  }
+} 

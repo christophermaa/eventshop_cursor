@@ -12,6 +12,7 @@ class PrimaryButton extends StatelessWidget {
   final bool isLoading;
   final bool stretch;
   final bool isDestructive;
+  final Color? iconColor;
 
   const PrimaryButton({
     super.key,
@@ -23,6 +24,7 @@ class PrimaryButton extends StatelessWidget {
     this.isLoading = false,
     this.stretch = false, // If true, button tries to take full width
     this.isDestructive = false, // Default to false
+    this.iconColor,
   });
 
   @override
@@ -65,7 +67,7 @@ class PrimaryButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: spacing.iconSizeMedium),
+          Icon(icon, size: spacing.iconSizeMedium, color: iconColor),
           SizedBox(width: spacing.s),
           Text(text),
         ],
