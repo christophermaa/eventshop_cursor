@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:phone_form_field/phone_form_field.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../../../core/navigation/route_names.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../bloc/onboarding_bloc/onboarding_bloc.dart';
@@ -64,6 +65,7 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
     if (_formKey.currentState!.validate()) {
       final blocState = context.read<OnboardingBloc>().state;
       final phoneNumberValue = _phoneController.value;
+      final l10n = AppLocalizations.of(context)!;
 
       final String currentPhoneNumberForSubmit = phoneNumberValue?.international ?? blocState.phoneNumber ?? '';
       
@@ -71,7 +73,7 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
          ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('Please enter a valid phone number.')),
+            SnackBar(content: Text(l10n.onboardingProfileDetailsInvalidPhoneSnackbar)),
           );
         return;
       }
@@ -80,7 +82,7 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('Please select your date of birth.')),
+            SnackBar(content: Text(l10n.onboardingProfileDetailsMissingDobSnackbar)),
           );
         return;
       }
@@ -101,10 +103,11 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
     final appSpacing = Theme.of(context).extension<AppSpacing>()!;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Complete Your Profile'),
+        title: Text(l10n.onboardingProfileDetailsTitle),
       ),
       body: BlocConsumer<OnboardingBloc, OnboardingState>(
         listener: (context, state) {
@@ -139,17 +142,17 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           Text(
-                            'Tell us a bit about yourself',
+                            l10n.onboardingProfileDetailsHeader,
                             style: textTheme.headlineSmall,
                             textAlign: TextAlign.center,
                           ),
                           SizedBox(height: appSpacing.xl),
                           TextFormField(
                             controller: _firstNameController,
-                            decoration: const InputDecoration(labelText: 'First Name*'),
+                            decoration: InputDecoration(labelText: l10n.onboardingProfileDetailsFirstNameLabel),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter your first name';
+                                return l10n.onboardingProfileDetailsFirstNameValidator;
                               }
                               return null;
                             },
@@ -159,10 +162,10 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                           SizedBox(height: appSpacing.l),
                           TextFormField(
                             controller: _lastNameController,
-                            decoration: const InputDecoration(labelText: 'Last Name*'),
+                            decoration: InputDecoration(labelText: l10n.onboardingProfileDetailsLastNameLabel),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter your last name';
+                                return l10n.onboardingProfileDetailsLastNameValidator;
                               }
                               return null;
                             },
@@ -172,14 +175,14 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                           SizedBox(height: appSpacing.l),
                           PhoneFormField(
                             controller: _phoneController,
-                            decoration: const InputDecoration(
-                              labelText: 'Phone Number*',
-                              hintText: 'Enter your phone number',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: l10n.onboardingProfileDetailsPhoneNumberLabel,
+                              hintText: l10n.onboardingProfileDetailsPhoneNumberHint,
+                              border: const OutlineInputBorder(),
                             ),
                             validator: PhoneValidator.compose([
-                              PhoneValidator.required(context, errorText: 'Phone number is required.'),
-                              PhoneValidator.validMobile(context, errorText: 'Please enter a valid mobile number.'),
+                              PhoneValidator.required(context, errorText: l10n.editProfileValidatorPhoneNumberRequired),
+                              PhoneValidator.validMobile(context, errorText: l10n.editProfileValidatorPhoneNumberInvalid),
                             ]),
                             countrySelectorNavigator: const CountrySelectorNavigator.dialog(
                                 width: 500,
@@ -207,14 +210,14 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                           Row(
                             children: [
                               Text(
-                                'Date of Birth*',
+                                l10n.onboardingProfileDetailsDateOfBirthLabel,
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: Theme.of(context).inputDecorationTheme.labelStyle?.color ?? Theme.of(context).hintColor,
                                   fontSize: textTheme.bodyLarge?.fontSize
                                 ),
                               ),
                               Tooltip(
-                                message: 'Required by event organizers for age verification and to ensure compliance with age restrictions for certain events.',
+                                message: l10n.onboardingProfileDetailsDateOfBirthTooltip,
                                 child: Icon(
                                   Icons.info_outline,
                                   size: 18,
@@ -231,6 +234,11 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                                 initialDate: _selectedDateOfBirth ?? context.read<OnboardingBloc>().state.dateOfBirth ?? DateTime(DateTime.now().year - 18, DateTime.now().month, DateTime.now().day),
                                 firstDate: DateTime(1900),
                                 lastDate: DateTime.now(),
+                                helpText: l10n.onboardingProfileDetailsSelectDateHint,
+                                errorFormatText: 'Enter a valid date',
+                                errorInvalidText: 'Enter a date within the allowed range',
+                                fieldLabelText: l10n.onboardingProfileDetailsDateOfBirthLabel,
+                                fieldHintText: l10n.onboardingProfileDetailsSelectDateHint,
                               );
                               if (picked != null) {
                                 setState(() {
@@ -241,12 +249,12 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                             },
                             child: InputDecorator(
                               decoration: InputDecoration(
-                                hintText: 'Select Date',
+                                hintText: l10n.onboardingProfileDetailsSelectDateHint,
                                 suffixIcon: Icon(Icons.calendar_today, color: colorScheme.primary),
                               ),
                               child: Text(
                                 _selectedDateOfBirth == null
-                                    ? 'Select Date'
+                                    ? l10n.onboardingProfileDetailsSelectDateHint
                                     : DateFormat.yMMMd().format(_selectedDateOfBirth!),
                                 style: _selectedDateOfBirth == null
                                     ? textTheme.bodyLarge?.copyWith(color: Theme.of(context).hintColor)
@@ -266,7 +274,7 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                                     width: 24,
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Text('Continue'),
+                                : Text(l10n.onboardingContinueButton),
                           ),
                         ],
                       ),

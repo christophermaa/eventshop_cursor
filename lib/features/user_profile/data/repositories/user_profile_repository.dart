@@ -17,6 +17,7 @@ abstract class UserProfileRepository {
   Future<String?> uploadAvatar(String userId, File imageFile, String? oldAvatarUrl);
   Future<UserSettingsModel> getUserSettings(String userId);
   Future<void> updateUserSettings(UserSettingsModel settings);
+  Future<void> deleteUserProfile(String userId);
 }
 
 /// Implementation of [UserProfileRepository] using Supabase.
@@ -35,67 +36,90 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
           .single();
       return ProfileModel.fromJson(response);
     } on PostgrestException catch (e) {
-      // Log e.message or e.details
-      throw ServerFailure('Failed to load profile: ${e.message}');
-    } catch (e) {
-      throw ServerFailure('An unexpected error occurred: ${e.toString()}');
+      print('UserProfileRepositoryImpl: Supabase error getting profile: ${e.message}');
+      throw ServerFailure('Failed to load profile: ${e.message}', originalException: e);
+    } catch (e, s) {
+      print('UserProfileRepositoryImpl: Generic error getting profile: ${e.toString()}');
+      throw ServerFailure('An unexpected error occurred while getting profile: ${e.toString()}', originalException: e, stackTrace: s);
     }
   }
 
   @override
   Future<void> updateProfile(ProfileModel profile) async {
     try {
+      final data = profile.toJson();
+      if (data.containsKey('id')) {
+        data.remove('id'); 
+      }
+      data['updated_at'] = DateTime.now().toIso8601String();
+
       await _supabaseClient
           .from('profiles')
-          .update(profile.toJson())
+          .update(data)
           .eq('id', profile.id);
     } on PostgrestException catch (e) {
-      throw ServerFailure('Failed to update profile: ${e.message}');
-    } catch (e) {
-      throw ServerFailure('An unexpected error occurred: ${e.toString()}');
+      print('UserProfileRepositoryImpl: Supabase error updating profile: ${e.message}');
+      throw ServerFailure('Failed to update profile: ${e.message}', originalException: e);
+    } catch (e, s) {
+      print('UserProfileRepositoryImpl: Generic error updating profile: ${e.toString()}');
+      throw ServerFailure('An unexpected error occurred while updating profile: ${e.toString()}', originalException: e, stackTrace: s);
     }
   }
   
   @override
   Future<String?> uploadAvatar(String userId, File imageFile, String? oldAvatarPath) async {
     try {
-      final fileExt = imageFile.path.split('.').last;
-      final fileName = 'avatar_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
-      final filePath = '$userId/$fileName';
+      final fileExt = imageFile.path.split('.').last.toLowerCase();
+      final fileName = 'avatar.$fileExt'; 
+      final filePath = '$userId/$fileName'; 
+      const String avatarBucket = 'user-assets'; 
 
-      // If an old avatar exists, attempt to remove it first.
-      // Supabase storage doesn't directly support "update or insert new if old key doesn't exist",
-      // and attempting to remove a non-existent file usually doesn't throw an error we need to catch here.
       if (oldAvatarPath != null && oldAvatarPath.isNotEmpty) {
         try {
-          // Extract the path from the full URL if necessary
-          // This assumes oldAvatarPath is the direct storage path, not the full URL.
-          // If it's a full URL, you'll need to parse it to get the bucket path.
-          final oldFileName = oldAvatarPath.split('/').last;
-          if (oldFileName.isNotEmpty && oldFileName != fileName) { // don't delete if it's somehow the same file name
-             await _supabaseClient.storage.from('avatars').remove(['$userId/$oldFileName']);
-          }
+            final uri = Uri.parse(oldAvatarPath);
+            final pathParts = uri.pathSegments;
+            int bucketNameIndex = pathParts.indexOf(avatarBucket);
+            if (bucketNameIndex != -1 && pathParts.length > bucketNameIndex + 1) {
+                final oldStoragePath = pathParts.sublist(bucketNameIndex + 1).join('/');
+                if (oldStoragePath.isNotEmpty && oldStoragePath != filePath) { 
+                    await _supabaseClient.storage.from(avatarBucket).remove([oldStoragePath]);
+                    print('UserProfileRepositoryImpl: Successfully removed old avatar: $oldStoragePath');
+                }
+            } else {
+                 print('UserProfileRepositoryImpl: Could not parse old avatar path for deletion: $oldAvatarPath');
+            }
         } catch (e) {
-          // Log or handle minor error: Failed to remove old avatar, but proceed with upload
-          print('Failed to remove old avatar: $e');
+          print('UserProfileRepositoryImpl: Failed to remove old avatar ($oldAvatarPath), proceeding with upload. Error: $e');
         }
       }
 
       await _supabaseClient.storage
-          .from('avatars')
-          .upload(filePath, imageFile);
+          .from(avatarBucket)
+          .upload(
+            filePath, 
+            imageFile,
+            fileOptions: const FileOptions(cacheControl: '3600', upsert: true), 
+          );
       
-      // Construct the public URL manually after successful upload.
-      // The getPublicUrl method requires the path to the file within the bucket.
       final String publicUrl = _supabaseClient.storage
-          .from('avatars')
+          .from(avatarBucket)
           .getPublicUrl(filePath);
+
+      await _supabaseClient.from('profiles').update({
+        'avatar_url': publicUrl,
+        'updated_at': DateTime.now().toIso8601String()
+      }).eq('id', userId);
 
       return publicUrl;
     } on StorageException catch (e) {
-      throw ServerFailure('Failed to upload avatar: ${e.message}');
-    } catch (e) {
-      throw ServerFailure('An unexpected avatar upload error: ${e.toString()}');
+      print('UserProfileRepositoryImpl: Supabase storage error uploading avatar: ${e.message}');
+      throw ServerFailure('Failed to upload avatar: ${e.message}', originalException: e);
+    } on PostgrestException catch (e) {
+      print('UserProfileRepositoryImpl: Supabase DB error updating avatar_url: ${e.message}');
+      throw ServerFailure('Failed to update profile with new avatar: ${e.message}', originalException: e);
+    } catch (e, s) {
+      print('UserProfileRepositoryImpl: Generic error uploading avatar: ${e.toString()}');
+      throw ServerFailure('An unexpected avatar upload error: ${e.toString()}', originalException: e, stackTrace: s);
     }
   }
 
@@ -106,29 +130,64 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
           .from('user_settings')
           .select()
           .eq('profile_id', userId)
-          .single();
+          .maybeSingle(); 
+
+      if (response == null) {
+        print('UserProfileRepositoryImpl: No user settings found for $userId, returning default.');
+        return UserSettingsModel(profileId: userId); 
+      }
       return UserSettingsModel.fromJson(response);
     } on PostgrestException catch (e) {
-      // If settings don't exist yet (e.g. trigger failed or new user before trigger),
-      // it might throw a P<x_bin_475>002 (no rows found). Consider returning default or creating one.
-      // For now, rethrow as server failure.
-      throw ServerFailure('Failed to load user settings: ${e.message}');
-    } catch (e) {
-      throw ServerFailure('An unexpected error occurred: ${e.toString()}');
+      print('UserProfileRepositoryImpl: Supabase error getting user settings: ${e.message}');
+      throw ServerFailure('Failed to load user settings: ${e.message}', originalException: e);
+    } catch (e, s) {
+      print('UserProfileRepositoryImpl: Generic error getting user settings: ${e.toString()}');
+      throw ServerFailure('An unexpected error occurred while getting user settings: ${e.toString()}', originalException: e, stackTrace: s);
     }
   }
 
   @override
   Future<void> updateUserSettings(UserSettingsModel settings) async {
     try {
+      final updateData = settings.toJson();
+      updateData.remove('profile_id'); 
+      
+      if (updateData.isEmpty) {
+        print("UserProfileRepositoryImpl: No actual changes to update in UserSettings after toJson filtering.");
+        return;
+      }
+      updateData['updated_at'] = DateTime.now().toIso8601String();
+
       await _supabaseClient
           .from('user_settings')
-          .update(settings.toJson())
+          .update(updateData) 
           .eq('profile_id', settings.profileId);
     } on PostgrestException catch (e) {
-      throw ServerFailure('Failed to update user settings: ${e.message}');
-    } catch (e) {
-      throw ServerFailure('An unexpected error occurred: ${e.toString()}');
+      print('UserProfileRepositoryImpl: Supabase error updating user settings: ${e.message}');
+      throw ServerFailure('Failed to update user settings: ${e.message}', originalException: e);
+    } catch (e, s) {
+      print('UserProfileRepositoryImpl: Generic error updating user settings: ${e.toString()}');
+      throw ServerFailure('An unexpected error occurred while updating user settings: ${e.toString()}', originalException: e, stackTrace: s);
+    }
+  }
+
+  @override
+  Future<void> deleteUserProfile(String userId) async {
+    try {
+      await _supabaseClient
+          .from('profiles')
+          .update({
+            'deletion_requested_at': DateTime.now().toIso8601String(),
+            'status': 'deletion_requested' 
+            }) 
+          .eq('id', userId);
+      print('UserProfileRepositoryImpl: Marked profile for deletion for user $userId.');
+    } on PostgrestException catch (e) {
+      print('UserProfileRepositoryImpl: Supabase error marking profile for deletion: ${e.message}');
+      throw ServerFailure('Failed to request profile deletion: ${e.message}', originalException: e);
+    } catch (e,s) {
+      print('UserProfileRepositoryImpl: Generic error marking profile for deletion: ${e.toString()}');
+      throw ServerFailure('An unexpected error occurred while requesting profile deletion: ${e.toString()}', originalException: e, stackTrace: s);
     }
   }
 } 

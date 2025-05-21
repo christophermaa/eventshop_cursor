@@ -6,6 +6,7 @@ import 'package:eventshop_cursor/features/user_profile/presentation/bloc/setting
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_event.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/settings_group_widget.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/setting_tile_widget.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart'; // Import AppLocalizations
 
 /// A widget dedicated to displaying and managing notification preferences.
 /// It groups various notification toggles and interacts with the [SettingsBloc].
@@ -24,6 +25,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!; // Get AppLocalizations instance
     // The SettingsBloc state is already passed via userSettings property, 
     // so direct BlocBuilder might be redundant here unless reacting to live updates
     // not reflected in the passed userSettings. For now, assume userSettings is current.
@@ -59,12 +61,12 @@ class NotificationPreferencesWidget extends StatelessWidget {
         children: [
           _buildExpansionTileGroup(
             context: context,
-            title: 'Master Notification Controls',
+            title: l10n.notificationsMasterControlsTitle, // Localized
             settings: settings,
             initiallyExpanded: false,
             children: [
               _buildToggle(
-                title: 'Allow Email Notifications',
+                title: l10n.notificationsAllowEmail, // Localized
                 currentValue: settings.allowAllEmailNotifications,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(allowAllEmailNotifications: val);
@@ -86,7 +88,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
               _buildToggle(
-                title: 'Allow Push Notifications',
+                title: l10n.notificationsAllowPush, // Localized
                 currentValue: settings.allowAllPushNotifications,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(allowAllPushNotifications: val);
@@ -110,12 +112,12 @@ class NotificationPreferencesWidget extends StatelessWidget {
           ),
           _buildExpansionTileGroup(
             context: context,
-            title: 'Email Notifications - Transactional',
+            title: l10n.notificationsEmailTransactionalTitle, // Localized
             settings: settings,
             initiallyExpanded: false,
             children: [
               _buildToggle(
-                title: 'Order Confirmations & Tickets',
+                title: l10n.notificationsEmailOrderConfirmations, // Localized
                 currentValue: settings.emailOrderConfirmations,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailOrderConfirmations: val);
@@ -127,7 +129,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 // masterSwitchEnabled: settings.allowAllEmailNotifications, // Removed
               ),
               _buildToggle(
-                title: 'Event Updates & Reminders',
+                title: l10n.notificationsEmailEventUpdates, // Localized
                 currentValue: settings.emailEventUpdatesAndReminders,
                  settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailEventUpdatesAndReminders: val);
@@ -138,7 +140,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
               _buildToggle(
-                title: 'Cancellations & Refunds',
+                title: l10n.notificationsEmailCancellations, // Localized
                 currentValue: settings.emailCancellationsAndRefunds,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailCancellationsAndRefunds: val);
@@ -149,7 +151,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Account Activity (Security Alerts, etc.)',
+                title: l10n.notificationsEmailAccountActivity, // Localized
                 currentValue: settings.emailAccountActivity,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailAccountActivity: val);
@@ -160,7 +162,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Review Requests after Events',
+                title: l10n.notificationsEmailReviewRequests, // Localized
                 currentValue: settings.emailReviewRequests,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailReviewRequests: val);
@@ -174,12 +176,12 @@ class NotificationPreferencesWidget extends StatelessWidget {
           ),
           _buildExpansionTileGroup(
             context: context,
-            title: 'Email Notifications - Marketing & Discovery',
+            title: l10n.notificationsEmailMarketingDiscoveryTitle, // Localized
             settings: settings,
             initiallyExpanded: false,
             children: [
               _buildToggle(
-                title: 'General Newsletter',
+                title: l10n.notificationsEmailNewsletterGeneral, // Localized
                 currentValue: settings.emailNewsletterGeneral,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailNewsletterGeneral: val);
@@ -188,7 +190,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
               _buildToggle(
-                title: 'New Events in Preferred Categories',
+                title: l10n.notificationsEmailNewEventsPreferredCategories, // Localized
                 currentValue: settings.emailNewEventsInPreferredCategories,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailNewEventsInPreferredCategories: val);
@@ -197,7 +199,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Events in Your Home City',
+                title: l10n.notificationsEmailEventsHomeCity, // Localized
                 currentValue: settings.emailEventsInHomeCity,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailEventsInHomeCity: val);
@@ -206,7 +208,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Alerts for Saved/Favorited Events',
+                title: l10n.notificationsEmailSavedEventAlerts, // Localized
                 currentValue: settings.emailSavedEventAlerts,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailSavedEventAlerts: val);
@@ -215,7 +217,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Promotions from Followed Organizers',
+                title: l10n.notificationsEmailPromotionsFollowed, // Localized
                 currentValue: settings.emailOrganizerPromotionsFollowed,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(emailOrganizerPromotionsFollowed: val);
@@ -227,12 +229,12 @@ class NotificationPreferencesWidget extends StatelessWidget {
           ),
           _buildExpansionTileGroup(
             context: context,
-            title: 'Push Notifications - Transactional',
+            title: l10n.notificationsPushTransactionalTitle, // Localized
             settings: settings,
             initiallyExpanded: false,
             children: [
               _buildToggle(
-                title: 'Order Confirmations & Tickets',
+                title: l10n.notificationsPushOrderConfirmations, // Localized
                 currentValue: settings.pushOrderConfirmationsAndTickets,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushOrderConfirmationsAndTickets: val);
@@ -241,7 +243,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
               _buildToggle(
-                title: 'Event Updates & Reminders',
+                title: l10n.notificationsPushEventUpdates, // Localized
                 currentValue: settings.pushEventUpdatesAndReminders,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushEventUpdatesAndReminders: val);
@@ -250,7 +252,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
               _buildToggle(
-                title: 'Cancellations & Refunds',
+                title: l10n.notificationsPushCancellations, // Localized
                 currentValue: settings.pushCancellationsAndRefunds,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushCancellationsAndRefunds: val);
@@ -259,7 +261,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Account Activity (Security Alerts, etc.)',
+                title: l10n.notificationsPushAccountActivity, // Localized
                 currentValue: settings.pushAccountActivity,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushAccountActivity: val);
@@ -271,12 +273,12 @@ class NotificationPreferencesWidget extends StatelessWidget {
           ),
            _buildExpansionTileGroup(
             context: context,
-            title: 'Push Notifications - Marketing & Discovery',
+            title: l10n.notificationsPushMarketingDiscoveryTitle, // Localized
             settings: settings,
             initiallyExpanded: false,
             children: [
               _buildToggle(
-                title: 'New Events in Preferred Categories',
+                title: l10n.notificationsPushNewEventsPreferredCategories, // Localized
                 currentValue: settings.pushNewEventsInPreferredCategories,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushNewEventsInPreferredCategories: val);
@@ -285,7 +287,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
               _buildToggle(
-                title: 'Events in Your Home City / Nearby',
+                title: l10n.notificationsPushEventsHomeCityNearby, // Localized
                 currentValue: settings.pushEventsInHomeCityNearby,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushEventsInHomeCityNearby: val);
@@ -294,7 +296,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Alerts for Saved/Favorited Events',
+                title: l10n.notificationsPushSavedEventAlerts, // Localized
                 currentValue: settings.pushSavedEventAlerts,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushSavedEventAlerts: val);
@@ -303,7 +305,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Promotions from Followed Organizers',
+                title: l10n.notificationsPushPromotionsFollowed, // Localized
                 currentValue: settings.pushOrganizerPromotionsFollowed,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushOrganizerPromotionsFollowed: val);
@@ -312,7 +314,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
                 },
               ),
                _buildToggle(
-                title: 'Flash Sales & Special Offers',
+                title: l10n.notificationsPushFlashSalesSpecialOffers, // Localized
                 currentValue: settings.pushFlashSalesAndSpecialOffers,
                 settingsUpdater: (currentModel, val) {
                   var newModel = currentModel.copyWith(pushFlashSalesAndSpecialOffers: val);

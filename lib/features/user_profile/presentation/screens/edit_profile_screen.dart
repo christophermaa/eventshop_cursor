@@ -16,6 +16,7 @@ import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart';
 import 'package:eventshop_cursor/shared/widgets/fields/custom_text_form_field.dart'; // Assuming this exists
 import 'package:eventshop_cursor/core/config/app_constants.dart';
 import 'package:phone_form_field/phone_form_field.dart'; // Added for phone field
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Screen for editing user profile information.
 ///
@@ -57,6 +58,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         try {
           initialPhoneNumber = PhoneNumber.parse(_currentProfile!.phoneNumber!);
         } catch (e) {
+          // Use a logger in a real app
           print('Error parsing initial phone number from profile: ${_currentProfile!.phoneNumber}, error: $e');
           initialPhoneNumber = const PhoneNumber(isoCode: IsoCode.FI, nsn: ''); // Default to Finland
         }
@@ -91,8 +93,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (_currentUserId == null) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(
-              content: Text('Error: User not identified. Cannot update profile.'),
+          ..showSnackBar(SnackBar(
+              content: Text(AppLocalizations.of(context)!.editProfileErrorUserNotIdentified),
               backgroundColor: Colors.red,
             ));
         return;
@@ -122,16 +124,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final AppSpacing spacing = theme.extension<AppSpacing>()!;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: const CustomAppBar(mobileTitleText: 'Edit Profile', showBackButton: true),
+      appBar: CustomAppBar(mobileTitleText: l10n.editProfileScreenTitle, showBackButton: true),
       body: BlocConsumer<ProfileBloc, ProfileState>(
         listener: (context, state) {
           if (state is ProfileUpdateSuccess) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(
-                content: Text('Profile updated successfully!'),
+              ..showSnackBar(SnackBar(
+                content: Text(l10n.profileUpdatedSuccessfully),
                 backgroundColor: Colors.green,
               ));
             // Optionally pop or navigate back
@@ -142,7 +145,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(SnackBar(
-                content: Text('Failed to update profile: ${state.message}'),
+                content: Text('${l10n.profileUpdateFailedPrefix}${state.message}'),
                 backgroundColor: theme.colorScheme.error,
               ));
           } else if (state is ProfileLoaded) {
@@ -176,10 +179,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Could not identify user. Please go back and try again.'),
+                    Text(l10n.editProfileErrorCouldNotIdentifyUser),
                     SizedBox(height: spacing.m),
                     PrimaryButton(
-                      text: 'Go Back',
+                      text: l10n.goBackButton,
                       onPressed: () {
                         if (context.canPop()) context.pop();
                       },
@@ -207,57 +210,76 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                       ),
                       SizedBox(height: spacing.xxl),
-                      Text('First Name', style: theme.textTheme.titleMedium),
+                      Text(l10n.firstName, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       CustomTextFormField(
                         controller: _firstNameController,
-                        hintText: 'Your first name',
+                        labelText: l10n.firstName,
+                        hintText: l10n.editProfileHintFirstName,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'First name cannot be empty.';
+                          if (value == null || value.isEmpty) {
+                            return l10n.editProfileValidatorFirstNameEmpty;
                           }
-                          if (value.trim().length > 50) {
-                            return 'First name is too long (max 50 characters).';
+                          if (value.length > 50) {
+                            return l10n.editProfileValidatorFirstNameTooLong;
                           }
                           return null;
                         },
                         textInputAction: TextInputAction.next,
                       ),
                       SizedBox(height: spacing.l),
-                      Text('Last Name', style: theme.textTheme.titleMedium),
+                      Text(l10n.lastName, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       CustomTextFormField(
                         controller: _lastNameController,
-                        hintText: 'Your last name',
+                        labelText: l10n.lastName,
+                        hintText: l10n.editProfileHintLastName,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Last name cannot be empty.';
+                          if (value == null || value.isEmpty) {
+                            return l10n.editProfileValidatorLastNameEmpty;
                           }
-                          if (value.trim().length > 50) {
-                            return 'Last name is too long (max 50 characters).';
+                          if (value.length > 50) {
+                            return l10n.editProfileValidatorLastNameTooLong;
                           }
                           return null;
                         },
                         textInputAction: TextInputAction.next,
                       ),
                       SizedBox(height: spacing.l),
-                      Text('Phone Number', style: theme.textTheme.titleMedium), // Added Phone Number section
+                      Text(l10n.editProfileLabelPhoneNumber, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       PhoneFormField(
                         controller: _phoneController,
-                        decoration: const InputDecoration(
-                          labelText: 'Phone Number',
-                          hintText: 'Enter your phone number',
-                          border: OutlineInputBorder(), // Consistent styling
+                        decoration: InputDecoration(
+                          labelText: l10n.editProfileLabelPhoneNumber,
+                          hintText: l10n.editProfileHintPhoneNumber,
+                          border: const OutlineInputBorder(), // Consistent styling
+                          focusedBorder: OutlineInputBorder( // Added for consistency
+                            borderSide: BorderSide(color: theme.primaryColor, width: 2.0),
+                          ),
+                          enabledBorder: OutlineInputBorder( // Added for consistency
+                            borderSide: BorderSide(color: theme.colorScheme.outline.withOpacity(0.7)),
+                          ),
+                          errorBorder: OutlineInputBorder( // Added for consistency
+                            borderSide: BorderSide(color: theme.colorScheme.error, width: 1.5),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder( // Added for consistency
+                            borderSide: BorderSide(color: theme.colorScheme.error, width: 2.0),
+                          ),
                         ),
-                        validator: PhoneValidator.compose([
-                          // Optional: make it optional or add specific validation
-                          // PhoneValidator.required(context, errorText: 'Phone number is required.'),
-                          PhoneValidator.validMobile(context, errorText: 'Please enter a valid mobile number.'),
-                        ]),
+                        validator: (PhoneNumber? p) { // Now uses the validator from the package
+                          if (p == null || p.nsn.isEmpty) {
+                            return l10n.editProfileValidatorPhoneNumberRequired;
+                          }
+                          if (!p.isValid(type: PhoneNumberType.mobile)){
+                             return l10n.editProfileValidatorPhoneNumberInvalid;
+                          }
+                          return null;
+                        },
                         countrySelectorNavigator: const CountrySelectorNavigator.dialog(
                             width: 500,
                             searchAutofocus: true,
+                            // The package handles localization for its internal search hint
                         ),
                         onChanged: (phoneNumber) {
                             // Value is stored in _phoneController.value, no need to dispatch BLoC event here for ProfileBloc
@@ -266,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         enabled: true,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         isCountrySelectionEnabled: true,
-                        isCountryButtonPersistent: true,
+                        isCountryButtonPersistent: true, // Shows country button next to field
                         countryButtonStyle: const CountryButtonStyle(
                           showDialCode: true, 
                           showFlag: true,
@@ -275,25 +297,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         autofillHints: const [AutofillHints.telephoneNumber],
                       ),
                       SizedBox(height: spacing.l),
-                      Text('Bio', style: theme.textTheme.titleMedium),
+                      Text(l10n.editProfileLabelBio, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       CustomTextFormField(
                         controller: _bioController,
-                        hintText: 'Tell us a little about yourself (optional)',
+                        labelText: l10n.editProfileLabelBio,
+                        hintText: l10n.editProfileHintBio,
                         maxLines: 3,
-                        maxLength: 250, // Max length for bio
                         validator: (value) {
-                           if (value != null && value.length > 250) {
-                             return 'Bio is too long (max 250 characters).';
-                           }
-                           return null;
+                          if (value != null && value.length > 250) {
+                            return l10n.editProfileValidatorBioTooLong;
+                          }
+                          return null;
                         },
                         textInputAction: TextInputAction.done,
                          onFieldSubmitted: (_) => _submitForm(),
                       ),
                       SizedBox(height: spacing.xxl),
                       PrimaryButton(
-                        text: state is ProfileUpdateInProgress ? 'Saving...' : 'Save Changes',
+                        text: state is ProfileUpdateInProgress ? l10n.editProfileButtonSaving : l10n.editProfileButtonSaveChanges,
                         onPressed: state is ProfileUpdateInProgress ? null : _submitForm,
                         stretch: true,
                       ),

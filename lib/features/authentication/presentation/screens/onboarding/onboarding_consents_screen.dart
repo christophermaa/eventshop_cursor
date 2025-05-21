@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart'; // For context.goNamed
 import 'package:url_launcher/url_launcher.dart'; // For opening links
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../../../core/navigation/route_names.dart'; // Corrected path
 import '../../../../../core/theme/app_theme.dart';
 import '../../bloc/onboarding_bloc/onboarding_bloc.dart';
@@ -18,27 +19,29 @@ class OnboardingConsentsScreen extends StatefulWidget {
 class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
   void _launchURL(String urlString) async {
     final Uri url = Uri.parse(urlString);
+    final l10n = AppLocalizations.of(context)!;
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not launch $urlString')),
+          SnackBar(content: Text(l10n.onboardingConsentsCouldNotLaunchUrlSnackbar(urlString))),
         );
       }
     }
   }
 
   void _submitConsents(OnboardingState blocState) { // Pass BLoC state
+    final l10n = AppLocalizations.of(context)!;
     if (!blocState.termsAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You must accept the Terms of Service to continue.')),
+        SnackBar(content: Text(l10n.onboardingConsentsTermsRequiredSnackbar)),
       );
       return;
     }
     if (!blocState.privacyPolicyAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You must accept the Privacy Policy to continue.')),
+        SnackBar(content: Text(l10n.onboardingConsentsPrivacyPolicyRequiredSnackbar)),
       );
       return;
     }
@@ -56,10 +59,11 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
   Widget build(BuildContext context) {
     final appSpacing = Theme.of(context).extension<AppSpacing>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Legal & Consents'),
+        title: Text(l10n.onboardingConsentsTitle),
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -77,7 +81,7 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
           } else if (state.status == OnboardingStatus.complete) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(content: Text('Onboarding complete! Welcome!')));
+              ..showSnackBar(SnackBar(content: Text(l10n.onboardingConsentsCompleteWelcomeSnackbar)));
             // Navigation to main app is handled by AuthBloc stream via GoRouter
           } else if (state.status == OnboardingStatus.preferences) {
             // This is for BACKWARD navigation from Consents to Preferences
@@ -96,7 +100,7 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      'Please review and accept the following:',
+                      l10n.onboardingConsentsHeader,
                       style: textTheme.headlineSmall,
                       textAlign: TextAlign.center,
                     ),
@@ -104,11 +108,11 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                     CheckboxListTile(
                       title: RichText(
                         text: TextSpan(
-                          style: textTheme.bodyLarge,
+                          style: textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                           children: [
-                            const TextSpan(text: 'I agree to the '),
+                            TextSpan(text: l10n.onboardingConsentsAgreeTo),
                             TextSpan(
-                              text: 'Terms of Service',
+                              text: l10n.onboardingConsentsTermsOfServiceLink,
                               style: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
                               recognizer: TapGestureRecognizer()..onTap = () => _launchURL('https://example.com/terms'),
                             ),
@@ -126,11 +130,11 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                     CheckboxListTile(
                       title: RichText(
                         text: TextSpan(
-                          style: textTheme.bodyLarge,
+                          style: textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                           children: [
-                            const TextSpan(text: 'I have read and agree to the '),
+                            TextSpan(text: l10n.onboardingConsentsReadAndAgreeTo),
                             TextSpan(
-                              text: 'Privacy Policy',
+                              text: l10n.onboardingConsentsPrivacyPolicyLink,
                               style: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
                               recognizer: TapGestureRecognizer()..onTap = () => _launchURL('https://example.com/privacy'),
                             ),
@@ -147,7 +151,7 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                     SizedBox(height: appSpacing.m),
                     CheckboxListTile(
                       title: Text(
-                        'Yes, I\'d like to receive occasional emails with exclusive travel deals, event news, and platform updates! (You can unsubscribe anytime).',
+                        l10n.onboardingConsentsMarketingCheckboxText,
                         style: textTheme.bodyLarge,
                       ),
                       value: state.marketingConsent,
@@ -171,7 +175,7 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
                               width: 24,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Finish Onboarding'),
+                          : Text(l10n.onboardingConsentsFinishButton),
                     ),
                   ],
                 ),

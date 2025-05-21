@@ -9,6 +9,9 @@
   "logoutButtonText": "Logout",
 
   "editProfileScreenTitle": "Edit Profile",
+  "@editProfileScreenTitle": {
+    "description": "Title for the Edit Profile screen"
+  },
   "accountSettingsScreenTitle": "Account Settings",
 
   "languageEnglish": "English",
@@ -40,5 +43,316 @@
   "username": "Username",
   "firstName": "First Name",
   "lastName": "Last Name",
-  "ok": "OK"
+  "ok": "OK",
+
+  "errorPrefix": "Error: ",
+  "settingsUpdatedSuccessfully": "Settings updated successfully!",
+  "couldNotLoadSettings": "Could not load settings: ",
+  "userNotIdentifiedCannotLoadSettings": "User not identified. Cannot load settings.",
+  "goBackButton": "Go Back",
+  "settingsUnavailablePleaseTryAgain": "Settings are not available. Please try again.",
+  "retryLoadingSettingsButton": "Retry Loading Settings",
+  "criticalErrorSettingsNull": "Critical error: Settings are null despite checks. Please report this.",
+  "notificationSettingsTitle": "Notification Settings",
+  "notificationSettingsUnavailableUserIdMissing": "Notification settings unavailable: User ID missing.",
+  "privacyAndDataTitle": "Privacy & Data",
+  "personalizedContentTitle": "Personalized Content",
+  "personalizedContentSubtitle": "Allow us to personalize content based on your activity",
+  "manageYourDataTitle": "Manage Your Data",
+  "manageYourDataSubtitle": "Request or delete your personal data",
+  "dataManagementFeatureComingSoon": "Data Management feature coming soon!",
+  "accessibilityTitle": "Accessibility",
+  "textSizeTitle": "Text Size",
+  "textSizeSubtitle": "Adjust the app text size (Not yet implemented)",
+  "textSizeSmall": "Small",
+  "textSizeNormal": "Normal",
+  "textSizeLarge": "Large",
+  "textSizeExtraLarge": "Extra Large",
+  "textScalingNotImplemented": "Text scaling update not yet implemented globally.",
+  "highContrastModeTitle": "High Contrast Mode",
+  "highContrastModeSubtitle": "Improve visibility with higher contrast (Not yet implemented)",
+  "highContrastModeNotImplemented": "High Contrast Mode not yet implemented.",
+  "securityTitle": "Security",
+  "changePasswordButton": "Change Password",
+
+  "notificationsMasterControlsTitle": "Master Notification Controls",
+  "notificationsAllowEmail": "Allow Email Notifications",
+  "notificationsAllowPush": "Allow Push Notifications",
+  "notificationsEmailTransactionalTitle": "Email Notifications - Transactional",
+  "notificationsEmailOrderConfirmations": "Order Confirmations & Tickets",
+  "notificationsEmailEventUpdates": "Event Updates & Reminders",
+  "notificationsEmailCancellations": "Cancellations & Refunds",
+  "notificationsEmailAccountActivity": "Account Activity (Security Alerts, etc.)",
+  "notificationsEmailReviewRequests": "Review Requests after Events",
+  "notificationsEmailMarketingDiscoveryTitle": "Email Notifications - Marketing & Discovery",
+  "notificationsEmailNewsletterGeneral": "General Newsletter",
+  "notificationsEmailNewEventsPreferredCategories": "New Events in Preferred Categories",
+  "notificationsEmailEventsHomeCity": "Events in Your Home City",
+  "notificationsEmailSavedEventAlerts": "Saved Event Alerts (Price Drops, Last Minute)",
+  "notificationsEmailPromotionsFollowed": "Promotions from Followed Organizers",
+  "notificationsPushTransactionalTitle": "Push Notifications - Transactional",
+  "notificationsPushOrderConfirmations": "Push - Order Confirmations & Tickets",
+  "notificationsPushEventUpdates": "Push - Event Updates & Reminders",
+  "notificationsPushCancellations": "Push - Cancellations & Refunds",
+  "notificationsPushAccountActivity": "Push - Account Activity (Security Alerts, etc.)",
+  "notificationsPushMarketingDiscoveryTitle": "Push Notifications - Marketing & Discovery",
+  "notificationsPushNewEventsPreferredCategories": "Push - New Events in Preferred Categories",
+  "notificationsPushEventsHomeCityNearby": "Push - Events in Your Home City / Nearby",
+  "notificationsPushSavedEventAlerts": "Push - Saved Event Alerts (Price Drops, Last Minute)",
+  "notificationsPushPromotionsFollowed": "Push - Promotions from Followed Organizers",
+  "notificationsPushFlashSalesSpecialOffers": "Push - Flash Sales & Special Offers",
+
+  "profileUpdatedSuccessfully": "Profile updated successfully!",
+  "profileUpdateFailedPrefix": "Failed to update profile: ",
+  "editProfileErrorUserNotIdentified": "Error: User not identified. Cannot update profile.",
+  "editProfileErrorCouldNotIdentifyUser": "Could not identify user. Please go back and try again.",
+  "editProfileHintFirstName": "Your first name",
+  "editProfileValidatorFirstNameEmpty": "First name cannot be empty.",
+  "editProfileValidatorFirstNameTooLong": "First name is too long (max 50 characters).",
+  "editProfileHintLastName": "Your last name",
+  "editProfileValidatorLastNameEmpty": "Last name cannot be empty.",
+  "editProfileValidatorLastNameTooLong": "Last name is too long (max 50 characters).",
+  "editProfileLabelPhoneNumber": "Phone Number",
+  "editProfileHintPhoneNumber": "Enter your phone number",
+  "editProfileValidatorPhoneNumberRequired": "Phone number is required.",
+  "editProfileValidatorPhoneNumberInvalid": "Please enter a valid mobile number.",
+  "editProfileLabelBio": "Bio",
+  "editProfileHintBio": "Tell us a little about yourself (optional)",
+  "editProfileValidatorBioTooLong": "Bio is too long (max 250 characters).",
+  "editProfileButtonSaving": "Saving...",
+  "editProfileButtonSaveChanges": "Save Changes",
+  "drawerDiscovery": "Discovery",
+  "drawerSearch": "Search",
+  "drawerMyTickets": "My Tickets",
+  "drawerMessages": "Messages",
+  "drawerFavorites": "Favorites",
+  "drawerFavoritesNotImplemented": "Favorites screen not implemented yet.",
+  "drawerProfile": "Profile",
+  "drawerSettings": "Settings",
+  "drawerCart": "Cart",
+  "drawerLoginSignUp": "Login / Sign Up",
+  "drawerLogoutSuccess": "Logged out successfully.",
+  "searchBarHint": "Search...",
+
+  "onboardingProfileDetailsTitle": "Complete Your Profile",
+  "@onboardingProfileDetailsTitle": {
+    "description": "AppBar title for the onboarding profile details screen"
+  },
+  "onboardingProfileDetailsHeader": "Tell us a bit about yourself",
+  "@onboardingProfileDetailsHeader": {
+    "description": "Header text for the onboarding profile details screen"
+  },
+  "onboardingProfileDetailsFirstNameLabel": "First Name*",
+  "@onboardingProfileDetailsFirstNameLabel": {
+    "description": "Label for the first name input field in onboarding"
+  },
+  "onboardingProfileDetailsFirstNameValidator": "Please enter your first name",
+  "@onboardingProfileDetailsFirstNameValidator": {
+    "description": "Validation message for empty first name in onboarding"
+  },
+  "onboardingProfileDetailsLastNameLabel": "Last Name*",
+  "@onboardingProfileDetailsLastNameLabel": {
+    "description": "Label for the last name input field in onboarding"
+  },
+  "onboardingProfileDetailsLastNameValidator": "Please enter your last name",
+  "@onboardingProfileDetailsLastNameValidator": {
+    "description": "Validation message for empty last name in onboarding"
+  },
+  "onboardingProfileDetailsPhoneNumberLabel": "Phone Number*",
+  "@onboardingProfileDetailsPhoneNumberLabel": {
+    "description": "Label for the phone number input field in onboarding"
+  },
+  "onboardingProfileDetailsPhoneNumberHint": "Enter your phone number",
+  "@onboardingProfileDetailsPhoneNumberHint": {
+    "description": "Hint text for the phone number input field in onboarding"
+  },
+  "onboardingProfileDetailsDateOfBirthLabel": "Date of Birth*",
+  "@onboardingProfileDetailsDateOfBirthLabel": {
+    "description": "Label for the date of birth picker in onboarding"
+  },
+  "onboardingProfileDetailsDateOfBirthTooltip": "Required by event organizers for age verification and to ensure compliance with age restrictions for certain events.",
+  "@onboardingProfileDetailsDateOfBirthTooltip": {
+    "description": "Tooltip for the date of birth picker in onboarding"
+  },
+  "onboardingProfileDetailsSelectDateHint": "Select Date",
+  "@onboardingProfileDetailsSelectDateHint": {
+    "description": "Hint text for the date of birth picker input in onboarding"
+  },
+  "onboardingContinueButton": "Continue",
+  "@onboardingContinueButton": {
+    "description": "Generic 'Continue' button text for onboarding screens"
+  },
+  "onboardingProfileDetailsInvalidPhoneSnackbar": "Please enter a valid phone number.",
+  "@onboardingProfileDetailsInvalidPhoneSnackbar": {
+    "description": "Snackbar message when phone number is invalid in onboarding profile details"
+  },
+  "onboardingProfileDetailsMissingDobSnackbar": "Please select your date of birth.",
+  "@onboardingProfileDetailsMissingDobSnackbar": {
+    "description": "Snackbar message when date of birth is not selected in onboarding profile details"
+  },
+
+  "onboardingPreferencesTitle": "Set Your Preferences",
+  "@onboardingPreferencesTitle": {
+    "description": "AppBar title for the onboarding preferences screen"
+  },
+  "onboardingPreferencesHeader": "Customize your experience",
+  "@onboardingPreferencesHeader": {
+    "description": "Header text for the onboarding preferences screen"
+  },
+  "onboardingPreferencesLanguageLabel": "Preferred Language",
+  "@onboardingPreferencesLanguageLabel": {
+    "description": "Label for the language selection dropdown in onboarding"
+  },
+  "onboardingPreferencesThemeLabel": "App Theme",
+  "@onboardingPreferencesThemeLabel": {
+    "description": "Label for the theme selection dropdown in onboarding"
+  },
+  "onboardingPreferencesLocationLabel": "Your Location",
+  "@onboardingPreferencesLocationLabel": {
+    "description": "Label for the location/country picker section in onboarding"
+  },
+  "onboardingPreferencesLocationTooltip": "This helps us suggest events and trips relevant to your area. You can change this later.",
+  "@onboardingPreferencesLocationTooltip": {
+    "description": "Tooltip for the location/country picker in onboarding"
+  },
+  "onboardingPreferencesSearchCountryHint": "Search country",
+  "@onboardingPreferencesSearchCountryHint": {
+    "description": "Hint text for the country picker search field in onboarding"
+  },
+  "onboardingPreferencesMissingCountrySnackbar": "Please select your country.",
+  "@onboardingPreferencesMissingCountrySnackbar": {
+    "description": "Snackbar message when country is not selected in onboarding preferences"
+  },
+  "onboardingPreferencesCompleteSnackbar": "Onboarding completed! Redirecting...",
+  "@onboardingPreferencesCompleteSnackbar": {
+    "description": "Snackbar message when onboarding preferences are submitted successfully"
+  },
+
+  "onboardingConsentsTitle": "Legal & Consents",
+  "@onboardingConsentsTitle": {
+    "description": "AppBar title for the onboarding consents screen"
+  },
+  "onboardingConsentsCouldNotLaunchUrlSnackbar": "Could not launch {urlString}",
+  "@onboardingConsentsCouldNotLaunchUrlSnackbar": {
+    "description": "Snackbar message when a URL could not be launched from consents screen",
+    "placeholders": {
+      "urlString": {
+        "type": "String",
+        "example": "https://example.com/terms"
+      }
+    }
+  },
+  "onboardingConsentsTermsRequiredSnackbar": "You must accept the Terms of Service to continue.",
+  "@onboardingConsentsTermsRequiredSnackbar": {
+    "description": "Snackbar message when terms of service are not accepted in onboarding"
+  },
+  "onboardingConsentsPrivacyPolicyRequiredSnackbar": "You must accept the Privacy Policy to continue.",
+  "@onboardingConsentsPrivacyPolicyRequiredSnackbar": {
+    "description": "Snackbar message when privacy policy is not accepted in onboarding"
+  },
+  "onboardingConsentsHeader": "Please review and accept the following:",
+  "@onboardingConsentsHeader": {
+    "description": "Header text for the onboarding consents screen"
+  },
+  "onboardingConsentsAgreeTo": "I agree to the ",
+  "@onboardingConsentsAgreeTo": {
+    "description": "Part of the terms of service checkbox text in onboarding"
+  },
+  "onboardingConsentsTermsOfServiceLink": "Terms of Service",
+  "@onboardingConsentsTermsOfServiceLink": {
+    "description": "Link text for Terms of Service in onboarding"
+  },
+  "onboardingConsentsReadAndAgreeTo": "I have read and agree to the ",
+  "@onboardingConsentsReadAndAgreeTo": {
+    "description": "Part of the privacy policy checkbox text in onboarding"
+  },
+  "onboardingConsentsPrivacyPolicyLink": "Privacy Policy",
+  "@onboardingConsentsPrivacyPolicyLink": {
+    "description": "Link text for Privacy Policy in onboarding"
+  },
+  "onboardingConsentsMarketingCheckboxText": "Yes, I'd like to receive occasional emails with exclusive travel deals, event news, and platform updates! (You can unsubscribe anytime).",
+  "@onboardingConsentsMarketingCheckboxText": {
+    "description": "Text for the marketing consent checkbox in onboarding"
+  },
+  "onboardingConsentsFinishButton": "Finish Onboarding",
+  "@onboardingConsentsFinishButton": {
+    "description": "Button text to finish onboarding on the consents screen"
+  },
+  "onboardingConsentsCompleteWelcomeSnackbar": "Onboarding complete! Welcome!",
+  "@onboardingConsentsCompleteWelcomeSnackbar": {
+    "description": "Snackbar message when onboarding is fully completed"
+  },
+
+  "editProfileFirstNameLabel": "First Name",
+  "@editProfileFirstNameLabel": {
+    "description": "Label for the first name input field"
+  },
+  "editProfileLastNameLabel": "Last Name",
+  "@editProfileLastNameLabel": {
+    "description": "Label for the last name input field"
+  },
+  "editProfileBioLabel": "Bio",
+  "@editProfileBioLabel": {
+    "description": "Label for the bio input field"
+  },
+  "editProfilePhoneNumberLabel": "Phone Number",
+  "@editProfilePhoneNumberLabel": {
+    "description": "Label for phone number input"
+  },
+  "editProfilePhoneNumberHint": "Enter your phone number",
+  "@editProfilePhoneNumberHint": {
+    "description": "Hint text for phone number input"
+  },
+  "editProfileDateOfBirthLabel": "Date of Birth",
+  "@editProfileDateOfBirthLabel": {
+    "description": "Label for date of birth input"
+  },
+  "editProfileSelectDateHint": "Select Date",
+  "@editProfileSelectDateHint": {
+    "description": "Hint text for date picker for date of birth"
+  },
+  "editProfileSelectDatePlaceholder": "Please select your date of birth",
+  "@editProfileSelectDatePlaceholder": {
+    "description": "Placeholder text when no date of birth is selected"
+  },
+  "editProfileSaveButtonText": "Save Changes",
+  "@editProfileSaveButtonText": {
+    "description": "Text for the save button on edit profile screen"
+  },
+  "editProfileSavingButtonText": "Saving...",
+  "@editProfileSavingButtonText": {
+    "description": "Text for the save button when saving is in progress"
+  },
+  "editProfileSuccessSnackbar": "Profile updated successfully!",
+  "@editProfileSuccessSnackbar": {
+    "description": "Snackbar message when profile is updated successfully"
+  },
+  "editProfileAvatarUpdateSuccessSnackbar": "Avatar updated successfully!",
+  "@editProfileAvatarUpdateSuccessSnackbar": {
+    "description": "Snackbar message when avatar is updated successfully"
+  },
+  "editProfileErrorSnackbarPrefix": "Error: ",
+  "@editProfileErrorSnackbarPrefix": {
+    "description": "Prefix for error messages in snackbar"
+  },
+  "editProfileErrorNoProfileLoaded": "Profile data not available. Please try again.",
+  "@editProfileErrorNoProfileLoaded": {
+    "description": "Error message if profile data is not loaded in edit screen"
+  },
+  "editProfileValidatorFirstNameRequired": "First name cannot be empty.",
+  "@editProfileValidatorFirstNameRequired": {
+    "description": "Validation error if first name is empty"
+  },
+  "editProfileValidatorLastNameRequired": "Last name cannot be empty.",
+  "@editProfileValidatorLastNameRequired": {
+    "description": "Validation error if last name is empty"
+  },
+  "editProfileValidatorPhoneNumberRequired": "Phone number is required.",
+  "@editProfileValidatorPhoneNumberRequired": {
+    "description": "Validation error for phone number required in edit profile"
+  },
+  "editProfileValidatorPhoneNumberInvalid": "Please enter a valid phone number.",
+  "@editProfileValidatorPhoneNumberInvalid": {
+    "description": "Validation error for invalid phone number in edit profile"
+  }
 }

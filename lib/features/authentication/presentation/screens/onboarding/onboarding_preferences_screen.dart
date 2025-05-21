@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'dart:ui';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../bloc/onboarding_bloc/onboarding_bloc.dart';
 import '../../../../../core/navigation/route_names.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:math';
+import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_bloc.dart';
+import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_event.dart';
+import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
+import 'package:eventshop_cursor/features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart';
+
 
 class OnboardingPreferencesScreen extends StatefulWidget {
   const OnboardingPreferencesScreen({super.key});
@@ -17,17 +22,6 @@ class OnboardingPreferencesScreen extends StatefulWidget {
 
 class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScreen> {
   final _formKey = GlobalKey<FormState>();
-
-  final List<Map<String, String>> _languages = [
-    {'code': 'en', 'name': 'English'},
-    {'code': 'fi', 'name': 'Suomi (Finnish)'},
-  ];
-
-  final List<Map<String, String>> _themeModes = [
-    {'code': 'light', 'name': 'Light Mode'},
-    {'code': 'dark', 'name': 'Dark Mode'},
-    {'code': 'system', 'name': 'System Default'},
-  ];
 
   @override
   void initState() {
@@ -41,11 +35,12 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
 
   void _submitPreferences(OnboardingState blocState) {
     FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context)!;
 
     if (blocState.homeCountryCode == null || blocState.homeCountryCode!.isEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Please select your country.')));
+        ..showSnackBar(SnackBar(content: Text(l10n.onboardingPreferencesMissingCountrySnackbar)));
       return;
     }
 
@@ -64,10 +59,12 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
     final appSpacing = Theme.of(context).extension<AppSpacing>()!;
     final textTheme = Theme.of(context).textTheme;
     final inputDecorationTheme = Theme.of(context).inputDecorationTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final authState = context.watch<AuthBloc>().state;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Set Your Preferences'),
+        title: Text(l10n.onboardingPreferencesTitle),
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -81,7 +78,7 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
           if (state.status == OnboardingStatus.complete) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(content: Text('Onboarding completed! Redirecting...')));
+              ..showSnackBar(SnackBar(content: Text(l10n.onboardingPreferencesCompleteSnackbar)));
           }
           if (state.status == OnboardingStatus.consents) { 
              print('[OnboardingPreferencesScreen] Navigating FORWARD to ${RouteNames.onboardingConsents}');
@@ -119,7 +116,7 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                'Customize your experience', 
+                                l10n.onboardingPreferencesHeader, 
                                 style: textTheme.headlineSmall,
                                 textAlign: TextAlign.center,
                               ),
@@ -127,42 +124,76 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
                           ),
                           SizedBox(height: appSpacing.xl),
                           DropdownButtonFormField<String>(
-                            decoration: const InputDecoration(labelText: 'Preferred Language'),
+                            decoration: InputDecoration(labelText: l10n.onboardingPreferencesLanguageLabel),
                             value: state.language ?? 'en',
-                            items: _languages.map((lang) {
-                              return DropdownMenuItem<String>(
-                                value: lang['code'],
-                                child: Text(lang['name']!),
-                              );
-                            }).toList(),
+                            items: [
+                              DropdownMenuItem<String>(
+                                value: 'en',
+                                child: Text(l10n.languageEnglish),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'fi',
+                                child: Text(l10n.languageFinnish),
+                              ),
+                            ],
                             onChanged: (String? newValue) {
-                              context.read<OnboardingBloc>().add(OnboardingPreferencesDataChanged(language: newValue));
+                              if (newValue != null) {
+                                context.read<OnboardingBloc>().add(OnboardingPreferencesDataChanged(language: newValue));
+                                
+                                if (authState.status == AuthStatus.authenticated && authState.user.id.isNotEmpty) {
+                                  final currentSettings = context.read<SettingsBloc>().state.userSettings ?? UserSettingsModel(profileId: authState.user.id);
+                                  context.read<SettingsBloc>().add(
+                                    UpdateUserSettingsRequested(
+                                      currentSettings.copyWith(preferredLanguage: newValue),
+                                    ),
+                                  );
+                                }
+                              }
                             },
                           ),
                           SizedBox(height: appSpacing.l),
                           DropdownButtonFormField<String>(
-                            decoration: const InputDecoration(labelText: 'App Theme'),
+                            decoration: InputDecoration(labelText: l10n.onboardingPreferencesThemeLabel),
                             value: state.themeMode ?? 'system',
-                            items: _themeModes.map((theme) {
-                              return DropdownMenuItem<String>(
-                                value: theme['code'],
-                                child: Text(theme['name']!),
-                              );
-                            }).toList(),
+                            items: [
+                              DropdownMenuItem<String>(
+                                value: 'system',
+                                child: Text(l10n.themeModeSystem),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'light',
+                                child: Text(l10n.themeModeLight),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'dark',
+                                child: Text(l10n.themeModeDark),
+                              ),
+                            ],
                             onChanged: (String? newValue) {
-                              context.read<OnboardingBloc>().add(OnboardingPreferencesDataChanged(themeMode: newValue));
+                              if (newValue != null) {
+                                context.read<OnboardingBloc>().add(OnboardingPreferencesDataChanged(themeMode: newValue));
+
+                                if (authState.status == AuthStatus.authenticated && authState.user.id.isNotEmpty) {
+                                   final currentSettings = context.read<SettingsBloc>().state.userSettings ?? UserSettingsModel(profileId: authState.user.id);
+                                  context.read<SettingsBloc>().add(
+                                    UpdateUserSettingsRequested(
+                                      currentSettings.copyWith(preferredColorMode: newValue),
+                                    ),
+                                  );
+                                }
+                              }
                             },
                           ),
                           SizedBox(height: appSpacing.l),
                           Row(
                             children: [
                               Text(
-                                'Your Location',
+                                l10n.onboardingPreferencesLocationLabel,
                                 style: inputDecorationTheme.labelStyle ?? textTheme.bodyLarge?.copyWith(color: Theme.of(context).hintColor),
                               ),
                               SizedBox(width: appSpacing.xs),
                               Tooltip(
-                                message: 'This helps us suggest events and trips relevant to your area. You can change this later.',
+                                message: l10n.onboardingPreferencesLocationTooltip,
                                 child: Icon(
                                   Icons.info_outline,
                                   size: 18, 
@@ -182,7 +213,19 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
                             ),
                             child: CountryCodePicker(
                               onChanged: (CountryCode countryCode) {
-                                context.read<OnboardingBloc>().add(OnboardingPreferencesDataChanged(countryCode: countryCode.code));
+                                final newCountryCode = countryCode.code;
+                                if (newCountryCode != null) {
+                                  context.read<OnboardingBloc>().add(OnboardingPreferencesDataChanged(countryCode: newCountryCode));
+
+                                  if (authState.status == AuthStatus.authenticated && authState.user.id.isNotEmpty) {
+                                    final currentSettings = context.read<SettingsBloc>().state.userSettings ?? UserSettingsModel(profileId: authState.user.id);
+                                    context.read<SettingsBloc>().add(
+                                      UpdateUserSettingsRequested(
+                                        currentSettings.copyWith(homeCountryCode: newCountryCode),
+                                      ),
+                                    );
+                                  }
+                                }
                               },
                               initialSelection: state.homeCountryCode ?? 'FI',
                               showCountryOnly: true,
@@ -201,7 +244,7 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
                                 MediaQuery.of(context).size.height * 0.7
                               ),
                               searchDecoration: InputDecoration(
-                                hintText: 'Search country',
+                                hintText: l10n.onboardingPreferencesSearchCountryHint,
                                 hintStyle: inputDecorationTheme.hintStyle,
                                 labelStyle: inputDecorationTheme.labelStyle,
                                 filled: true,
@@ -239,7 +282,7 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
                                     width: 24,
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Text('Continue'), 
+                                : Text(l10n.onboardingContinueButton), 
                           ),
                         ],
                       ),

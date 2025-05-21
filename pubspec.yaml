@@ -28,7 +28,7 @@ dependencies:
   go_router: ^15.0.0
   
   # Backend services
-  supabase_flutter: ^2.5.0
+  supabase_flutter: ^2.9.0
 
   # Stripe
   flutter_stripe: ^11.5.0

@@ -28,9 +28,9 @@
   "@logoutButtonText": {
     "description": "Text for the logout button"
   },
-  "editProfileScreenTitle": "Muokkaa Profiilia",
+  "editProfileScreenTitle": "Muokkaa profiilia",
   "@editProfileScreenTitle": {
-    "description": "Title for the edit profile screen"
+    "description": "Otsikko Muokkaa profiilia -näkymälle"
   },
   "accountSettingsScreenTitle": "Tilin Asetukset",
   "@accountSettingsScreenTitle": {
@@ -48,104 +48,663 @@
   "@languageSwedish": {
     "description": "Swedish language option (placeholder)"
   },
-  "pleaseLogInToViewProfile": "Please log in to view your profile.",
+  "pleaseLogInToViewProfile": "Kirjaudu sisään nähdäksesi profiilisi.",
   "@pleaseLogInToViewProfile": {
     "description": "Message shown when user is not logged in on profile screen"
   },
-  "myOrders": "My Orders",
+  "myOrders": "Omat Tilaukset",
   "@myOrders": {
     "description": "Navigation tile title for user's orders"
   },
-  "viewYourPastOrdersAndTickets": "View your past orders and tickets",
+  "viewYourPastOrdersAndTickets": "Näytä aiemmat tilauksesi ja lippusi",
   "@viewYourPastOrdersAndTickets": {
     "description": "Subtitle for My Orders navigation tile"
   },
-  "myOrdersFeatureComingSoon": "My Orders feature coming soon!",
+  "myOrdersFeatureComingSoon": "Omat Tilaukset -ominaisuus tulossa pian!",
   "@myOrdersFeatureComingSoon": {
     "description": "Snackbar message for My Orders feature"
   },
-  "walletPaymentMethods": "Wallet / Payment Methods",
+  "walletPaymentMethods": "Lompakko / Maksutavat",
   "@walletPaymentMethods": {
     "description": "Navigation tile title for wallet/payment methods"
   },
-  "manageYourSavedPaymentOptions": "Manage your saved payment options",
+  "manageYourSavedPaymentOptions": "Hallitse tallennettuja maksutapojasi",
   "@manageYourSavedPaymentOptions": {
     "description": "Subtitle for Wallet/Payment Methods navigation tile"
   },
-  "walletFeatureComingSoon": "Wallet feature coming soon!",
+  "walletFeatureComingSoon": "Lompakko-ominaisuus tulossa pian!",
   "@walletFeatureComingSoon": {
     "description": "Snackbar message for Wallet feature"
   },
-  "followedOrganizations": "Followed Organizations",
+  "followedOrganizations": "Seuratut Organisaatiot",
   "@followedOrganizations": {
     "description": "Navigation tile title for followed organizations"
   },
-  "seeUpdatesFromOrganizationsYouFollow": "See updates from organizations you follow",
+  "seeUpdatesFromOrganizationsYouFollow": "Näe päivityksiä seuraamiltasi organisaatioilta",
   "@seeUpdatesFromOrganizationsYouFollow": {
     "description": "Subtitle for Followed Organizations navigation tile"
   },
-  "followedOrganizationsFeatureComingSoon": "Followed Organizations feature coming soon!",
+  "followedOrganizationsFeatureComingSoon": "Seuratut Organisaatiot -ominaisuus tulossa pian!",
   "@followedOrganizationsFeatureComingSoon": {
     "description": "Snackbar message for Followed Organizations feature"
   },
-  "loggingOut": "Logging out...",
+  "loggingOut": "Kirjaudutaan ulos...",
   "@loggingOut": {
     "description": "Snackbar message when user is logging out"
   },
-  "appSettings": "App Settings",
+  "appSettings": "Sovelluksen Asetukset",
   "@appSettings": {
     "description": "Section title for app settings (language, theme)"
   },
-  "save": "Save",
+  "save": "Tallenna",
   "@save": {
     "description": "Generic save button text"
   },
-  "cancel": "Cancel",
+  "cancel": "Peruuta",
   "@cancel": {
     "description": "Generic cancel button text"
   },
-  "error": "Error",
+  "error": "Virhe",
   "@error": {
     "description": "Generic error message title or prefix"
   },
-  "success": "Success",
+  "success": "Onnistui",
   "@success": {
     "description": "Generic success message title or prefix"
   },
-  "loading": "Loading...",
+  "loading": "Ladataan...",
   "@loading": {
     "description": "Generic loading indicator text"
   },
-  "noDataFound": "No data found.",
+  "noDataFound": "Tietoja ei löytynyt.",
   "@noDataFound": {
     "description": "Generic message when no data is available"
   },
-  "retry": "Retry",
+  "retry": "Yritä uudelleen",
   "@retry": {
     "description": "Generic retry button text"
   },
-  "email": "Email",
+  "email": "Sähköposti",
   "@email": {
     "description": "Label for email input field"
   },
-  "password": "Password",
+  "password": "Salasana",
   "@password": {
     "description": "Label for password input field"
   },
-  "username": "Username",
+  "username": "Käyttäjätunnus",
   "@username": {
     "description": "Label for username input field"
   },
-  "firstName": "First Name",
+  "firstName": "Etunimi",
   "@firstName": {
     "description": "Label for first name input field"
   },
-  "lastName": "Last Name",
+  "lastName": "Sukunimi",
   "@lastName": {
     "description": "Label for last name input field"
   },
   "ok": "OK",
   "@ok": {
     "description": "Generic OK button text"
+  },
+  "errorPrefix": "Virhe: ",
+  "@errorPrefix": {
+    "description": "Prefix for error messages in snackbars or dialogs"
+  },
+  "settingsUpdatedSuccessfully": "Asetukset päivitetty onnistuneesti!",
+  "@settingsUpdatedSuccessfully": {
+    "description": "Success message when settings are updated"
+  },
+  "couldNotLoadSettings": "Asetuksia ei voitu ladata: ",
+  "@couldNotLoadSettings": {
+    "description": "Error message when settings fail to load, followed by specific error"
+  },
+  "userNotIdentifiedCannotLoadSettings": "Käyttäjää ei tunnistettu. Asetuksia ei voi ladata.",
+  "@userNotIdentifiedCannotLoadSettings": {
+    "description": "Error message when user is not identified and settings cannot be loaded"
+  },
+  "goBackButton": "Palaa Takaisin",
+  "@goBackButton": {
+    "description": "Button text to go back to the previous screen"
+  },
+  "settingsUnavailablePleaseTryAgain": "Asetukset eivät ole saatavilla. Yritä uudelleen.",
+  "@settingsUnavailablePleaseTryAgain": {
+    "description": "Error message when settings are not available"
+  },
+  "retryLoadingSettingsButton": "Yritä Ladata Asetukset Uudelleen",
+  "@retryLoadingSettingsButton": {
+    "description": "Button text to retry loading settings"
+  },
+  "criticalErrorSettingsNull": "Kriittinen virhe: Asetukset ovat null-arvoisia tarkistuksista huolimatta. Ilmoita tästä.",
+  "@criticalErrorSettingsNull": {
+    "description": "Critical error message shown if settings are unexpectedly null"
+  },
+  "notificationSettingsTitle": "Ilmoitusasetukset",
+  "@notificationSettingsTitle": {
+    "description": "Title for the Notification Settings group"
+  },
+  "notificationSettingsUnavailableUserIdMissing": "Ilmoitusasetukset eivät saatavilla: Käyttäjätunnus puuttuu.",
+  "@notificationSettingsUnavailableUserIdMissing": {
+    "description": "Message shown when notification settings cannot be displayed due to missing user ID"
+  },
+  "privacyAndDataTitle": "Yksityisyys & Data",
+  "@privacyAndDataTitle": {
+    "description": "Title for the Privacy & Data settings group"
+  },
+  "personalizedContentTitle": "Personoitu Sisältö",
+  "@personalizedContentTitle": {
+    "description": "Title for the Personalized Content switch"
+  },
+  "personalizedContentSubtitle": "Salli meidän personoida sisältöä aktiivisuutesi perusteella",
+  "@personalizedContentSubtitle": {
+    "description": "Subtitle for the Personalized Content switch"
+  },
+  "manageYourDataTitle": "Hallitse Tietojasi",
+  "@manageYourDataTitle": {
+    "description": "Title for the Manage Your Data setting tile"
+  },
+  "manageYourDataSubtitle": "Pyydä tai poista henkilötietosi",
+  "@manageYourDataSubtitle": {
+    "description": "Subtitle for the Manage Your Data setting tile"
+  },
+  "dataManagementFeatureComingSoon": "Tiedonhallinta-ominaisuus tulossa pian!",
+  "@dataManagementFeatureComingSoon": {
+    "description": "Snackbar message for the upcoming Data Management feature"
+  },
+  "accessibilityTitle": "Saavutettavuus",
+  "@accessibilityTitle": {
+    "description": "Title for the Accessibility settings group"
+  },
+  "textSizeTitle": "Tekstin Koko",
+  "@textSizeTitle": {
+    "description": "Title for the Text Size setting"
+  },
+  "textSizeSubtitle": "Säädä sovelluksen tekstin kokoa (Ei vielä toteutettu)",
+  "@textSizeSubtitle": {
+    "description": "Subtitle for the Text Size setting"
+  },
+  "textSizeSmall": "Pieni",
+  "@textSizeSmall": {
+    "description": "Small text size option"
+  },
+  "textSizeNormal": "Normaali",
+  "@textSizeNormal": {
+    "description": "Normal text size option"
+  },
+  "textSizeLarge": "Suuri",
+  "@textSizeLarge": {
+    "description": "Large text size option"
+  },
+  "textSizeExtraLarge": "Erittäin Suuri",
+  "@textSizeExtraLarge": {
+    "description": "Extra large text size option"
+  },
+  "textScalingNotImplemented": "Tekstin skaalauspäivitystä ei ole vielä toteutettu maailmanlaajuisesti.",
+  "@textScalingNotImplemented": {
+    "description": "Snackbar message for text scaling feature status"
+  },
+  "highContrastModeTitle": "Korkean Kontrastin Tila",
+  "@highContrastModeTitle": {
+    "description": "Title for High Contrast Mode switch"
+  },
+  "highContrastModeSubtitle": "Paranna näkyvyyttä korkeammalla kontrastilla (Ei vielä toteutettu)",
+  "@highContrastModeSubtitle": {
+    "description": "Subtitle for High Contrast Mode switch"
+  },
+  "highContrastModeNotImplemented": "Korkean kontrastin tilaa ei ole vielä toteutettu.",
+  "@highContrastModeNotImplemented": {
+    "description": "Snackbar message for High Contrast Mode status"
+  },
+  "securityTitle": "Turvallisuus",
+  "@securityTitle": {
+    "description": "Title for the Security settings group"
+  },
+  "changePasswordButton": "Vaihda Salasana",
+  "@changePasswordButton": {
+    "description": "Button text for changing password"
+  },
+  "notificationsMasterControlsTitle": "Yleiset Ilmoitusasetukset",
+  "@notificationsMasterControlsTitle": {
+    "description": "Title for master notification controls group"
+  },
+  "notificationsAllowEmail": "Salli sähköposti-ilmoitukset",
+  "@notificationsAllowEmail": {
+    "description": "Toggle for allowing all email notifications"
+  },
+  "notificationsAllowPush": "Salli push-ilmoitukset",
+  "@notificationsAllowPush": {
+    "description": "Toggle for allowing all push notifications"
+  },
+  "notificationsEmailTransactionalTitle": "Sähköposti-ilmoitukset - Tapahtumat",
+  "@notificationsEmailTransactionalTitle": {
+    "description": "Title for transactional email notifications group"
+  },
+  "notificationsEmailOrderConfirmations": "Tilausvahvistukset ja liput",
+  "@notificationsEmailOrderConfirmations": {
+    "description": "Toggle for email: Order Confirmations & Tickets"
+  },
+  "notificationsEmailEventUpdates": "Tapahtumapäivitykset ja muistutukset",
+  "@notificationsEmailEventUpdates": {
+    "description": "Toggle for email: Event Updates & Reminders"
+  },
+  "notificationsEmailCancellations": "Peruutukset ja hyvitykset",
+  "@notificationsEmailCancellations": {
+    "description": "Toggle for email: Cancellations & Refunds"
+  },
+  "notificationsEmailAccountActivity": "Tilin tapahtumat (turvallisuusilmoitukset, jne.)",
+  "@notificationsEmailAccountActivity": {
+    "description": "Toggle for email: Account Activity (Security Alerts, etc.)"
+  },
+  "notificationsEmailReviewRequests": "Arvostelupyynnöt tapahtumien jälkeen",
+  "@notificationsEmailReviewRequests": {
+    "description": "Toggle for email: Review Requests after Events"
+  },
+  "notificationsEmailMarketingDiscoveryTitle": "Sähköposti-ilmoitukset - Markkinointi ja löydöt",
+  "@notificationsEmailMarketingDiscoveryTitle": {
+    "description": "Title for marketing and discovery email notifications group"
+  },
+  "notificationsEmailNewsletterGeneral": "Yleinen uutiskirje",
+  "@notificationsEmailNewsletterGeneral": {
+    "description": "Toggle for email: General Newsletter"
+  },
+  "notificationsEmailNewEventsPreferredCategories": "Uudet tapahtumat valituissa kategorioissa",
+  "@notificationsEmailNewEventsPreferredCategories": {
+    "description": "Toggle for email: New Events in Preferred Categories"
+  },
+  "notificationsEmailEventsHomeCity": "Tapahtumat kotikaupungissasi",
+  "@notificationsEmailEventsHomeCity": {
+    "description": "Toggle for email: Events in Your Home City"
+  },
+  "notificationsEmailSavedEventAlerts": "Tallennettujen tapahtumien ilmoitukset (hintamuutokset, viime hetken liput)",
+  "@notificationsEmailSavedEventAlerts": {
+    "description": "Toggle for email: Saved Event Alerts (Price Drops, Last Minute)"
+  },
+  "notificationsEmailPromotionsFollowed": "Seurattujen järjestäjien tarjoukset",
+  "@notificationsEmailPromotionsFollowed": {
+    "description": "Toggle for email: Promotions from Followed Organizers"
+  },
+  "notificationsPushTransactionalTitle": "Push-ilmoitukset - Tapahtumat",
+  "@notificationsPushTransactionalTitle": {
+    "description": "Title for transactional push notifications group"
+  },
+  "notificationsPushOrderConfirmations": "Push - Tilausvahvistukset ja liput",
+  "@notificationsPushOrderConfirmations": {
+    "description": "Toggle for push: Order Confirmations & Tickets"
+  },
+  "notificationsPushEventUpdates": "Push - Tapahtumapäivitykset ja muistutukset",
+  "@notificationsPushEventUpdates": {
+    "description": "Toggle for push: Event Updates & Reminders"
+  },
+  "notificationsPushCancellations": "Push - Peruutukset ja hyvitykset",
+  "@notificationsPushCancellations": {
+    "description": "Toggle for push: Cancellations & Refunds"
+  },
+  "notificationsPushAccountActivity": "Push - Tilin tapahtumat (turvallisuusilmoitukset, jne.)",
+  "@notificationsPushAccountActivity": {
+    "description": "Toggle for push: Account Activity (Security Alerts, etc.)"
+  },
+  "notificationsPushMarketingDiscoveryTitle": "Push-ilmoitukset - Markkinointi ja löydöt",
+  "@notificationsPushMarketingDiscoveryTitle": {
+    "description": "Title for marketing and discovery push notifications group"
+  },
+  "notificationsPushNewEventsPreferredCategories": "Push - Uudet tapahtumat valituissa kategorioissa",
+  "@notificationsPushNewEventsPreferredCategories": {
+    "description": "Toggle for push: New Events in Preferred Categories"
+  },
+  "notificationsPushEventsHomeCityNearby": "Push - Tapahtumat kotikaupungissasi / lähellä",
+  "@notificationsPushEventsHomeCityNearby": {
+    "description": "Toggle for push: Events in Your Home City / Nearby"
+  },
+  "notificationsPushSavedEventAlerts": "Push - Tallennettujen tapahtumien ilmoitukset (hintamuutokset, viime hetken liput)",
+  "@notificationsPushSavedEventAlerts": {
+    "description": "Toggle for push: Saved Event Alerts (Price Drops, Last Minute)"
+  },
+  "notificationsPushPromotionsFollowed": "Push - Seurattujen järjestäjien tarjoukset",
+  "@notificationsPushPromotionsFollowed": {
+    "description": "Toggle for push: Promotions from Followed Organizers"
+  },
+  "notificationsPushFlashSalesSpecialOffers": "Push - Pikamyynnit ja erikoistarjoukset",
+  "@notificationsPushFlashSalesSpecialOffers": {
+    "description": "Toggle for push: Flash Sales & Special Offers"
+  },
+  "profileUpdatedSuccessfully": "Profiili päivitetty onnistuneesti!",
+  "@profileUpdatedSuccessfully": {
+    "description": "Success message when profile is updated in EditProfileScreen"
+  },
+  "profileUpdateFailedPrefix": "Profiilin päivitys epäonnistui: ",
+  "@profileUpdateFailedPrefix": {
+    "description": "Prefix for error message when profile update fails in EditProfileScreen"
+  },
+  "editProfileErrorUserNotIdentified": "Virhe: Käyttäjää ei tunnistettu. Profiilia ei voi päivittää.",
+  "@editProfileErrorUserNotIdentified": {
+    "description": "Error message in EditProfileScreen when user is not identified"
+  },
+  "editProfileErrorCouldNotIdentifyUser": "Käyttäjää ei voitu tunnistaa. Palaa takaisin ja yritä uudelleen.",
+  "@editProfileErrorCouldNotIdentifyUser": {
+    "description": "Error message in EditProfileScreen when user identification fails"
+  },
+  "editProfileHintFirstName": "Etunimesi",
+  "@editProfileHintFirstName": {
+    "description": "Hint text for first name field in EditProfileScreen"
+  },
+  "editProfileValidatorFirstNameEmpty": "Etunimi ei voi olla tyhjä.",
+  "@editProfileValidatorFirstNameEmpty": {
+    "description": "Validation error for empty first name in EditProfileScreen"
+  },
+  "editProfileValidatorFirstNameTooLong": "Etunimi on liian pitkä (enintään 50 merkkiä).",
+  "@editProfileValidatorFirstNameTooLong": {
+    "description": "Validation error for too long first name in EditProfileScreen"
+  },
+  "editProfileHintLastName": "Sukunimesi",
+  "@editProfileHintLastName": {
+    "description": "Hint text for last name field in EditProfileScreen"
+  },
+  "editProfileValidatorLastNameEmpty": "Sukunimi ei voi olla tyhjä.",
+  "@editProfileValidatorLastNameEmpty": {
+    "description": "Validation error for empty last name in EditProfileScreen"
+  },
+  "editProfileValidatorLastNameTooLong": "Sukunimi on liian pitkä (enintään 50 merkkiä).",
+  "@editProfileValidatorLastNameTooLong": {
+    "description": "Validation error for too long last name in EditProfileScreen"
+  },
+  "editProfileLabelPhoneNumber": "Puhelinnumero",
+  "@editProfileLabelPhoneNumber": {
+    "description": "Label for phone number field in EditProfileScreen"
+  },
+  "editProfileHintPhoneNumber": "Syötä puhelinnumerosi",
+  "@editProfileHintPhoneNumber": {
+    "description": "Hint text for phone number field in EditProfileScreen"
+  },
+  "editProfileValidatorPhoneNumberRequired": "Puhelinnumero vaaditaan.",
+  "@editProfileValidatorPhoneNumberRequired": {
+    "description": "Validation error for required phone number in EditProfileScreen"
+  },
+  "editProfileValidatorPhoneNumberInvalid": "Syötä kelvollinen matkapuhelinnumero.",
+  "@editProfileValidatorPhoneNumberInvalid": {
+    "description": "Validation error for invalid phone number in EditProfileScreen"
+  },
+  "editProfileLabelBio": "Bio",
+  "@editProfileLabelBio": {
+    "description": "Label for bio field in EditProfileScreen"
+  },
+  "editProfileHintBio": "Kerro hieman itsestäsi (valinnainen)",
+  "@editProfileHintBio": {
+    "description": "Hint text for bio field in EditProfileScreen"
+  },
+  "editProfileValidatorBioTooLong": "Bio on liian pitkä (enintään 250 merkkiä).",
+  "@editProfileValidatorBioTooLong": {
+    "description": "Validation error for too long bio in EditProfileScreen"
+  },
+  "editProfileButtonSaving": "Tallennetaan...",
+  "@editProfileButtonSaving": {
+    "description": "Button text while saving profile changes in EditProfileScreen"
+  },
+  "editProfileButtonSaveChanges": "Tallenna Muutokset",
+  "@editProfileButtonSaveChanges": {
+    "description": "Button text to save profile changes in EditProfileScreen"
+  },
+  "drawerDiscovery": "Löydä",
+  "@drawerDiscovery": {
+    "description": "Navigation drawer item: Discovery"
+  },
+  "drawerSearch": "Haku",
+  "@drawerSearch": {
+    "description": "Navigation drawer item: Search"
+  },
+  "drawerMyTickets": "Omat Liput",
+  "@drawerMyTickets": {
+    "description": "Navigation drawer item: My Tickets"
+  },
+  "drawerMessages": "Viestit",
+  "@drawerMessages": {
+    "description": "Navigation drawer item: Messages"
+  },
+  "drawerFavorites": "Suosikit",
+  "@drawerFavorites": {
+    "description": "Navigation drawer item: Favorites"
+  },
+  "drawerFavoritesNotImplemented": "Suosikit-näkymää ei ole vielä toteutettu.",
+  "@drawerFavoritesNotImplemented": {
+    "description": "Snackbar message when Favorites is tapped but not implemented"
+  },
+  "drawerProfile": "Profiili",
+  "@drawerProfile": {
+    "description": "Navigation drawer item: Profile"
+  },
+  "drawerSettings": "Asetukset",
+  "@drawerSettings": {
+    "description": "Navigation drawer item: Settings"
+  },
+  "drawerCart": "Ostoskori",
+  "@drawerCart": {
+    "description": "Navigation drawer item: Cart"
+  },
+  "drawerLoginSignUp": "Kirjaudu / Rekisteröidy",
+  "@drawerLoginSignUp": {
+    "description": "Navigation drawer item: Login / Sign Up"
+  },
+  "drawerLogoutSuccess": "Uloskirjautuminen onnistui.",
+  "@drawerLogoutSuccess": {
+    "description": "Snackbar message on successful logout from drawer action"
+  },
+  "searchBarHint": "Hae...",
+
+  "onboardingProfileDetailsTitle": "Viimeistele profiilisi",
+  "@onboardingProfileDetailsTitle": {
+    "description": "AppBar title for the onboarding profile details screen"
+  },
+  "onboardingProfileDetailsHeader": "Kerro meille hieman itsestäsi",
+  "@onboardingProfileDetailsHeader": {
+    "description": "Header text for the onboarding profile details screen"
+  },
+  "onboardingProfileDetailsFirstNameLabel": "Etunimi*",
+  "@onboardingProfileDetailsFirstNameLabel": {
+    "description": "Label for the first name input field in onboarding"
+  },
+  "onboardingProfileDetailsFirstNameValidator": "Anna etunimesi",
+  "@onboardingProfileDetailsFirstNameValidator": {
+    "description": "Validation message for empty first name in onboarding"
+  },
+  "onboardingProfileDetailsLastNameLabel": "Sukunimi*",
+  "@onboardingProfileDetailsLastNameLabel": {
+    "description": "Label for the last name input field in onboarding"
+  },
+  "onboardingProfileDetailsLastNameValidator": "Anna sukunimesi",
+  "@onboardingProfileDetailsLastNameValidator": {
+    "description": "Validation message for empty last name in onboarding"
+  },
+  "onboardingProfileDetailsPhoneNumberLabel": "Puhelinnumero*",
+  "@onboardingProfileDetailsPhoneNumberLabel": {
+    "description": "Label for the phone number input field in onboarding"
+  },
+  "onboardingProfileDetailsPhoneNumberHint": "Syötä puhelinnumerosi",
+  "@onboardingProfileDetailsPhoneNumberHint": {
+    "description": "Hint text for the phone number input field in onboarding"
+  },
+  "onboardingProfileDetailsDateOfBirthLabel": "Syntymäaika*",
+  "@onboardingProfileDetailsDateOfBirthLabel": {
+    "description": "Label for the date of birth picker in onboarding"
+  },
+  "onboardingProfileDetailsDateOfBirthTooltip": "Tapahtumajärjestäjät vaativat iän varmentamiseksi ja tiettyjen tapahtumien ikärajoitusten noudattamiseksi.",
+  "@onboardingProfileDetailsDateOfBirthTooltip": {
+    "description": "Tooltip for the date of birth picker in onboarding"
+  },
+  "onboardingProfileDetailsSelectDateHint": "Valitse päivämäärä",
+  "@onboardingProfileDetailsSelectDateHint": {
+    "description": "Hint text for the date of birth picker input in onboarding"
+  },
+  "onboardingContinueButton": "Jatka",
+  "@onboardingContinueButton": {
+    "description": "Generic 'Continue' button text for onboarding screens"
+  },
+  "onboardingProfileDetailsInvalidPhoneSnackbar": "Anna kelvollinen puhelinnumero.",
+  "@onboardingProfileDetailsInvalidPhoneSnackbar": {
+    "description": "Snackbar message when phone number is invalid in onboarding profile details"
+  },
+  "onboardingProfileDetailsMissingDobSnackbar": "Valitse syntymäaikasi.",
+  "@onboardingProfileDetailsMissingDobSnackbar": {
+    "description": "Snackbar message when date of birth is not selected in onboarding profile details"
+  },
+
+  "onboardingPreferencesTitle": "Määritä asetuksesi",
+  "@onboardingPreferencesTitle": {
+    "description": "AppBar title for the onboarding preferences screen"
+  },
+  "onboardingPreferencesHeader": "Mukauta kokemustasi",
+  "@onboardingPreferencesHeader": {
+    "description": "Header text for the onboarding preferences screen"
+  },
+  "onboardingPreferencesLanguageLabel": "Ensisijainen kieli",
+  "@onboardingPreferencesLanguageLabel": {
+    "description": "Label for the language selection dropdown in onboarding"
+  },
+  "onboardingPreferencesThemeLabel": "Sovelluksen teema",
+  "@onboardingPreferencesThemeLabel": {
+    "description": "Label for the theme selection dropdown in onboarding"
+  },
+  "onboardingPreferencesLocationLabel": "Sijaintisi",
+  "@onboardingPreferencesLocationLabel": {
+    "description": "Label for the location/country picker section in onboarding"
+  },
+  "onboardingPreferencesLocationTooltip": "Tämä auttaa meitä ehdottamaan alueellesi sopivia tapahtumia ja matkoja. Voit muuttaa tätä myöhemmin.",
+  "@onboardingPreferencesLocationTooltip": {
+    "description": "Tooltip for the location/country picker in onboarding"
+  },
+  "onboardingPreferencesSearchCountryHint": "Hae maa",
+  "@onboardingPreferencesSearchCountryHint": {
+    "description": "Hint text for the country picker search field in onboarding"
+  },
+  "onboardingPreferencesMissingCountrySnackbar": "Valitse maasi.",
+  "@onboardingPreferencesMissingCountrySnackbar": {
+    "description": "Snackbar message when country is not selected in onboarding preferences"
+  },
+  "onboardingPreferencesCompleteSnackbar": "Rekisteröityminen valmis! Ohjataan...",
+  "@onboardingPreferencesCompleteSnackbar": {
+    "description": "Snackbar message when onboarding preferences are submitted successfully"
+  },
+
+  "onboardingConsentsTitle": "Lakitiedot & Suostumukset",
+  "@onboardingConsentsTitle": {
+    "description": "AppBar title for the onboarding consents screen"
+  },
+  "onboardingConsentsCouldNotLaunchUrlSnackbar": "Osoitteen {urlString} avaaminen epäonnistui",
+  "@onboardingConsentsCouldNotLaunchUrlSnackbar": {
+    "description": "Snackbar message when a URL could not be launched from consents screen",
+    "placeholders": {
+      "urlString": {
+        "type": "String",
+        "example": "https://example.com/terms"
+      }
+    }
+  },
+  "onboardingConsentsTermsRequiredSnackbar": "Sinun on hyväksyttävä käyttöehdot jatkaaksesi.",
+  "@onboardingConsentsTermsRequiredSnackbar": {
+    "description": "Snackbar message when terms of service are not accepted in onboarding"
+  },
+  "onboardingConsentsPrivacyPolicyRequiredSnackbar": "Sinun on hyväksyttävä tietosuojakäytäntö jatkaaksesi.",
+  "@onboardingConsentsPrivacyPolicyRequiredSnackbar": {
+    "description": "Snackbar message when privacy policy is not accepted in onboarding"
+  },
+  "onboardingConsentsHeader": "Ole hyvä ja tarkista ja hyväksy seuraavat:",
+  "@onboardingConsentsHeader": {
+    "description": "Header text for the onboarding consents screen"
+  },
+  "onboardingConsentsAgreeTo": "Hyväksyn ",
+  "@onboardingConsentsAgreeTo": {
+    "description": "Part of the terms of service checkbox text in onboarding"
+  },
+  "onboardingConsentsTermsOfServiceLink": "Käyttöehdot",
+  "@onboardingConsentsTermsOfServiceLink": {
+    "description": "Link text for Terms of Service in onboarding"
+  },
+  "onboardingConsentsReadAndAgreeTo": "Olen lukenut ja hyväksyn ",
+  "@onboardingConsentsReadAndAgreeTo": {
+    "description": "Part of the privacy policy checkbox text in onboarding"
+  },
+  "onboardingConsentsPrivacyPolicyLink": "Tietosuojakäytännön",
+  "@onboardingConsentsPrivacyPolicyLink": {
+    "description": "Link text for Privacy Policy in onboarding"
+  },
+  "onboardingConsentsMarketingCheckboxText": "Kyllä, haluan vastaanottaa satunnaisia sähköposteja, jotka sisältävät eksklusiivisia matkatarjouksia, tapahtumauutisia ja alustapäivityksiä! (Voit peruuttaa tilauksen milloin tahansa).",
+  "@onboardingConsentsMarketingCheckboxText": {
+    "description": "Text for the marketing consent checkbox in onboarding"
+  },
+  "onboardingConsentsFinishButton": "Viimeistele rekisteröityminen",
+  "@onboardingConsentsFinishButton": {
+    "description": "Button text to finish onboarding on the consents screen"
+  },
+  "onboardingConsentsCompleteWelcomeSnackbar": "Rekisteröityminen valmis! Tervetuloa!",
+  "editProfileFirstNameLabel": "Etunimi",
+  "@editProfileFirstNameLabel": {
+    "description": "Etiketti etunimen syöttökentälle"
+  },
+  "editProfileLastNameLabel": "Sukunimi",
+  "@editProfileLastNameLabel": {
+    "description": "Etiketti sukunimen syöttökentälle"
+  },
+  "editProfileBioLabel": "Kuvaus",
+  "@editProfileBioLabel": {
+    "description": "Etiketti kuvauksen syöttökentälle"
+  },
+  "editProfilePhoneNumberLabel": "Puhelinnumero",
+  "@editProfilePhoneNumberLabel": {
+    "description": "Puhelinnumeron syöttökentän etiketti"
+  },
+  "editProfilePhoneNumberHint": "Anna puhelinnumerosi",
+  "@editProfilePhoneNumberHint": {
+    "description": "Vihjeteksti puhelinnumeron syöttökentälle"
+  },
+  "editProfileDateOfBirthLabel": "Syntymäaika",
+  "@editProfileDateOfBirthLabel": {
+    "description": "Syntymäajan syöttökentän etiketti"
+  },
+  "editProfileSelectDateHint": "Valitse päivämäärä",
+  "@editProfileSelectDateHint": {
+    "description": "Vihjeteksti syntymäajan päivämäärävalitsimelle"
+  },
+  "editProfileSelectDatePlaceholder": "Valitse syntymäaikasi",
+  "@editProfileSelectDatePlaceholder": {
+    "description": "Paikkamerkkiteksti, kun syntymäaikaa ei ole valittu"
+  },
+  "editProfileSaveButtonText": "Tallenna muutokset",
+  "@editProfileSaveButtonText": {
+    "description": "Teksti tallennuspainikkeelle profiilinmuokkausnäkymässä"
+  },
+  "editProfileSavingButtonText": "Tallennetaan...",
+  "@editProfileSavingButtonText": {
+    "description": "Teksti tallennuspainikkeelle, kun tallennus on käynnissä"
+  },
+  "editProfileSuccessSnackbar": "Profiili päivitetty onnistuneesti!",
+  "@editProfileSuccessSnackbar": {
+    "description": "Snackbar-viesti, kun profiilin päivitys onnistui"
+  },
+  "editProfileAvatarUpdateSuccessSnackbar": "Profiilikuva päivitetty onnistuneesti!",
+  "@editProfileAvatarUpdateSuccessSnackbar": {
+    "description": "Snackbar-viesti, kun profiilikuvan päivitys onnistui"
+  },
+  "editProfileErrorSnackbarPrefix": "Virhe: ",
+  "@editProfileErrorSnackbarPrefix": {
+    "description": "Etuliite virheviesteille snackbarissa"
+  },
+  "editProfileErrorNoProfileLoaded": "Profiilitietoja ei saatavilla. Yritä uudelleen.",
+  "@editProfileErrorNoProfileLoaded": {
+    "description": "Virheviesti, jos profiilitietoja ei ole ladattu muokkausnäkymässä"
+  },
+  "editProfileValidatorFirstNameRequired": "Etunimi ei voi olla tyhjä.",
+  "@editProfileValidatorFirstNameRequired": {
+    "description": "Validointivirhe, jos etunimi on tyhjä"
+  },
+  "editProfileValidatorLastNameRequired": "Sukunimi ei voi olla tyhjä.",
+  "@editProfileValidatorLastNameRequired": {
+    "description": "Validointivirhe, jos sukunimi on tyhjä"
+  },
+  "editProfileValidatorPhoneNumberRequired": "Puhelinnumero vaaditaan.",
+  "@editProfileValidatorPhoneNumberRequired": {
+    "description": "Validointivirhe puhelinnumerolle vaaditaan muokkausprofiilissa"
+  },
+  "editProfileValidatorPhoneNumberInvalid": "Anna kelvollinen puhelinnumero.",
+  "@editProfileValidatorPhoneNumberInvalid": {
+    "description": "Validointivirhe virheelliselle puhelinnumerolle muokkausprofiilissa"
   }
 } 

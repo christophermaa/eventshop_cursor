@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../core/config/app_constants.dart';
 import '../../../core/navigation/route_names.dart';
 import '../fields/search_bar_widget.dart'; // Import the new SearchBarWidget
@@ -25,6 +26,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     final theme = Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isMobile = screenWidth < AppConstants.mobileBreakpoint;
+    final l10n = AppLocalizations.of(context)!;
 
     Widget titleWidget;
     List<Widget> actions = [];
@@ -62,17 +64,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions.addAll([
         IconButton(
           icon: const Icon(Icons.favorite_border),
-          tooltip: 'Favorites',
+          tooltip: l10n.drawerFavorites,
           onPressed: () {
             // TODO: Navigate to Favorites or show message
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Favorites not implemented yet.')),
+              SnackBar(content: Text(l10n.drawerFavoritesNotImplemented)),
             );
           },
         ),
         IconButton(
           icon: const Icon(Icons.shopping_cart_outlined),
-          tooltip: 'Cart',
+          tooltip: l10n.drawerCart,
           onPressed: () => context.go(RouteNames.bookingCart),
         ),
       ]);
@@ -100,26 +102,26 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions.addAll([
         IconButton(
           icon: const Icon(Icons.chat_bubble_outline),
-          tooltip: 'Messages',
+          tooltip: l10n.drawerMessages,
           onPressed: () => context.go(RouteNames.messages),
         ),
         IconButton(
           icon: const Icon(Icons.person_outline),
-          tooltip: 'Profile',
+          tooltip: l10n.drawerProfile,
           onPressed: () => context.go(RouteNames.userProfile),
         ),
         IconButton(
           icon: const Icon(Icons.favorite_border),
-          tooltip: 'Favorites',
+          tooltip: l10n.drawerFavorites,
           onPressed: () {
              ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Favorites not implemented yet.')),
+              SnackBar(content: Text(l10n.drawerFavoritesNotImplemented)),
             );
           },
         ),
         IconButton(
           icon: const Icon(Icons.shopping_cart_outlined),
-          tooltip: 'Cart',
+          tooltip: l10n.drawerCart,
           onPressed: () => context.go(RouteNames.bookingCart),
         ),
       ]);

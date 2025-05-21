@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../core/config/app_constants.dart';
 import '../../../core/navigation/route_names.dart';
 import '../../models/navigation_destination_model.dart';
@@ -50,33 +51,33 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   // Define the navigation destinations
   // These would typically come from a shared configuration or constants file.
-  final List<NavigationDestinationModel> _destinations = [
-    const NavigationDestinationModel(
-      label: 'Discovery',
+  List<NavigationDestinationModel> _getDestinations(AppLocalizations l10n) => [
+    NavigationDestinationModel(
+      label: l10n.drawerDiscovery, // Reusing drawer key
       icon: Icons.explore_outlined,
       selectedIcon: Icons.explore,
       routePath: RouteNames.discovery,
     ),
-    const NavigationDestinationModel(
-      label: 'Search',
+    NavigationDestinationModel(
+      label: l10n.drawerSearch, // Reusing drawer key
       icon: Icons.search_outlined,
       selectedIcon: Icons.search,
       routePath: RouteNames.search,
     ),
-    const NavigationDestinationModel(
-      label: 'My Tickets',
+    NavigationDestinationModel(
+      label: l10n.drawerMyTickets, // Reusing drawer key
       icon: Icons.confirmation_number_outlined,
       selectedIcon: Icons.confirmation_number,
       routePath: RouteNames.userTickets,
     ),
-    const NavigationDestinationModel(
-      label: 'Messages',
+    NavigationDestinationModel(
+      label: l10n.drawerMessages, // Reusing drawer key
       icon: Icons.chat_bubble_outline,
       selectedIcon: Icons.chat_bubble,
       routePath: RouteNames.messages, // Future feature
     ),
-    const NavigationDestinationModel(
-      label: 'Profile',
+    NavigationDestinationModel(
+      label: l10n.drawerProfile, // Reusing drawer key
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
       routePath: RouteNames.userProfile,
@@ -90,11 +91,13 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   int _calculateSelectedIndex(BuildContext context) {
     final String location = GoRouterState.of(context).uri.toString();
+    final l10n = AppLocalizations.of(context)!; // Get l10n here if needed for comparison, or pass destinations
+    final destinations = _getDestinations(l10n); // Get localized destinations
     // Find the index of the destination whose routePath matches the current location.
     // This is a simple match; for nested routes, more sophisticated logic might be needed
     // or rely on GoRouter's ShellRoute managing the state if a TabController-like approach is used.
-    for (int i = 0; i < _destinations.length; i++) {
-      if (location.startsWith(_destinations[i].routePath)) {
+    for (int i = 0; i < destinations.length; i++) {
+      if (location.startsWith(destinations[i].routePath)) {
         return i;
       }
     }
@@ -104,8 +107,10 @@ class _MainScaffoldState extends State<MainScaffold> {
   }
 
   void _onDestinationSelected(int index, BuildContext context) {
-    if (index >= 0 && index < _destinations.length) {
-      context.go(_destinations[index].routePath);
+    final l10n = AppLocalizations.of(context)!;
+    final destinations = _getDestinations(l10n);
+    if (index >= 0 && index < destinations.length) {
+      context.go(destinations[index].routePath);
     }
   }
 
@@ -114,6 +119,8 @@ class _MainScaffoldState extends State<MainScaffold> {
     final int selectedIndex = _calculateSelectedIndex(context);
     final ThemeData theme = Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
+    final l10n = AppLocalizations.of(context)!;
+    final destinations = _getDestinations(l10n);
 
     Widget? bottomNavBar;
 
@@ -122,10 +129,10 @@ class _MainScaffoldState extends State<MainScaffold> {
       bottomNavBar = BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) => _onDestinationSelected(index, context),
-        items: _destinations.map((d) => BottomNavigationBarItem(
+        items: destinations.map((d) => BottomNavigationBarItem(
           icon: Icon(d.icon),
           activeIcon: d.selectedIcon != null ? Icon(d.selectedIcon) : Icon(d.icon),
-          label: d.label,
+          label: d.label, // Already localized from _getDestinations
         )).toList(),
         type: BottomNavigationBarType.fixed,
         backgroundColor: theme.colorScheme.surface,

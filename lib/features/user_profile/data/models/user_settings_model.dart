@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 
 /// Represents user-configurable settings.
 /// This model is based on the `user_settings` table in the database.
@@ -53,6 +54,11 @@ class UserSettingsModel extends Equatable {
   final bool accessibilityReducedMotion;
   final double? accessibilityTextScaleFactor;
 
+  final String? homeCountryCode;
+  final String? homeCity;
+  final bool? marketingConsent;
+  final Map<String, bool>? notificationPreferencesJson;
+
   const UserSettingsModel({
     required this.profileId,
     this.updatedAt,
@@ -87,9 +93,20 @@ class UserSettingsModel extends Equatable {
     this.accessibilityHighContrastMode = false,
     this.accessibilityReducedMotion = false,
     this.accessibilityTextScaleFactor,
+    this.homeCountryCode,
+    this.homeCity,
+    this.marketingConsent,
+    this.notificationPreferencesJson,
   });
 
   factory UserSettingsModel.fromJson(Map<String, dynamic> json) {
+    Map<String, bool>? notifications;
+    if (json['notification_preferences_json'] != null &&
+        json['notification_preferences_json'] is Map) {
+      notifications = (json['notification_preferences_json'] as Map)
+          .map((key, value) => MapEntry(key.toString(), value as bool));
+    }
+
     return UserSettingsModel(
       profileId: json['profile_id'] as String,
       updatedAt: json['updated_at'] == null
@@ -138,6 +155,10 @@ class UserSettingsModel extends Equatable {
           json['accessibility_reduced_motion'] as bool? ?? false,
       accessibilityTextScaleFactor: 
           (json['accessibility_text_scale_factor'] as num?)?.toDouble(),
+      homeCountryCode: json['home_country_code'] as String?,
+      homeCity: json['home_city'] as String?,
+      marketingConsent: json['marketing_consent'] as bool?,
+      notificationPreferencesJson: notifications,
     );
   }
 
@@ -177,6 +198,11 @@ class UserSettingsModel extends Equatable {
       'accessibility_reduced_motion': accessibilityReducedMotion,
       if (accessibilityTextScaleFactor != null) 
         'accessibility_text_scale_factor': accessibilityTextScaleFactor,
+      if (homeCountryCode != null) 'home_country_code': homeCountryCode,
+      if (homeCity != null) 'home_city': homeCity,
+      if (marketingConsent != null) 'marketing_consent': marketingConsent,
+      if (notificationPreferencesJson != null)
+        'notification_preferences_json': notificationPreferencesJson,
     };
   }
   
@@ -214,6 +240,10 @@ class UserSettingsModel extends Equatable {
     bool? accessibilityHighContrastMode,
     bool? accessibilityReducedMotion,
     double? accessibilityTextScaleFactor,
+    String? homeCountryCode,
+    String? homeCity,
+    bool? marketingConsent,
+    Map<String, bool>? notificationPreferencesJson,
   }) {
     return UserSettingsModel(
       profileId: profileId ?? this.profileId,
@@ -249,6 +279,10 @@ class UserSettingsModel extends Equatable {
       accessibilityHighContrastMode: accessibilityHighContrastMode ?? this.accessibilityHighContrastMode,
       accessibilityReducedMotion: accessibilityReducedMotion ?? this.accessibilityReducedMotion,
       accessibilityTextScaleFactor: accessibilityTextScaleFactor ?? this.accessibilityTextScaleFactor,
+      homeCountryCode: homeCountryCode ?? this.homeCountryCode,
+      homeCity: homeCity ?? this.homeCity,
+      marketingConsent: marketingConsent ?? this.marketingConsent,
+      notificationPreferencesJson: notificationPreferencesJson ?? this.notificationPreferencesJson,
     );
   }
 
@@ -287,5 +321,9 @@ class UserSettingsModel extends Equatable {
         accessibilityHighContrastMode,
         accessibilityReducedMotion,
         accessibilityTextScaleFactor,
+        homeCountryCode,
+        homeCity,
+        marketingConsent,
+        notificationPreferencesJson,
       ];
 } 

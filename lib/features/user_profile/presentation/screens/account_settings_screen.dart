@@ -13,6 +13,7 @@ import 'package:eventshop_cursor/features/user_profile/presentation/widgets/sett
 import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart';
 import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart';
 import 'package:eventshop_cursor/core/config/app_constants.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Screen for managing user account settings.
 ///
@@ -94,31 +95,31 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final AppSpacing spacing = theme.extension<AppSpacing>()!;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: const CustomAppBar(mobileTitleText: 'Account Settings', showBackButton: true),
+      appBar: CustomAppBar(mobileTitleText: l10n.accountSettingsScreenTitle, showBackButton: true),
       body: BlocConsumer<SettingsBloc, SettingsState>(
         listener: (context, state) {
           if (state is SettingsError) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(SnackBar(
-                content: Text('Error: ${state.message}'),
+                content: Text('${l10n.errorPrefix}${state.message}'),
                 backgroundColor: theme.colorScheme.error,
               ));
           } else if (state is SettingsUpdateSuccess) {
              ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(
-                content: Text('Settings updated successfully!'),
+              ..showSnackBar(SnackBar(
+                content: Text(l10n.settingsUpdatedSuccessfully),
                 backgroundColor: Colors.green,
               ));
           }
         },
         builder: (context, state) {
           if (state is SettingsLoading || (state is SettingsInitial && _currentUserId != null)) {
-            // Show loading if explicitly loading OR if initial and we expect to load settings.
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: Text(l10n.loading));
           }
 
           if (state is SettingsError && state.userSettings == null) {
@@ -128,10 +129,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Could not load settings: ${state.message}', textAlign: TextAlign.center),
+                    Text('${l10n.couldNotLoadSettings}${state.message}', textAlign: TextAlign.center),
                     SizedBox(height: spacing.m),
                     PrimaryButton(
-                      text: 'Retry',
+                      text: l10n.retry,
                       onPressed: () {
                          if (_currentUserId != null) {
                            context.read<SettingsBloc>().add(LoadUserSettings(_currentUserId!));
@@ -144,34 +145,32 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             );
           }
           
-          final settings = state.userSettings; // Now accessible from base SettingsState
+          final settings = state.userSettings;
           if (settings == null && _currentUserId == null && state is! SettingsLoading) {
-            // This case means user is not identified and we are not currently trying to load.
             return Center(
               child: Padding(
                 padding: EdgeInsets.all(spacing.m),
                 child: Column(
                    mainAxisAlignment: MainAxisAlignment.center,
                    children: [
-                      const Text('User not identified. Cannot load settings.'),
+                      Text(l10n.userNotIdentifiedCannotLoadSettings),
                       SizedBox(height: spacing.m),
-                      PrimaryButton(text: "Go Back", onPressed: () { if(context.canPop()) context.pop(); })
+                      PrimaryButton(text: l10n.goBackButton, onPressed: () { if(context.canPop()) context.pop(); })
                    ]
                 )
               )
             );
           } else if (settings == null && _currentUserId != null && state is! SettingsLoading) {
-             // This means we have a user ID, not loading, but settings are still null (e.g. after an error where previousSettings was null)
              return Center(
               child: Padding(
                 padding: EdgeInsets.all(spacing.m),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Settings are not available. Please try again.'),
+                    Text(l10n.settingsUnavailablePleaseTryAgain),
                     SizedBox(height: spacing.m),
                     PrimaryButton(
-                      text: 'Retry Loading Settings',
+                      text: l10n.retryLoadingSettingsButton,
                       onPressed: () {
                         context.read<SettingsBloc>().add(LoadUserSettings(_currentUserId!));
                       }
@@ -181,10 +180,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               )
             );
           }
-          // At this point, settings should not be null if _currentUserId is not null and not loading.
-          // However, to be safe with null safety if state logic has a hole, we check settings directly.
+          
           if (settings == null) {
-              return const Center(child: Text("Critical error: Settings are null despite checks. Please report this."));
+              return Center(child: Text(l10n.criticalErrorSettingsNull));
           }
 
           return RefreshIndicator(
@@ -199,65 +197,22 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 child: ListView(
                   padding: EdgeInsets.all(spacing.edge),
                   children: [
-                    // SettingsGroupWidget(
-                    //   title: 'General',
-                    //   children: [
-                    //     _buildDropdownTile<String>(
-                    //       title: 'Language',
-                    //       subtitle: 'App display language',
-                    //       currentValue: settings.preferredLanguage ?? 'en',
-                    //       items: const [
-                    //         DropdownMenuItem(value: 'en', child: Text('English')),
-                    //         DropdownMenuItem(value: 'fi', child: Text('Suomi (Finnish)')),
-                    //         DropdownMenuItem(value: 'sv', child: Text('Svenska (Swedish)')),
-                    //         // Add other supported languages
-                    //       ],
-                    //       onChanged: (newLang) {
-                    //         if (newLang != null) {
-                    //           context.read<SettingsBloc>().add(UpdateUserSettingsRequested(
-                    //                 settings.copyWith(preferredLanguage: newLang),
-                    //               ));
-                    //         }
-                    //       },
-                    //     ),
-                    //     _buildDropdownTile<String>(
-                    //       title: 'Theme Mode',
-                    //       subtitle: 'Choose your preferred app theme',
-                    //       currentValue: settings.preferredColorMode ?? 'system',
-                    //       items: const [
-                    //         DropdownMenuItem(value: 'system', child: Text('System Default')),
-                    //         DropdownMenuItem(value: 'light', child: Text('Light Mode')),
-                    //         DropdownMenuItem(value: 'dark', child: Text('Dark Mode')),
-                    //       ],
-                    //       onChanged: (newTheme) {
-                    //         if (newTheme != null) {
-                    //           context.read<SettingsBloc>().add(UpdateUserSettingsRequested(
-                    //                 settings.copyWith(preferredColorMode: newTheme),
-                    //               ));
-                    //           // TODO: Connect this to a ThemeService to actually change the theme dynamically
-                    //         }
-                    //       },
-                    //     ),
-                    //   ],
-                    // ),
-                    // SizedBox(height: spacing.l), // Remove this spacer too if the General section is the first one
-                    // Notification Preferences Widget (already created)
-                    if (_currentUserId != null) // Ensure userId is available before rendering
+                    if (_currentUserId != null) 
                       SettingsGroupWidget(
-                        title: "Notification Settings",
+                        title: l10n.notificationSettingsTitle,
                         children: [
                            NotificationPreferencesWidget(userSettings: settings, userId: _currentUserId!)
                         ],
                       ) 
                     else 
-                      const Center(child: Text("Notification settings unavailable: User ID missing.")),
+                      Center(child: Text(l10n.notificationSettingsUnavailableUserIdMissing)),
                     SizedBox(height: spacing.l),
                     SettingsGroupWidget(
-                      title: 'Privacy & Data',
+                      title: l10n.privacyAndDataTitle,
                       children: [
                         _buildSwitchTile(
-                          title: 'Personalized Content',
-                          subtitle: 'Allow us to personalize content based on your activity',
+                          title: l10n.personalizedContentTitle,
+                          subtitle: l10n.personalizedContentSubtitle,
                           value: settings.dataProcessingForPersonalization ?? false,
                           onChanged: (value) {
                              context.read<SettingsBloc>().add(UpdateUserSettingsRequested(
@@ -266,13 +221,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           },
                         ),
                         SettingTileWidget(
-                            title: 'Manage Your Data',
-                            subtitle: 'Request or delete your personal data',
+                            title: l10n.manageYourDataTitle,
+                            subtitle: l10n.manageYourDataSubtitle,
                             trailingWidget: const Icon(Icons.chevron_right),
                             onTap: () {
-                              // TODO: Navigate to data management screen or show info dialog
                                ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Data Management feature coming soon!')),
+                                SnackBar(content: Text(l10n.dataManagementFeatureComingSoon)),
                               );
                             }
                         ),
@@ -280,17 +234,17 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                     ),
                     SizedBox(height: spacing.l),
                     SettingsGroupWidget(
-                      title: 'Accessibility',
+                      title: l10n.accessibilityTitle,
                       children: [
                          _buildDropdownTile<String>(
-                          title: 'Text Size',
-                          subtitle: 'Adjust the app text size (Not yet implemented)',
+                          title: l10n.textSizeTitle,
+                          subtitle: l10n.textSizeSubtitle,
                           currentValue: settings.accessibilityTextScaleFactor?.toString() ?? '1.0',
-                          items: const [
-                            DropdownMenuItem(value: '0.8', child: Text('Small')),
-                            DropdownMenuItem(value: '1.0', child: Text('Normal')),
-                            DropdownMenuItem(value: '1.2', child: Text('Large')),
-                            DropdownMenuItem(value: '1.5', child: Text('Extra Large')),
+                          items: [
+                            DropdownMenuItem(value: '0.8', child: Text(l10n.textSizeSmall)),
+                            DropdownMenuItem(value: '1.0', child: Text(l10n.textSizeNormal)),
+                            DropdownMenuItem(value: '1.2', child: Text(l10n.textSizeLarge)),
+                            DropdownMenuItem(value: '1.5', child: Text(l10n.textSizeExtraLarge)),
                           ],
                           onChanged: (newScale) {
                             if (newScale != null) {
@@ -299,47 +253,42 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                  context.read<SettingsBloc>().add(UpdateUserSettingsRequested(
                                       settings.copyWith(accessibilityTextScaleFactor: scaleFactor),
                                     ));
-                                 // TODO: Implement actual text scaling update in the app
                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Text scaling update not yet implemented globally.')),
+                                    SnackBar(content: Text(l10n.textScalingNotImplemented)),
                                   );
                                }
                             }
                           },
-                          // enabled: false, // Enable once fully implemented
                         ),
                         _buildSwitchTile(
-                          title: 'High Contrast Mode',
-                          subtitle: 'Improve visibility with higher contrast (Not yet implemented)',
+                          title: l10n.highContrastModeTitle,
+                          subtitle: l10n.highContrastModeSubtitle,
                           value: settings.accessibilityHighContrastMode ?? false,
                           onChanged: (value) {
                              context.read<SettingsBloc>().add(UpdateUserSettingsRequested(
                                     settings.copyWith(accessibilityHighContrastMode: value),
                                   ));
-                             // TODO: Implement high contrast theme update
                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('High Contrast Mode not yet implemented.')),
+                                SnackBar(content: Text(l10n.highContrastModeNotImplemented)),
                               );
                           },
-                          // enabled: false, // Enable once fully implemented
                         ),
                       ],
                     ),
                      SizedBox(height: spacing.l),
                      SettingsGroupWidget(
-                        title: 'Security',
+                        title: l10n.securityTitle,
                         children: [
                             SettingTileWidget(
-                                title: 'Change Password',
+                                title: l10n.changePasswordButton,
                                 trailingWidget: const Icon(Icons.chevron_right),
                                 onTap: () {
-                                    // TODO: Navigate to change password screen
-                                    context.go('/profile/change-password'); // Assuming this route exists
+                                    context.go('/profile/change-password');
                                 }
                             ),
                         ]
                      ),
-                    SizedBox(height: spacing.xxl), // Changed from xxxl to xxl for now
+                    SizedBox(height: spacing.xxl),
                   ],
                 ),
               ),
