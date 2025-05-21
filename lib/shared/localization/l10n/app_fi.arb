@@ -706,5 +706,54 @@
   "editProfileValidatorPhoneNumberInvalid": "Anna kelvollinen puhelinnumero.",
   "@editProfileValidatorPhoneNumberInvalid": {
     "description": "Validointivirhe virheelliselle puhelinnumerolle muokkausprofiilissa"
-  }
+  },
+  "appTitle": "EventShop",
+  "helloWorld": "Hei Maailma!",
+  "loginButtonText": "Kirjaudu sisään",
+  "signupButtonText": "Rekisteröidy",
+  "emailLabelText": "Sähköposti",
+  "passwordLabelText": "Salasana",
+  "forgotPasswordLinkText": "Unohditko salasanan?",
+  "settingsScreenTitle": "Asetukset",
+  "saveChangesButtonText": "Tallenna muutokset",
+  "onboardingScreenTitle": "Tervetuloa EventShopiin!",
+  "onboardingCompleteProfileButton": "Viimeistele profiilisi",
+  "onboardingSkipButton": "Ohita toistaiseksi",
+  "avatarUpdatedSuccessfully": "Profiilikuva päivitetty onnistuneesti!",
+  "avatarUpdateFailed": "Profiilikuvan päivitys epäonnistui: {error}",
+  "@avatarUpdateFailed": {
+    "description": "Virheilmoitus, kun profiilikuvan päivitys epäonnistuu.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Verkkovirhe"
+      }
+    }
+  },
+  "avatarTooLargeError": "Profiilikuva on liian suuri (enintään {maxSizeMB} Mt). Valitse pienempi tiedosto.",
+  "@avatarTooLargeError": {
+    "description": "Virheilmoitus, kun valittu profiilikuva ylittää kokorajan.",
+    "placeholders": {
+      "maxSizeMB": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "avatarPickCropError": "Kuvan valinta tai rajaus epäonnistui: {error}",
+  "@avatarPickCropError": {
+    "description": "Virheilmoitus, kun profiilikuvan valinta tai rajaus epäonnistuu.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Käyttäjä peruutti"
+      }
+    }
+  },
+  "cropperToolbarTitle": "Rajaa Kuva",
+  "done": "Valmis",
+  "rotateLeft": "Kierrä Vasemmalle",
+  "rotateRight": "Kierrä Oikealle",
+  "zoomIn": "Lähennä",
+  "zoomOut": "Loitonna"
 } 

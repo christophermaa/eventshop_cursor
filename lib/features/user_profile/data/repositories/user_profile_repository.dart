@@ -5,6 +5,9 @@
 // class UserProfileRepositoryImpl implements UserProfileRepository {} 
 
 import 'dart:io';
+import 'dart:typed_data'; // Added for Uint8List
+import 'package:flutter/foundation.dart'; // Added for kIsWeb
+import 'package:http/http.dart' as http; // Added for http requests
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:eventshop_cursor/core/error_handling/failure.dart'; // Assuming Failure class path
 import 'package:eventshop_cursor/features/user_profile/data/models/profile_model.dart';
@@ -86,25 +89,44 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
                     print('UserProfileRepositoryImpl: Successfully removed old avatar: $oldStoragePath');
                 }
             } else {
-                 print('UserProfileRepositoryImpl: Could not parse old avatar path for deletion: $oldAvatarPath');
+                 print('UserProfileRepositoryImpl: Could not parse old avatar path for deletion: $oldAvatarPath. Path segments: $pathParts, Bucket index: $bucketNameIndex');
             }
         } catch (e) {
           print('UserProfileRepositoryImpl: Failed to remove old avatar ($oldAvatarPath), proceeding with upload. Error: $e');
         }
       }
 
-      await _supabaseClient.storage
-          .from(avatarBucket)
-          .upload(
-            filePath, 
-            imageFile,
-            fileOptions: const FileOptions(cacheControl: '3600', upsert: true), 
-          );
+      String publicUrl;
+      if (kIsWeb) {
+        final response = await http.get(Uri.parse(imageFile.path));
+        if (response.statusCode == 200) {
+          final Uint8List fileBytes = response.bodyBytes;
+          await _supabaseClient.storage
+              .from(avatarBucket)
+              .uploadBinary(
+                filePath, 
+                fileBytes,
+                fileOptions: const FileOptions(cacheControl: '3600', upsert: true),
+              );
+          publicUrl = _supabaseClient.storage
+              .from(avatarBucket)
+              .getPublicUrl(filePath);
+        } else {
+          throw ServerFailure('Failed to fetch image for web upload. Status: ${response.statusCode}');
+        }
+      } else {
+        await _supabaseClient.storage
+            .from(avatarBucket)
+            .upload(
+              filePath, 
+              imageFile,
+              fileOptions: const FileOptions(cacheControl: '3600', upsert: true), 
+            );
+        publicUrl = _supabaseClient.storage
+            .from(avatarBucket)
+            .getPublicUrl(filePath);
+      }
       
-      final String publicUrl = _supabaseClient.storage
-          .from(avatarBucket)
-          .getPublicUrl(filePath);
-
       await _supabaseClient.from('profiles').update({
         'avatar_url': publicUrl,
         'updated_at': DateTime.now().toIso8601String()

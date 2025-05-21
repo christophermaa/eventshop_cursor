@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "profileScreenTitle": "My Profile",
+  "profileScreenTitle": "Profile",
   "settingsLanguageLabel": "Language",
   "settingsThemeModeLabel": "Theme Mode",
   "themeModeSystem": "System Default",
@@ -103,10 +103,11 @@
   "notificationsPushFlashSalesSpecialOffers": "Push - Flash Sales & Special Offers",
 
   "profileUpdatedSuccessfully": "Profile updated successfully!",
-  "profileUpdateFailedPrefix": "Failed to update profile: ",
-  "editProfileErrorUserNotIdentified": "Error: User not identified. Cannot update profile.",
+  "profileUpdateFailedPrefix": "Profile update failed: ",
+  "editProfileErrorUserNotIdentified": "Could not identify user. Please try again.",
   "editProfileErrorCouldNotIdentifyUser": "Could not identify user. Please go back and try again.",
-  "editProfileHintFirstName": "Your first name",
+  "editProfileHintFirstName": "Enter your first name",
+  "editProfileHintLastName": "Enter your last name",
   "editProfileValidatorFirstNameEmpty": "First name cannot be empty.",
   "editProfileValidatorFirstNameTooLong": "First name is too long (max 50 characters).",
   "editProfileHintLastName": "Your last name",
@@ -354,5 +355,54 @@
   "editProfileValidatorPhoneNumberInvalid": "Please enter a valid phone number.",
   "@editProfileValidatorPhoneNumberInvalid": {
     "description": "Validation error for invalid phone number in edit profile"
-  }
+  },
+  "appTitle": "EventShop",
+  "helloWorld": "Hello World!",
+  "loginButtonText": "Login",
+  "signupButtonText": "Sign Up",
+  "emailLabelText": "Email",
+  "passwordLabelText": "Password",
+  "forgotPasswordLinkText": "Forgot Password?",
+  "settingsScreenTitle": "Settings",
+  "saveChangesButtonText": "Save Changes",
+  "onboardingScreenTitle": "Welcome to EventShop!",
+  "onboardingCompleteProfileButton": "Complete Your Profile",
+  "onboardingSkipButton": "Skip for Now",
+  "avatarUpdatedSuccessfully": "Avatar updated successfully!",
+  "avatarUpdateFailed": "Avatar update failed: {error}",
+  "@avatarUpdateFailed": {
+    "description": "Error message when avatar update fails.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Network error"
+      }
+    }
+  },
+  "avatarTooLargeError": "Avatar too large. Max size: {maxSizeMB}MB.",
+  "@avatarTooLargeError": {
+    "description": "Error message when the selected avatar image exceeds the size limit.",
+    "placeholders": {
+      "maxSizeMB": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "avatarPickCropError": "Could not pick or crop image: {error}",
+  "@avatarPickCropError": {
+    "description": "Error message when picking or cropping an avatar image fails.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "User cancelled"
+      }
+    }
+  },
+  "cropperToolbarTitle": "Crop Image",
+  "done": "Done",
+  "rotateLeft": "Rotate Left",
+  "rotateRight": "Rotate Right",
+  "zoomIn": "Zoom In",
+  "zoomOut": "Zoom Out"
 }

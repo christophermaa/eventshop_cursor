@@ -210,7 +210,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                       ),
                       SizedBox(height: spacing.xxl),
-                      Text(l10n.firstName, style: theme.textTheme.titleMedium),
+                      //Text(l10n.firstName, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       CustomTextFormField(
                         controller: _firstNameController,
@@ -228,7 +228,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         textInputAction: TextInputAction.next,
                       ),
                       SizedBox(height: spacing.l),
-                      Text(l10n.lastName, style: theme.textTheme.titleMedium),
+                      //Text(l10n.lastName, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       CustomTextFormField(
                         controller: _lastNameController,
@@ -246,7 +246,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         textInputAction: TextInputAction.next,
                       ),
                       SizedBox(height: spacing.l),
-                      Text(l10n.editProfileLabelPhoneNumber, style: theme.textTheme.titleMedium),
+                      //Text(l10n.editProfileLabelPhoneNumber, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       PhoneFormField(
                         controller: _phoneController,
@@ -297,7 +297,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         autofillHints: const [AutofillHints.telephoneNumber],
                       ),
                       SizedBox(height: spacing.l),
-                      Text(l10n.editProfileLabelBio, style: theme.textTheme.titleMedium),
+                      //Text(l10n.editProfileLabelBio, style: theme.textTheme.titleMedium),
                       SizedBox(height: spacing.s),
                       CustomTextFormField(
                         controller: _bioController,
