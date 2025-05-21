@@ -404,5 +404,5 @@
   "rotateLeft": "Rotate Left",
   "rotateRight": "Rotate Right",
   "zoomIn": "Zoom In",
-  "zoomOut": "Zoom Out"
-}
+  "zoomOut": "Zoom Out",
+"drawerCartNotImplemented": "Cart Not Implemented Yet"}

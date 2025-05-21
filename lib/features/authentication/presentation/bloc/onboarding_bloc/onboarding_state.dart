@@ -6,7 +6,6 @@ part of 'onboarding_bloc.dart';
 // class OnboardingState extends Equatable { ... } // Definition remains
 // No imports here
 
-@immutable
 enum OnboardingStatus {
   initial,
   profileDetails,

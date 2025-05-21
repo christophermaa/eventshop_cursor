@@ -663,4 +663,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get zoomOut => 'Loitonna';
+
+  @override
+  String get drawerCartNotImplemented => 'Cart Not Implemented Yet';
 }

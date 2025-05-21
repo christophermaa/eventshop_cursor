@@ -75,7 +75,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         IconButton(
           icon: const Icon(Icons.shopping_cart_outlined),
           tooltip: l10n.drawerCart,
-          onPressed: () => context.go(RouteNames.bookingCart),
+          onPressed: () {
+             ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.drawerCartNotImplemented)),
+            );
+          },
         ),
       ]);
     } else {
@@ -122,7 +126,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         IconButton(
           icon: const Icon(Icons.shopping_cart_outlined),
           tooltip: l10n.drawerCart,
-          onPressed: () => context.go(RouteNames.bookingCart),
+          onPressed: () {
+             ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.drawerCartNotImplemented)),
+            );
+          },
         ),
       ]);
     }

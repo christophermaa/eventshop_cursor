@@ -755,5 +755,5 @@
   "rotateLeft": "Kierrä Vasemmalle",
   "rotateRight": "Kierrä Oikealle",
   "zoomIn": "Lähennä",
-  "zoomOut": "Loitonna"
-} 
+  "zoomOut": "Loitonna",
+"drawerCartNotImplemented": "Cart Not Implemented Yet"}

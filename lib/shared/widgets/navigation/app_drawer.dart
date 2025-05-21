@@ -81,7 +81,11 @@ class AppDrawer extends StatelessWidget {
             context: context,
             icon: Icons.shopping_cart_outlined,
             text: l10n.drawerCart,
-            routeName: RouteNames.bookingCart,
+            // TODO: Add actual route name for Cart when created
+            routeName: '/', // Placeholder
+            onTapExtra: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.drawerCartNotImplemented)),
+            ),
           ),
           // TODO: Add Login/Logout or other relevant items based on auth state
           BlocBuilder<AuthBloc, AuthState>(

@@ -1273,6 +1273,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Zoom Out'**
   String get zoomOut;
+
+  /// No description provided for @drawerCartNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart Not Implemented Yet'**
+  String get drawerCartNotImplemented;
 }
 
 class _AppLocalizationsDelegate

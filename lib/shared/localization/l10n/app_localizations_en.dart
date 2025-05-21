@@ -663,4 +663,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zoomOut => 'Zoom Out';
+
+  @override
+  String get drawerCartNotImplemented => 'Cart Not Implemented Yet';
 }
