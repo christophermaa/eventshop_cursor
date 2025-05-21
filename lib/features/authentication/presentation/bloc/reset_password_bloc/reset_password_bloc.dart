@@ -64,7 +64,7 @@ class ResetPasswordBloc extends Bloc<ResetPasswordEvent, ResetPasswordState> {
       // The Supabase client should have the recovery session if user came via link
       await _authRepository.updateUserPassword(state.newPassword);
       emit(state.copyWith(status: ResetPasswordStatus.success));
-    } on UnauthorizedException catch (e) {
+    } on UnauthorizedException {
       emit(state.copyWith(status: ResetPasswordStatus.failure, errorMessage: 'Password reset session is invalid or expired. Please try requesting a new password reset link.'));
     } on AuthenticationException catch (e) {
       emit(state.copyWith(status: ResetPasswordStatus.failure, errorMessage: e.message));

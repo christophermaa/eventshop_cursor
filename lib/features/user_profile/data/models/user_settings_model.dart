@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 
 /// Represents user-configurable settings.
 /// This model is based on the `user_settings` table in the database.

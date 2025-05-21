@@ -94,7 +94,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
-              content: Text(AppLocalizations.of(context)!.editProfileErrorUserNotIdentified),
+              content: Text(AppLocalizations.of(context).editProfileErrorUserNotIdentified),
               backgroundColor: Colors.red,
             ));
         return;
@@ -114,7 +114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         // Update editable fields
         displayName: _currentProfile?.displayName,
         bio: _bioController.text.trim(),
-        phoneNumber: _phoneController.value?.international, // Added
+        phoneNumber: _phoneController.value.international, // Added
       );
       context.read<ProfileBloc>().add(UpdateProfileInfo(updatedProfile));
     }
@@ -124,7 +124,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final AppSpacing spacing = theme.extension<AppSpacing>()!;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: CustomAppBar(mobileTitleText: l10n.editProfileScreenTitle, showBackButton: true),

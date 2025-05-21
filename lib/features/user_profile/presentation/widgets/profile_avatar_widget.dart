@@ -9,9 +9,7 @@ import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile_bloc/profile_state.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:typed_data'; // For Uint8List
-import 'package:eventshop_cursor/core/config/app_constants.dart'; // Import AppConstants
 
 /// A widget that displays the user's profile avatar and allows them to update it.
 class ProfileAvatarWidget extends StatefulWidget {
@@ -38,7 +36,7 @@ class _ProfileAvatarWidgetState extends State<ProfileAvatarWidget> {
 
   Future<void> _pickAndCropImage() async {
     if (!widget.editable) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     try {
       final XFile? pickedFile = await _picker.pickImage(
@@ -173,7 +171,7 @@ class _ProfileAvatarWidgetState extends State<ProfileAvatarWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return BlocConsumer<ProfileBloc, ProfileState>(
       listener: (context, state) {
         if (state is ProfileUpdateSuccess) {
@@ -351,7 +349,7 @@ class _WebCropDialogState extends State<_WebCropDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final dialogTheme = Theme.of(context).dialogTheme;
     final buttonTheme = Theme.of(context).elevatedButtonTheme.style;
     final textButtonTheme = Theme.of(context).textButtonTheme.style;

@@ -86,9 +86,9 @@ Future<void> main() async {
           child: BlocListener<app_auth.AuthBloc, app_auth.AuthState>(
             listener: (context, authState) {
               final settingsBloc = context.read<SettingsBloc>();
-              if (authState.status == app_auth.AuthStatus.authenticated && authState.user != null && authState.user!.id.isNotEmpty) {
-                print("AuthBloc Listener (main.dart): User authenticated (${authState.user!.id}), dispatching LoadUserSettings.");
-                settingsBloc.add(LoadUserSettings(authState.user!.id));
+              if (authState.status == app_auth.AuthStatus.authenticated && authState.user.id.isNotEmpty) {
+                print("AuthBloc Listener (main.dart): User authenticated (${authState.user.id}), dispatching LoadUserSettings.");
+                settingsBloc.add(LoadUserSettings(authState.user.id));
               } else if (authState.status == app_auth.AuthStatus.unauthenticated) {
                 print("AuthBloc Listener (main.dart): User became unauthenticated. Current SettingsBloc state: ${settingsBloc.state}. Consider if ClearSettings is always appropriate here vs. on explicit logout.");
               }
@@ -139,9 +139,8 @@ class EventShopApp extends StatelessWidget {
           }
 
           // Using AppLocalizations from flutter_gen for supportedLocales
-          if (currentSettings.preferredLanguage != null &&
-              AppLocalizations.supportedLocales.any((l) => l.languageCode == currentSettings.preferredLanguage)) {
-            currentLocale = Locale(currentSettings.preferredLanguage!);
+          if (AppLocalizations.supportedLocales.any((l) => l.languageCode == currentSettings.preferredLanguage)) {
+            currentLocale = Locale(currentSettings.preferredLanguage);
           }
         } else {
           print("EventShopApp (main.dart) BlocBuilder: settingsState.userSettings is null. State is: $settingsState. Defaulting to light mode.");

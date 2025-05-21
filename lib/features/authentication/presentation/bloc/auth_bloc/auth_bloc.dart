@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 part 'auth_event.dart';
 part 'auth_state.dart';

@@ -1,10 +1,4 @@
-/// Placeholder for ProfileBloc
-// import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'profile_event.dart';
-// import 'profile_state.dart';
-
 import 'dart:async';
-import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/data/models/profile_model.dart';
 import 'package:eventshop_cursor/features/user_profile/data/repositories/user_profile_repository.dart';

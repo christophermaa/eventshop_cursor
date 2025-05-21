@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show OtpType, OtpVerificationType;
 import '../../../data/repositories/auth_repository.dart';
 
 part 'otp_event.dart';

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/navigation/route_names.dart'; // Assuming you have this for signup route
 import '../../../../core/theme/app_theme.dart'; // For AppSpacing
-import '../bloc/auth_bloc/auth_bloc.dart';
 import '../bloc/login_bloc/login_bloc.dart';
 import '../widgets/auth_form_field.dart';
 import '../widgets/social_auth_button.dart';

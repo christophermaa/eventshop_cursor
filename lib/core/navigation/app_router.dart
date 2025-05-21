@@ -2,7 +2,6 @@ import 'dart:async'; // Added for StreamSubscription
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'; // For Supabase.instance.client
 
 import '../../features/authentication/data/repositories/auth_repository_impl.dart';
 import '../../features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart' as app_auth;

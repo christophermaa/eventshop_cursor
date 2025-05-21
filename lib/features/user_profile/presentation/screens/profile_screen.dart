@@ -1,4 +1,3 @@
-/// Placeholder for ProfileScreen
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart'; // For navigation
@@ -9,7 +8,6 @@ import 'package:eventshop_cursor/features/user_profile/presentation/bloc/profile
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_event.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_state.dart';
-import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/profile_summary_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart'; // Assuming a shared custom app bar
 import 'package:eventshop_cursor/shared/widgets/buttons/primary_button.dart'; // Assuming shared primary button
@@ -67,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final AppSpacing spacing = Theme.of(context).extension<AppSpacing>()!;
-    final l10n = AppLocalizations.of(context)!; // Get the localization instance
+    final l10n = AppLocalizations.of(context); // Get the localization instance
 
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {

@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart'; // For @immutable in state
 import '../../../data/models/user_model.dart'; // For UserModel in state
-import '../../../../../core/error_handling/app_exception.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../presentation/bloc/auth_bloc/auth_bloc.dart';
 

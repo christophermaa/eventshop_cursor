@@ -388,7 +388,7 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     if (other is! AppSpacing) {
       return false;
     }
-    final AppSpacing otherSpacing = other as AppSpacing;
+    final AppSpacing otherSpacing = other;
     return xxs == otherSpacing.xxs &&
            xs == otherSpacing.xs &&
            s == otherSpacing.s &&

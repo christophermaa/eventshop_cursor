@@ -19,7 +19,7 @@ class OnboardingConsentsScreen extends StatefulWidget {
 class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
   void _launchURL(String urlString) async {
     final Uri url = Uri.parse(urlString);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
@@ -32,7 +32,7 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
   }
 
   void _submitConsents(OnboardingState blocState) { // Pass BLoC state
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     if (!blocState.termsAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.onboardingConsentsTermsRequiredSnackbar)),
@@ -59,7 +59,7 @@ class _OnboardingConsentsScreenState extends State<OnboardingConsentsScreen> {
   Widget build(BuildContext context) {
     final appSpacing = Theme.of(context).extension<AppSpacing>()!;
     final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(

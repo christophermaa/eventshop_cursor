@@ -65,7 +65,7 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
     if (_formKey.currentState!.validate()) {
       final blocState = context.read<OnboardingBloc>().state;
       final phoneNumberValue = _phoneController.value;
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = AppLocalizations.of(context);
 
       final String currentPhoneNumberForSubmit = phoneNumberValue?.international ?? blocState.phoneNumber ?? '';
       
@@ -103,7 +103,7 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
     final appSpacing = Theme.of(context).extension<AppSpacing>()!;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -189,12 +189,8 @@ class _OnboardingProfileDetailsScreenState extends State<OnboardingProfileDetail
                                 searchAutofocus: true,
                             ),
                             onChanged: (phoneNumber) {
-                              if (phoneNumber != null) {
-                                context.read<OnboardingBloc>().add(OnboardingProfileDataChanged(phoneNumber: phoneNumber.international));
-                              } else {
-                                context.read<OnboardingBloc>().add(const OnboardingProfileDataChanged(phoneNumber: ''));
-                              }
-                            },
+                              context.read<OnboardingBloc>().add(OnboardingProfileDataChanged(phoneNumber: phoneNumber.international));
+                                                        },
                             enabled: true,
                             autovalidateMode: AutovalidateMode.onUserInteraction,
                             isCountrySelectionEnabled: true,

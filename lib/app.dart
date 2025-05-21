@@ -23,10 +23,7 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("App.dart: App widget build method EXECUTED (if this widget is still in use)");
-    // This widget should ideally not be providing these if main.dart handles it.
-    // It should consume SettingsBloc from the context if it needs it.
-    // For now, let's assume main.dart's EventShopApp is the primary UI root builder.
+    
 
     // The BlocBuilder logic for theme/locale will be in EventShopApp (main.dart)
     return BlocBuilder<SettingsBloc, SettingsState>(
@@ -34,8 +31,7 @@ class App extends StatelessWidget {
           ThemeMode currentThemeMode = ThemeMode.system;
           Locale? currentLocale;
           
-          // This print helps see if THIS builder is ever called
-          print("App.dart (potentially deprecated): BlocBuilder executing. State: $settingsState");
+          
 
           if (settingsState.userSettings != null) {
             final UserSettingsModel currentSettings = settingsState.userSettings!;
@@ -46,9 +42,8 @@ class App extends StatelessWidget {
             } else {
               currentThemeMode = ThemeMode.system;
             }
-            if (currentSettings.preferredLanguage != null &&
-                AppLocalizations.supportedLocales.any((l) => l.languageCode == currentSettings.preferredLanguage)) {
-              currentLocale = Locale(currentSettings.preferredLanguage!);
+            if (AppLocalizations.supportedLocales.any((l) => l.languageCode == currentSettings.preferredLanguage)) {
+              currentLocale = Locale(currentSettings.preferredLanguage);
             }
           } else {
             currentThemeMode = ThemeMode.system;

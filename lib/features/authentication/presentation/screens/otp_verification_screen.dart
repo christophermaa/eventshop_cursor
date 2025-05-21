@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../core/navigation/route_names.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../bloc/auth_bloc/auth_bloc.dart'; // To potentially update auth state or listen
 import '../bloc/otp_bloc/otp_bloc.dart';
 import '../widgets/otp_input_widget.dart';
 

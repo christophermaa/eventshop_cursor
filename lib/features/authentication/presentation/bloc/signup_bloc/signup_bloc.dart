@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../../data/repositories/auth_repository.dart';
-import '../../../data/models/user_model.dart'; // For creating UserModel after signup
 import 'package:supabase_flutter/supabase_flutter.dart' show User; // For Supabase user object
 
 part 'signup_event.dart';

@@ -35,7 +35,7 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
 
   void _submitPreferences(OnboardingState blocState) {
     FocusScope.of(context).unfocus();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     if (blocState.homeCountryCode == null || blocState.homeCountryCode!.isEmpty) {
       ScaffoldMessenger.of(context)
@@ -59,7 +59,7 @@ class _OnboardingPreferencesScreenState extends State<OnboardingPreferencesScree
     final appSpacing = Theme.of(context).extension<AppSpacing>()!;
     final textTheme = Theme.of(context).textTheme;
     final inputDecorationTheme = Theme.of(context).inputDecorationTheme;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final authState = context.watch<AuthBloc>().state;
 
     return Scaffold(

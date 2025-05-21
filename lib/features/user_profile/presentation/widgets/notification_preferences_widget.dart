@@ -1,10 +1,8 @@
-/// Placeholder for NotificationPreferencesWidget
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/bloc/settings_bloc/settings_event.dart';
-import 'package:eventshop_cursor/features/user_profile/presentation/widgets/settings_group_widget.dart';
 import 'package:eventshop_cursor/features/user_profile/presentation/widgets/setting_tile_widget.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart'; // Import AppLocalizations
 
@@ -25,7 +23,7 @@ class NotificationPreferencesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!; // Get AppLocalizations instance
+    final l10n = AppLocalizations.of(context); // Get AppLocalizations instance
     // The SettingsBloc state is already passed via userSettings property, 
     // so direct BlocBuilder might be redundant here unless reacting to live updates
     // not reflected in the passed userSettings. For now, assume userSettings is current.

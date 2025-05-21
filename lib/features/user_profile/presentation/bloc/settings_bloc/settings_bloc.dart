@@ -80,13 +80,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     print("SettingsBloc: Emitted SettingsLoading");
     try {
       final settingsFromSupabase = await _userProfileRepository.getUserSettings(event.userId);
-      if (settingsFromSupabase.preferredColorMode != null) {
-        await _localStorageService.setThemeMode(settingsFromSupabase.preferredColorMode!);
-      }
-      if (settingsFromSupabase.preferredLanguage != null) {
-        await _localStorageService.setLanguageCode(settingsFromSupabase.preferredLanguage!);
-      }
-      emit(SettingsLoaded(settingsFromSupabase));
+      await _localStorageService.setThemeMode(settingsFromSupabase.preferredColorMode);
+          await _localStorageService.setLanguageCode(settingsFromSupabase.preferredLanguage);
+          emit(SettingsLoaded(settingsFromSupabase));
       print("SettingsBloc: Emitted SettingsLoaded from Supabase with ${settingsFromSupabase.preferredLanguage} and ${settingsFromSupabase.preferredColorMode}");
     } on Failure catch (e) {
       print("SettingsBloc: Failure loading settings from Supabase: ${e.message}");
@@ -111,13 +107,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     print("SettingsBloc: Emitted SettingsUpdateInProgress with ${event.updatedSettings.preferredLanguage} and ${event.updatedSettings.preferredColorMode}");
     try {
       await _userProfileRepository.updateUserSettings(event.updatedSettings);
-      if (event.updatedSettings.preferredColorMode != null) {
-        await _localStorageService.setThemeMode(event.updatedSettings.preferredColorMode!);
-      }
-      if (event.updatedSettings.preferredLanguage != null) {
-        await _localStorageService.setLanguageCode(event.updatedSettings.preferredLanguage!);
-      }
-      emit(SettingsUpdateSuccess(event.updatedSettings));
+      await _localStorageService.setThemeMode(event.updatedSettings.preferredColorMode);
+          await _localStorageService.setLanguageCode(event.updatedSettings.preferredLanguage);
+          emit(SettingsUpdateSuccess(event.updatedSettings));
       print("SettingsBloc: Emitted SettingsUpdateSuccess with ${event.updatedSettings.preferredLanguage} and ${event.updatedSettings.preferredColorMode}");
     } on Failure catch (e) {
       print("SettingsBloc: Failure updating settings: ${e.message}");

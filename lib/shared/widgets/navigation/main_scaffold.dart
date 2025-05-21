@@ -91,7 +91,7 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   int _calculateSelectedIndex(BuildContext context) {
     final String location = GoRouterState.of(context).uri.toString();
-    final l10n = AppLocalizations.of(context)!; // Get l10n here if needed for comparison, or pass destinations
+    final l10n = AppLocalizations.of(context); // Get l10n here if needed for comparison, or pass destinations
     final destinations = _getDestinations(l10n); // Get localized destinations
     // Find the index of the destination whose routePath matches the current location.
     // This is a simple match; for nested routes, more sophisticated logic might be needed
@@ -107,7 +107,7 @@ class _MainScaffoldState extends State<MainScaffold> {
   }
 
   void _onDestinationSelected(int index, BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final destinations = _getDestinations(l10n);
     if (index >= 0 && index < destinations.length) {
       context.go(destinations[index].routePath);
@@ -119,7 +119,7 @@ class _MainScaffoldState extends State<MainScaffold> {
     final int selectedIndex = _calculateSelectedIndex(context);
     final ThemeData theme = Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final destinations = _getDestinations(l10n);
 
     Widget? bottomNavBar;
