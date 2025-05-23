@@ -1,11 +1,11 @@
 ---
-description: enums for our current database schema
+description: enums that are in our current database
 globs: 
 alwaysApply: false
 ---
 ## 1.1 ENUMS:
 -- Roles for organization members
-CREATE TYPE organization_role AS ENUM (
+CREATE TYPE public.organization_role AS ENUM (
     'owner',
     'admin',
     'editor',
@@ -13,7 +13,7 @@ CREATE TYPE organization_role AS ENUM (
     'finance'
 );
 -- Status for various entities
-CREATE TYPE entity_status AS ENUM (
+CREATE TYPE public.entity_status AS ENUM (
     'draft',
     'pending_approval',
     'pending',
@@ -31,6 +31,7 @@ CREATE TYPE entity_status AS ENUM (
     'archived',
     'voided', -- For issued_tickets
     'checked_in', -- For issued_tickets
+    'transferred', -- For issued_tickets
     'trialing', -- For subscriptions
     'past_due', -- For subscriptions
     'unpaid', -- For subscriptions
@@ -48,8 +49,9 @@ CREATE TYPE entity_status AS ENUM (
     'expired_notification', -- For waitlist
     'canceled_by_user' -- For waitlist
 );
--- Event categories or product types
-CREATE TYPE event_category_enum AS ENUM (
+
+-- Event categories (consider if this should be a table for more flexibility)
+CREATE TYPE public.event_category_enum AS ENUM (
     'trip',
     'concert',
     'workshop',
@@ -61,65 +63,114 @@ CREATE TYPE event_category_enum AS ENUM (
     'community'
     -- Add more as needed
 );
-CREATE TYPE product_type_enum AS ENUM (
+
+-- Product types
+CREATE TYPE public.product_type_enum AS ENUM (
     'ticket_base',          -- A primary ticket for an event if no tiers
     'ticket_tier',          -- A specific tier of a ticket (e.g., GA, VIP)
-    'addon_activity',       -- An optional activity
-    'addon_rental',         -- An optional rental (e.g., ski gear)
-    'addon_service',        -- An optional service (e.g., transport upgrade)
-    'addon_food_bev',       -- Food and beverage add-on
-    'merchandise_event',    -- Merchandise specific to an event
-    'merchandise_org'       -- Merchandise for the organization, not event-specific
-    -- Add more as needed
+    'addon_event_service',  -- Generic service add-on for an event (e.g. priority access, insurance)
+    'addon_activity',       -- An optional activity tied to an event
+    'addon_food_beverage',  -- Food and beverage add-on
+    'addon_merchandise',    -- Merchandise specific to an event
+    'accommodation_room_type', -- Specific room types for events that include accommodation
+    'merchandise_org',      -- Merchandise for the organization, not event-specific
+    'other'                 -- Fallback for other product types
 );
-CREATE TYPE participant_field_type_enum AS ENUM (
+
+-- Participant custom field types
+CREATE TYPE public.participant_field_type_enum AS ENUM (
     'text_short',
     'text_long',
     'email',
     'phone',
     'date',
-    'select_single',
-    'select_multiple',
-    'checkbox',
-    'number',
+    'datetime',
+    'select_dropdown', -- Renamed from select_single
+    'select_radio',    -- Added for single choice radio buttons
+    'select_multiple', -- For checkboxes or multi-select dropdowns
+    'boolean_checkbox',-- For a single true/false checkbox
+    'number_integer',  -- Renamed from number
+    'number_decimal',  -- Added for decimal numbers
     'file_upload'
 );
-CREATE TYPE review_entity_type_enum AS ENUM (
+
+-- Entity types for reviews
+CREATE TYPE public.review_entity_type_enum AS ENUM (
     'event',
     'organization',
     'product' -- If allowing reviews on products
 );
-CREATE TYPE saved_item_entity_type_enum AS ENUM (
+
+-- Entity types for saved items
+CREATE TYPE public.saved_item_entity_type_enum AS ENUM (
     'event',
     'product',
     'organization'
 );
-CREATE TYPE discount_type_enum AS ENUM (
+
+-- Discount types for promo codes
+CREATE TYPE public.discount_type_enum AS ENUM (
     'percentage',
     'fixed_amount_cart',
     'fixed_amount_item'
 );
-CREATE TYPE discount_application_enum AS ENUM (
+
+-- Application scope for discounts
+CREATE TYPE public.discount_application_enum AS ENUM (
     'all_products',
     'specific_products',
     'specific_event_tickets',
     'order_total',
     'specific_categories'
 );
-CREATE TYPE visibility_enum AS ENUM (
+
+-- Visibility status for events, etc.
+CREATE TYPE public.visibility_enum AS ENUM (
     'public', -- Visible to everyone
     'unlisted', -- Accessible with a direct link only
     'private_invite_only' -- Requires specific invitation/permission
 );
-CREATE TYPE itinerary_item_type_enum AS ENUM (
+
+-- Types for itinerary items
+CREATE TYPE public.itinerary_item_type_enum AS ENUM (
     'activity',
     'meal',
     'transfer',
-    'accommodation_checkin',
-    'accommodation_checkout',
-    'free_time',
-    'briefing',
+    'accommodation_check_in_out',
     'flight',
-    'custom'
-
+    'train_journey',
+    'boat_trip',
+    'guided_tour_slot',
+    'workshop_session',
+    'free_time_slot',
+    'briefing_session',
+    'debriefing_session',
+    'custom_point_of_interest',
+    'transit_connection',
+    'other'
 );
+
+-- NEW ENUM: Types for tours/trips
+CREATE TYPE public.tour_type_enum AS ENUM (
+    'guided',
+    'self-guided',
+    'adventure',
+    'cultural',
+    'eco-tour',
+    'sightseeing',
+    'culinary',
+    'wellness',
+    'multi-day-hike',
+    'city-break',
+    'other'
+);
+
+-- NEW ENUM: Activity levels for trips/events
+CREATE TYPE public.activity_level_enum AS ENUM (
+    'easy',
+    'moderate',
+    'challenging',
+    'strenuous',
+    'all-levels'
+);
+

@@ -9,7 +9,7 @@ import 'dart:typed_data'; // Added for Uint8List
 import 'package:flutter/foundation.dart'; // Added for kIsWeb
 import 'package:http/http.dart' as http; // Added for http requests
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:eventshop_cursor/core/error_handling/failure.dart'; // Assuming Failure class path
+import 'package:eventshop_cursor/core/error_handling/app_exception.dart'; // Changed from failure.dart
 import 'package:eventshop_cursor/features/user_profile/data/models/profile_model.dart';
 import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
 
@@ -38,12 +38,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
           .eq('id', userId)
           .single();
       return ProfileModel.fromJson(response);
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase error getting profile: ${e.message}');
-      throw ServerFailure('Failed to load profile: ${e.message}', originalException: e);
+      throw DatabaseException('Failed to load profile: ${e.message}', s); // Use DatabaseException
     } catch (e, s) {
       print('UserProfileRepositoryImpl: Generic error getting profile: ${e.toString()}');
-      throw ServerFailure('An unexpected error occurred while getting profile: ${e.toString()}', originalException: e, stackTrace: s);
+      throw UnexpectedException('An unexpected error occurred while getting profile: ${e.toString()}', s); // Use UnexpectedException
     }
   }
 
@@ -60,12 +60,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
           .from('profiles')
           .update(data)
           .eq('id', profile.id);
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase error updating profile: ${e.message}');
-      throw ServerFailure('Failed to update profile: ${e.message}', originalException: e);
+      throw DatabaseException('Failed to update profile: ${e.message}', s); // Use DatabaseException
     } catch (e, s) {
       print('UserProfileRepositoryImpl: Generic error updating profile: ${e.toString()}');
-      throw ServerFailure('An unexpected error occurred while updating profile: ${e.toString()}', originalException: e, stackTrace: s);
+      throw UnexpectedException('An unexpected error occurred while updating profile: ${e.toString()}', s); // Use UnexpectedException
     }
   }
   
@@ -112,7 +112,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
               .from(avatarBucket)
               .getPublicUrl(filePath);
         } else {
-          throw ServerFailure('Failed to fetch image for web upload. Status: ${response.statusCode}');
+          throw NetworkException('Failed to fetch image for web upload. Status: ${response.statusCode}'); // Use NetworkException
         }
       } else {
         await _supabaseClient.storage
@@ -133,15 +133,18 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       }).eq('id', userId);
 
       return publicUrl;
-    } on StorageException catch (e) {
+    } on StorageException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase storage error uploading avatar: ${e.message}');
-      throw ServerFailure('Failed to upload avatar: ${e.message}', originalException: e);
-    } on PostgrestException catch (e) {
+      // StorageException can be considered a type of Network/Server issue or a specific Database/Storage issue.
+      // Using a generic NetworkException or a custom Storage AppException if defined.
+      // For now, let's use NetworkException as it often relates to connectivity with the storage service.
+      throw NetworkException('Failed to upload avatar: ${e.message}', s); 
+    } on PostgrestException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase DB error updating avatar_url: ${e.message}');
-      throw ServerFailure('Failed to update profile with new avatar: ${e.message}', originalException: e);
+      throw DatabaseException('Failed to update profile with new avatar: ${e.message}', s); // Use DatabaseException
     } catch (e, s) {
       print('UserProfileRepositoryImpl: Generic error uploading avatar: ${e.toString()}');
-      throw ServerFailure('An unexpected avatar upload error: ${e.toString()}', originalException: e, stackTrace: s);
+      throw UnexpectedException('An unexpected avatar upload error: ${e.toString()}', s); // Use UnexpectedException
     }
   }
 
@@ -159,12 +162,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         return UserSettingsModel(profileId: userId); 
       }
       return UserSettingsModel.fromJson(response);
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase error getting user settings: ${e.message}');
-      throw ServerFailure('Failed to load user settings: ${e.message}', originalException: e);
+      throw DatabaseException('Failed to load user settings: ${e.message}', s); // Use DatabaseException
     } catch (e, s) {
       print('UserProfileRepositoryImpl: Generic error getting user settings: ${e.toString()}');
-      throw ServerFailure('An unexpected error occurred while getting user settings: ${e.toString()}', originalException: e, stackTrace: s);
+      throw UnexpectedException('An unexpected error occurred while getting user settings: ${e.toString()}', s); // Use UnexpectedException
     }
   }
 
@@ -184,12 +187,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
           .from('user_settings')
           .update(updateData) 
           .eq('profile_id', settings.profileId);
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase error updating user settings: ${e.message}');
-      throw ServerFailure('Failed to update user settings: ${e.message}', originalException: e);
+      throw DatabaseException('Failed to update user settings: ${e.message}', s); // Use DatabaseException
     } catch (e, s) {
       print('UserProfileRepositoryImpl: Generic error updating user settings: ${e.toString()}');
-      throw ServerFailure('An unexpected error occurred while updating user settings: ${e.toString()}', originalException: e, stackTrace: s);
+      throw UnexpectedException('An unexpected error occurred while updating user settings: ${e.toString()}', s); // Use UnexpectedException
     }
   }
 
@@ -200,16 +203,20 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
           .from('profiles')
           .update({
             'deletion_requested_at': DateTime.now().toIso8601String(),
-            'status': 'deletion_requested' 
-            }) 
+            // 'status': 'deletion_requested' // Assuming 'status' field and value exist; verify schema.
+            // If you have an EntityStatus enum and it's used in profiles:
+            // 'status': EntityStatus.deletionRequested.toJson(), // Or similar if EntityStatus has toJson() for DB values
+            // For now, commenting out status update if it's not confirmed in profiles schema
+            // and `app_exception.dart` doesn't provide EntityStatus.
+          }) 
           .eq('id', userId);
       print('UserProfileRepositoryImpl: Marked profile for deletion for user $userId.');
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (e, s) { // Added stackTrace
       print('UserProfileRepositoryImpl: Supabase error marking profile for deletion: ${e.message}');
-      throw ServerFailure('Failed to request profile deletion: ${e.message}', originalException: e);
+      throw DatabaseException('Failed to request profile deletion: ${e.message}', s); // Use DatabaseException
     } catch (e,s) {
       print('UserProfileRepositoryImpl: Generic error marking profile for deletion: ${e.toString()}');
-      throw ServerFailure('An unexpected error occurred while requesting profile deletion: ${e.toString()}', originalException: e, stackTrace: s);
+      throw UnexpectedException('An unexpected error occurred while requesting profile deletion: ${e.toString()}', s); // Use UnexpectedException
     }
   }
 } 

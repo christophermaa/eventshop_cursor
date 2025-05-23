@@ -1,26 +1,26 @@
 {
     "schemaName": "Event Marketplace Platform Schema",
-    "version": "2.2.1",
+    "version": "2.3.0",
     "generatedAt": "[Current Date]",
-    "description": "Comprehensive database schema including users, orgs, subscriptions, events, products, orders, tickets, participant data, community features, and more.",
+    "description": "Comprehensive database schema including users, orgs, subscriptions, events (with enhanced trip details), products, orders, tickets, participant data, community features, and more.",
     "enums": {
       "organization_role": ["owner", "admin", "editor", "viewer", "finance"],
       "entity_status": [
         "draft", "pending_approval", "pending_invitation", "active", "inactive",
         "private_published", "published", "unlisted", "canceled", "completed",
-        "archived", "voided", "checked_in", "trialing", "past_due", "unpaid",
+        "archived", "voided", "checked_in", "transferred", "trialing", "past_due", "unpaid",
         "incomplete", "pending_payment", "awaiting_confirmation", "processing",
         "paid", "failed", "partially_refunded", "refunded", "waiting",
         "notified_available", "booked_from_waitlist", "expired_notification",
-        "canceled_by_user"
+        "canceled_by_user", "pending", "locked"
       ],
       "event_category_enum": [
         "trip", "concert", "workshop", "conference", "student_event",
         "general_event", "online_event", "sports", "community"
       ],
       "product_type_enum": [
-        "ticket_base", "ticket_tier", "addon_activity", "addon_rental",
-        "addon_service", "addon_food_bev", "merchandise_event", "merchandise_org"
+        "ticket_base", "ticket_tier", "addon_event_service", "addon_activity", 
+        "addon_food_beverage", "addon_merchandise", "accommodation_room_type", "other"
       ],
       "participant_field_type_enum": [
         "text_short", "text_long", "email", "phone", "date", "select_single",
@@ -35,8 +35,17 @@
       ],
       "visibility_enum": ["public", "unlisted", "private_invite_only"],
       "itinerary_item_type_enum": [
-        "activity", "meal", "transfer", "accommodation_checkin",
-        "accommodation_checkout", "free_time", "briefing", "flight", "custom"
+        "activity", "meal", "transfer", "accommodation_check_in_out", 
+        "flight", "train_journey", "boat_trip", "guided_tour_slot", 
+        "workshop_session", "free_time_slot", "briefing_session", 
+        "debriefing_session", "custom_point_of_interest", "transit_connection", "other"
+      ],
+      "tour_type_enum": [
+        "guided", "self-guided", "adventure", "cultural", "eco-tour", 
+        "sightseeing", "culinary", "wellness", "multi-day-hike", "city-break", "other"
+      ],
+      "activity_level_enum": [
+        "easy", "moderate", "challenging", "strenuous", "all-levels"
       ]
     },
     "tables": {
@@ -312,11 +321,21 @@
           {"name": "destination_country_code", "type": "text", "isNullable": true},
           {"name": "itinerary_summary_html", "type": "text", "isNullable": true},
           {"name": "includes_transport", "type": "boolean", "isNullable": false, "defaultValue": "false"},
-          {"name": "transport_details", "type": "text", "isNullable": true},
+          {"name": "transport_overview_short", "type": "text", "isNullable": true},
           {"name": "includes_accommodation", "type": "boolean", "isNullable": false, "defaultValue": "false"},
-          {"name": "accommodation_details", "type": "text", "isNullable": true},
-          {"name": "difficulty_level", "type": "text", "isNullable": true},
-          {"name": "min_age_requirement", "type": "integer", "isNullable": true}
+          {"name": "accommodation_overview_short", "type": "text", "isNullable": true},
+          {"name": "min_group_size", "type": "integer", "isNullable": true},
+          {"name": "max_group_size", "type": "integer", "isNullable": true},
+          {"name": "private_booking_possible", "type": "boolean", "isNullable": false, "defaultValue": "false"},
+          {"name": "tour_type", "type": "tour_type_enum", "isNullable": true},
+          {"name": "activity_level", "type": "activity_level_enum", "isNullable": true},
+          {"name": "guide_languages", "type": "text[]", "isNullable": true},
+          {"name": "meeting_point_details", "type": "text", "isNullable": true},
+          {"name": "ending_point_details", "type": "text", "isNullable": true},
+          {"name": "key_information_sections", "type": "jsonb", "isNullable": true},
+          {"name": "key_destinations_summary", "type": "text", "isNullable": true},
+          {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
         ],
         "primaryKey": ["event_id"]
       },
@@ -349,7 +368,8 @@
           {"name": "is_optional", "type": "boolean", "isNullable": false, "defaultValue": "false"},
           {"name": "display_order", "type": "integer", "isNullable": false, "defaultValue": "0"},
           {"name": "created_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
-          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"}
+          {"name": "updated_at", "type": "timestamptz", "isNullable": false, "defaultValue": "now()"},
+          {"name": "supplier_info_json", "type": "jsonb", "isNullable": true}
         ],
         "primaryKey": ["id"]
       },

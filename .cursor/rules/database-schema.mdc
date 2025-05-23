@@ -5,7 +5,7 @@ alwaysApply: false
 ---
 # Comprehensive Database Schema for Event Marketplace Platform
 
-**Version:** 2.2.1 (Onboarding & Connect Fields Added)
+**Version:** 2.3.0 (Phase 2 Discovery & Trip Enhancements)
 **Date:** [Current Date]
 **Author:** [Your Name/Team]
 
@@ -24,6 +24,23 @@ All tables are intended for a PostgreSQL database, managed via Supabase. Row Lev
 *   **Orders & Payments:** `orders`, `order_groups`, `order_items`
 *   **Entitlements & Verification:** `issued_tickets`, `participant_custom_field_definitions`, `participant_custom_field_values`
 *   **Community & Marketing:** `reviews`, `saved_items`, `promo_codes`, `order_discounts`
+
+## 2.1. ENUM Types
+
+This section defines custom ENUM types used throughout the schema.
+
+*   **`organization_role`**: `('owner', 'admin', 'editor', 'viewer', 'finance')`
+*   **`entity_status`**: (Used across various tables) `('draft', 'pending_approval', 'published', 'private_published', 'canceled', 'completed', 'archived', 'active', 'inactive', 'pending_invitation', 'trialing', 'past_due', 'unpaid', 'incomplete', 'waiting', 'notified_available', 'booked_from_waitlist', 'expired_notification', 'canceled_by_user', 'voided', 'checked_in', 'transferred', 'pending_payment', 'awaiting_confirmation', 'processing', 'paid', 'failed', 'partially_refunded', 'refunded', 'approved', 'rejected', 'pending', 'locked')`
+*   **`visibility_enum`**: `('public', 'unlisted', 'private_invite_only')`
+*   **`itinerary_item_type_enum`**: `('activity', 'meal', 'transfer', 'accommodation_check_in_out', 'flight', 'train_journey', 'boat_trip', 'guided_tour_slot', 'workshop_session', 'free_time_slot', 'briefing_session', 'debriefing_session', 'custom_point_of_interest', 'transit_connection', 'other')`
+*   **`product_type_enum`**: `('ticket_base', 'ticket_tier', 'addon_event_service', 'addon_activity', 'addon_food_beverage', 'addon_merchandise', 'accommodation_room_type', 'other')`
+*   **`participant_field_type_enum`**: `('text_short', 'text_long', 'number_integer', 'number_decimal', 'boolean_checkbox', 'select_dropdown', 'select_radio', 'date', 'datetime', 'file_upload')`
+*   **`review_entity_type_enum`**: `('event', 'organization')`
+*   **`saved_item_entity_type_enum`**: `('event', 'product', 'organization')`
+*   **`discount_type_enum`**: `('percentage', 'fixed_amount_cart', 'fixed_amount_item')`
+*   **`discount_application_enum`**: `('all_products', 'specific_products', 'specific_event_tickets', 'order_total', 'specific_categories')`
+*   **`tour_type_enum`**: `('guided', 'self-guided', 'adventure', 'cultural', 'eco-tour', 'sightseeing', 'culinary', 'wellness', 'multi-day-hike', 'city-break', 'other')`
+*   **`activity_level_enum`**: `('easy', 'moderate', 'challenging', 'strenuous', 'all-levels')`
 
 ## 3. Table Definitions
 
@@ -327,19 +344,45 @@ All tables are intended for a PostgreSQL database, managed via Supabase. Row Lev
     *   References `tags(id)` ON DELETE CASCADE.
 *   **Constraint:** `PRIMARY KEY (event_id, tag_id)`
 
-#### `trip_details` (Example of event-specific data)
-*Details specific to events linked via `events.primary_category_id` to a 'Trip' category.*
+#### `trip_details` (Enhanced details for Trip-type events)
+*Details specific to events linked via `events.primary_category_id` to a 'Trip', 'Tour', or similar travel-focused category.*
 *   `event_id` (uuid, pk)
     *   References `events(id)` ON DELETE CASCADE.
 *   `destination_city` (text, nullable)
 *   `destination_country_code` (text, nullable)
+*   `key_destinations_summary` (text[], nullable)
+    *   *Example:* `ARRAY['Paris', 'Rome', 'Barcelona']`. A quick summary of main places visited.
 *   `itinerary_summary_html` (text, nullable)
+    *   Concise summary of the itinerary, potentially with basic HTML for formatting.
+*   `transport_overview_short` (text, nullable)
+    *   *Example:* "Flights from Helsinki, private coach transfers." Brief plain-text summary.
+*   `accommodation_overview_short` (text, nullable)
+    *   *Example:* "3-star city hotels (3 nights), charming guesthouses (2 nights)." Brief plain-text summary.
 *   `includes_transport` (boolean, default: `false`, not null)
-*   `transport_details` (text, nullable)
 *   `includes_accommodation` (boolean, default: `false`, not null)
-*   `accommodation_details` (text, nullable)
-*   `difficulty_level` (text, nullable)
 *   `min_age_requirement` (integer, nullable)
+*   `min_group_size` (integer, nullable)
+    *   Minimum participants for the trip to proceed or for group pricing.
+*   `max_group_size` (integer, nullable)
+    *   Maximum capacity for this specific trip/tour.
+*   `private_booking_possible` (boolean, default: `false`, not null)
+    *   Indicates if the tour can be booked exclusively by a private group.
+*   `tour_type` (tour_type_enum, nullable)
+    *   Uses `tour_type_enum` (e.g., 'guided', 'adventure', 'culinary').
+*   `activity_level` (activity_level_enum, nullable)
+    *   Uses `activity_level_enum` (e.g., 'easy', 'moderate', 'strenuous').
+*   `guide_languages` (text[], nullable)
+    *   Array of ISO 639-1 language codes (e.g., `ARRAY['en', 'es', 'fr']`).
+*   `meeting_point_details` (jsonb, nullable)
+    *   Structured information for the trip's start.
+    *   *Example JSON structure:*
+    *   `{ "description": "Main entrance of the Grand Hotel", "address": "123 Main St, Anytown, USA", "coordinates": {"latitude": 40.7128, "longitude": -74.0060}, "time": "08:30", "instructions_html": "<p>Look for our guide with a blue flag.</p>" }`
+*   `ending_point_details` (jsonb, nullable)
+    *   Structured information for the trip's end. Similar structure to `meeting_point_details`.
+*   `key_information_sections` (jsonb, nullable)
+    *   Flexible sections for detailed trip information (e.g., What's Included/Excluded, What to Bring, Safety).
+    *   *Example JSON structure:*
+    *   `[ { "title": "What's Included", "content_html": "<p>List of inclusions...</p>", "icon_identifier": "check_circle_outline" }, { "title": "What to Bring", "content_html": "<p>Packing list guidelines...</p>", "icon_identifier": "luggage" } ]`
 
 #### `concert_details` (Example of event-specific data)
 *Details specific to events linked via `events.primary_category_id` to a 'Concert' category.*
@@ -365,9 +408,13 @@ All tables are intended for a PostgreSQL database, managed via Supabase. Row Lev
 *   `location_address` (text, nullable)
 *   `location_coordinates` (geography(POINT, 4326), nullable)
 *   `item_type` (itinerary_item_type_enum, not null)
-    *   Uses `itinerary_item_type_enum` (`activity`, `meal`, `transfer`, etc.).
+    *   Uses expanded `itinerary_item_type_enum`.
 *   `is_optional` (boolean, default: `false`, not null)
 *   `display_order` (integer, default: 0, not null)
+*   `supplier_info_json` (jsonb, nullable)
+    *   Structured information about third-party suppliers for this item.
+    *   *Example JSON structure:*
+    *   `{ "supplier_name": "Local Adventures Co.", "supplier_internal_ref": "LA001", "contact_name": "Maria", "contact_phone": "555-1234", "booking_reference": "BKNGREF001", "notes": "Confirm dietary restrictions 24h prior." }`
 *   `created_at` (timestamptz, default: `now()`, not null)
 *   `updated_at` (timestamptz, default: `now()`, not null)
 

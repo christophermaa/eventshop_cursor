@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/data/models/user_settings_model.dart';
 import 'package:eventshop_cursor/features/user_profile/data/repositories/user_profile_repository.dart';
-import 'package:eventshop_cursor/core/error_handling/failure.dart';
+import 'package:eventshop_cursor/core/error_handling/app_exception.dart';
 import 'package:eventshop_cursor/core/services/local_storage_service.dart';
 import './settings_event.dart';
 import './settings_state.dart';
@@ -81,12 +81,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       final settingsFromSupabase = await _userProfileRepository.getUserSettings(event.userId);
       await _localStorageService.setThemeMode(settingsFromSupabase.preferredColorMode);
-          await _localStorageService.setLanguageCode(settingsFromSupabase.preferredLanguage);
-          emit(SettingsLoaded(settingsFromSupabase));
+      await _localStorageService.setLanguageCode(settingsFromSupabase.preferredLanguage);
+      emit(SettingsLoaded(settingsFromSupabase));
       print("SettingsBloc: Emitted SettingsLoaded from Supabase with ${settingsFromSupabase.preferredLanguage} and ${settingsFromSupabase.preferredColorMode}");
-    } on Failure catch (e) {
-      print("SettingsBloc: Failure loading settings from Supabase: ${e.message}");
-      emit(SettingsError(e.message, previousSettings: state.userSettings));
+    } on AppException catch (e) {
+      print("SettingsBloc: AppException loading settings from Supabase: ${e.toString()}");
+      emit(SettingsError(e.toString(), previousSettings: state.userSettings));
     } catch (e) {
       print("SettingsBloc: Exception loading settings from Supabase: ${e.toString()}");
       emit(SettingsError('An unexpected error occurred while loading settings: ${e.toString()}', previousSettings: state.userSettings));
@@ -108,12 +108,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await _userProfileRepository.updateUserSettings(event.updatedSettings);
       await _localStorageService.setThemeMode(event.updatedSettings.preferredColorMode);
-          await _localStorageService.setLanguageCode(event.updatedSettings.preferredLanguage);
-          emit(SettingsUpdateSuccess(event.updatedSettings));
+      await _localStorageService.setLanguageCode(event.updatedSettings.preferredLanguage);
+      emit(SettingsUpdateSuccess(event.updatedSettings));
       print("SettingsBloc: Emitted SettingsUpdateSuccess with ${event.updatedSettings.preferredLanguage} and ${event.updatedSettings.preferredColorMode}");
-    } on Failure catch (e) {
-      print("SettingsBloc: Failure updating settings: ${e.message}");
-      emit(SettingsError(e.message, previousSettings: previousSettings));
+    } on AppException catch (e) {
+      print("SettingsBloc: AppException updating settings: ${e.toString()}");
+      emit(SettingsError(e.toString(), previousSettings: previousSettings));
     } catch (e) {
       print("SettingsBloc: Exception updating settings: ${e.toString()}");
       emit(SettingsError(

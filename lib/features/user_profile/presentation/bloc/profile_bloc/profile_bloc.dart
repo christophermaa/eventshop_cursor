@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:io'; // Required for File type in UpdateAvatar event if not already there
 import 'package:bloc/bloc.dart';
 import 'package:eventshop_cursor/features/user_profile/data/models/profile_model.dart';
 import 'package:eventshop_cursor/features/user_profile/data/repositories/user_profile_repository.dart';
-import 'package:eventshop_cursor/core/error_handling/failure.dart';
+import 'package:eventshop_cursor/core/error_handling/app_exception.dart'; // Corrected import
 import './profile_event.dart';
 import './profile_state.dart';
 
@@ -30,8 +31,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       final profile = await _userProfileRepository.getProfile(event.userId);
       emit(ProfileLoaded(profile));
-    } on Failure catch (e) {
-      emit(ProfileError(e.message));
+    } on AppException catch (e) { // Changed from Failure to AppException
+      emit(ProfileError(e.toString())); // Use e.toString() for AppException
     } catch (e) {
       emit(ProfileError('An unexpected error occurred while loading the profile: ${e.toString()}'));
     }
@@ -55,9 +56,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       await _userProfileRepository.updateProfile(event.updatedProfile);
       emit(ProfileUpdateSuccess(event.updatedProfile));
-    } on Failure catch (e) {
-      emit(ProfileError(e.message));
-      // Optionally re-emit previous loaded state if update fails
+    } on AppException catch (e) { // Changed from Failure to AppException
+      emit(ProfileError(e.toString())); // Use e.toString() for AppException
       if (currentProfileModel != null) {
         emit(ProfileLoaded(currentProfileModel));
       }
@@ -108,10 +108,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         await _userProfileRepository.updateProfile(updatedProfile);
         emit(ProfileUpdateSuccess(updatedProfile));
       } else if (newAvatarUrl == null) {
-         throw ServerFailure('Avatar upload returned null URL');
+         // Use an appropriate AppException derivative
+         throw NetworkException('Avatar upload returned null URL or failed silently.'); 
       }
-    } on Failure catch (e) {
-      emit(ProfileError(e.message));
+    } on AppException catch (e) { // Changed from Failure to AppException
+      emit(ProfileError(e.toString())); // Use e.toString() for AppException
       if (currentProfileModel != null) {
         emit(ProfileLoaded(currentProfileModel)); // Revert to previous loaded state on error
       }
