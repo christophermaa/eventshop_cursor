@@ -152,6 +152,7 @@ class _EventListWidgetState extends State<EventListWidget> {
                   child: EventCardWidget(
                     event: event,
                     onTap: () => context.push('/event-details/${event.id}'),
+                    isListView: false, // Explicitly false for grid view
                   ),
                 ),
               );
@@ -162,20 +163,21 @@ class _EventListWidgetState extends State<EventListWidget> {
           return ListView.builder(
             controller: _scrollController,
             itemCount: itemCount,
-            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 1),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             itemBuilder: (context, index) {
               if (index >= state.events.length) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 2.0),
+                  padding: EdgeInsets.symmetric(vertical: 6.0),
                   child: EventCardShimmer(),
                 );
               }
               final event = state.events[index];
               return Padding(
-                 padding: const EdgeInsets.symmetric(vertical: 2.0),
+                 padding: const EdgeInsets.symmetric(vertical: 6.0),
                  child: EventCardWidget(
                   event: event,
                   onTap: () => context.push('/event-details/${event.id}'),
+                  isListView: true, // Pass true for list view
                 ),
               );
             },

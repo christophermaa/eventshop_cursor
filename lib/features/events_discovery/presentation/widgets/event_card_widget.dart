@@ -21,11 +21,16 @@ class EventCardWidget extends StatelessWidget {
   /// Optional callback when the card is tapped.
   final VoidCallback? onTap;
 
+  /// Flag to indicate if the card is being displayed in a list view context,
+  /// which might trigger different styling (e.g., larger fonts).
+  final bool isListView;
+
   /// {@macro event_card_widget}
   const EventCardWidget({
     super.key,
     required this.event,
     this.onTap,
+    this.isListView = false, // Default to false
   });
 
   @override
@@ -34,6 +39,11 @@ class EventCardWidget extends StatelessWidget {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final spacing = theme.extension<AppSpacing>()!;
+
+    // --- FONT SIZE ADJUSTMENT FACTOR FOR LIST VIEW ---
+    // Change this factor to make list view fonts larger or smaller compared to grid view.
+    // 1.0 means no change. 1.2 means 20% larger.
+    const double listViewFontScaleFactor = 1.15; 
 
     // Date Formatting Logic
     final now = DateTime.now();
@@ -97,7 +107,13 @@ class EventCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         event.title,
-                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          // Conditionally adjust font size for list view
+                          fontSize: isListView 
+                              ? (textTheme.titleMedium?.fontSize ?? 16) * listViewFontScaleFactor 
+                              : textTheme.titleMedium?.fontSize,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -110,6 +126,8 @@ class EventCardWidget extends StatelessWidget {
                         locationText: event.locationName != null || event.locationAddressCity != null 
                             ? '${event.locationName ?? ''}${event.locationName != null && event.locationAddressCity != null ? ', ' : ''}${event.locationAddressCity ?? ''}' 
                             : null,
+                        isListView: isListView,
+                        listViewFontScaleFactor: listViewFontScaleFactor,
                       ),
                       
                       // Chips and Price Row (moved to bottom)
@@ -119,7 +137,14 @@ class EventCardWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end, // Align items to the bottom of the row
                           children: [
                             Expanded(
-                              child: _buildChipsRow(context, colorScheme, textTheme, spacing),
+                              child: _buildChipsRow(
+                                context, 
+                                colorScheme, 
+                                textTheme, 
+                                spacing, 
+                                isListView,
+                                listViewFontScaleFactor
+                              ),
                             ),
                             SizedBox(width: spacing.s), // Space between chips and price
                             Text(
@@ -127,6 +152,10 @@ class EventCardWidget extends StatelessWidget {
                               style: textTheme.titleSmall?.copyWith(
                                 color: textTheme.bodyMedium?.color,
                                 fontWeight: event.isFree ? FontWeight.bold : FontWeight.normal, // Conditional bolding
+                                // Conditionally adjust font size for list view
+                                fontSize: isListView
+                                    ? (textTheme.titleSmall?.fontSize ?? 14) * listViewFontScaleFactor
+                                    : textTheme.titleSmall?.fontSize,
                               ),
                             ),
                           ],
@@ -147,6 +176,8 @@ class EventCardWidget extends StatelessWidget {
     required BuildContext context,
     required String dateTimeText, 
     String? locationText,
+    required bool isListView,
+    required double listViewFontScaleFactor,
   }) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
@@ -158,7 +189,13 @@ class EventCardWidget extends StatelessWidget {
       children: [
         Text(
           dateTimeText,
-          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            // Conditionally adjust font size for list view
+            fontSize: isListView
+                ? (textTheme.bodySmall?.fontSize ?? 12) * listViewFontScaleFactor
+                : textTheme.bodySmall?.fontSize,
+          ),
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
         ),
@@ -167,7 +204,13 @@ class EventCardWidget extends StatelessWidget {
             padding: EdgeInsets.only(top: spacing.xs), // Keep small padding if location exists
             child: Text(
               locationText,
-              style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                // Conditionally adjust font size for list view
+                fontSize: isListView
+                    ? (textTheme.bodySmall?.fontSize ?? 12) * listViewFontScaleFactor
+                    : textTheme.bodySmall?.fontSize,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -208,7 +251,14 @@ class EventCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildChipsRow(BuildContext context, ColorScheme colorScheme, TextTheme textTheme, AppSpacing spacing) {
+  Widget _buildChipsRow(
+    BuildContext context, 
+    ColorScheme colorScheme, 
+    TextTheme textTheme, 
+    AppSpacing spacing, 
+    bool isListView,
+    double listViewFontScaleFactor
+  ) {
     final List<Widget> chips = [];
 
     // Primary Category Chip
@@ -216,7 +266,13 @@ class EventCardWidget extends StatelessWidget {
       chips.add(Chip(
         label: Text(event.primaryCategoryName!),
         backgroundColor: colorScheme.primaryContainer, // Theme primary container color
-        labelStyle: textTheme.labelSmall?.copyWith(color: colorScheme.onPrimaryContainer), // Text color for primary container
+        labelStyle: textTheme.labelSmall?.copyWith(
+          color: colorScheme.onPrimaryContainer,
+          // Conditionally adjust font size for list view
+          fontSize: isListView 
+              ? (textTheme.labelSmall?.fontSize ?? 10) * listViewFontScaleFactor
+              : textTheme.labelSmall?.fontSize,
+        ), // Text color for primary container
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0), 
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 0.0), 
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -230,7 +286,13 @@ class EventCardWidget extends StatelessWidget {
         label: Text(categoryName),
         backgroundColor: Colors.transparent, // No fill
         shape: StadiumBorder(side: BorderSide(color: colorScheme.outline)), // Outline style
-        labelStyle: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant), // Text color for outlined chip
+        labelStyle: textTheme.labelSmall?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+          // Conditionally adjust font size for list view
+          fontSize: isListView 
+              ? (textTheme.labelSmall?.fontSize ?? 10) * listViewFontScaleFactor
+              : textTheme.labelSmall?.fontSize,
+        ), // Text color for outlined chip
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0), 
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 0.0), 
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -247,7 +309,13 @@ class EventCardWidget extends StatelessWidget {
         label: Text(event.tripDetails!.tourType!.displayName),
         backgroundColor: Colors.transparent, // No fill for consistency with secondary chips
         shape: StadiumBorder(side: BorderSide(color: colorScheme.outline)), // Outline style
-        labelStyle: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant), // Text color for outlined chip
+        labelStyle: textTheme.labelSmall?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+          // Conditionally adjust font size for list view
+          fontSize: isListView 
+              ? (textTheme.labelSmall?.fontSize ?? 10) * listViewFontScaleFactor
+              : textTheme.labelSmall?.fontSize,
+        ), // Text color for outlined chip
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0), 
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 0.0), 
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
