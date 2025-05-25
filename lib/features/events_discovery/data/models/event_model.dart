@@ -126,6 +126,9 @@ class EventModel extends Equatable {
   /// Timestamp of when the event record was last updated.
   final DateTime updatedAt;
 
+  /// List of names of other categories this event is associated with (excluding the primary one).
+  final List<String> secondaryCategoryNames;
+
   /// Creates an instance of [EventModel].
   const EventModel({
     required this.id,
@@ -160,6 +163,7 @@ class EventModel extends Equatable {
     this.tripDetails, // Nullable, only present for trip-type events
     required this.createdAt,
     required this.updatedAt,
+    this.secondaryCategoryNames = const [], // Initialize with empty list
   });
 
   /// Helper getter to determine if this event is a trip based on the presence of [tripDetails].
@@ -190,14 +194,27 @@ class EventModel extends Equatable {
     return EventModel(
       id: json['id'] as String,
       organizationId: json['organization_id'] as String,
-      organizationName: json['organization_name'] as String?, // Joined field
+      organizationName: json['organization'] != null && json['organization'] is Map
+          ? (json['organization'] as Map<String, dynamic>)['organization_name'] as String?
+          : json['organization_name'] as String?, // Fallback for old structure or direct field
       createdByProfileId: json['created_by_profile_id'] as String,
       title: json['title'] as String? ?? '',
       slug: json['slug'] as String?,
       descriptionHtml: json['description_html'] as String?,
       shortSummary: json['short_summary'] as String?,
       primaryCategoryId: json['primary_category_id'] as String?,
-      primaryCategoryName: json['primary_category_name'] as String?, // Joined field
+      primaryCategoryName: json['primary_category'] != null && json['primary_category'] is Map
+          ? (json['primary_category'] as Map<String, dynamic>)['primary_category_name'] as String?
+          : json['primary_category_name'] as String?, // Fallback for direct field
+      secondaryCategoryNames: json['secondary_categories'] is List
+          ? (json['secondary_categories'] as List<dynamic>)
+              .map((category) {
+                final categoryMap = category as Map<String, dynamic>;
+                return categoryMap['name'] as String? ?? ''; // Provide default for null names
+              })
+              .where((name) => name.isNotEmpty) // Filter out any empty names resulting from nulls
+              .toList()
+          : const [],
       status: EntityStatus.fromString(json['status'] as String?),
       startDatetime: DateTime.parse(json['start_datetime'] as String),
       endDatetime: DateTime.parse(json['end_datetime'] as String),
@@ -240,6 +257,7 @@ class EventModel extends Equatable {
       'short_summary': shortSummary,
       'primary_category_id': primaryCategoryId,
       'primary_category_name': primaryCategoryName,
+      'secondaryCategoryNames': secondaryCategoryNames,
       'status': status?.toJson(),
       'start_datetime': startDatetime.toIso8601String(),
       'end_datetime': endDatetime.toIso8601String(),
@@ -305,6 +323,7 @@ class EventModel extends Equatable {
     TripDetailsModel? tripDetails,
     DateTime? createdAt,
     DateTime? updatedAt,
+    List<String>? secondaryCategoryNames,
   }) {
     return EventModel(
       id: id ?? this.id,
@@ -339,6 +358,7 @@ class EventModel extends Equatable {
       tripDetails: tripDetails ?? this.tripDetails, // Standard pattern for nullable field update
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      secondaryCategoryNames: secondaryCategoryNames ?? this.secondaryCategoryNames,
     );
   }
 
@@ -354,6 +374,7 @@ class EventModel extends Equatable {
         shortSummary,
         primaryCategoryId,
         primaryCategoryName,
+        secondaryCategoryNames,
         status,
         startDatetime,
         endDatetime,

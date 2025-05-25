@@ -7,27 +7,23 @@ import '../models/event_model.dart';
 /// Abstract repository for discovering events.
 ///
 /// This interface defines the contract for fetching event data, supporting
-/// pagination and filtering.
+/// pagination and filtering, aligning with BLoC pagination strategies.
 abstract class EventDiscoveryRepository {
-  /// Fetches a paginated list of events based on optional filter criteria.
+  /// Fetches a paginated list of events based on filter criteria.
   ///
   /// Parameters:
-  ///   - [limit]: The maximum number of events to fetch.
-  ///   - [offset]: The number of events to skip (for pagination).
-  ///   - [filter]: An optional [EventFilterModel] to apply filters to the query.
+  ///   - [filters]: An [EventFilterModel] to apply filters to the query.
+  ///   - [page]: The page number to fetch (1-indexed).
+  ///   - [limit]: The maximum number of events to fetch per page.
   ///
   /// Returns:
   ///   A [Future] that resolves to an `Either` type:
-  ///   - `Right(List<EventModel>)` if the fetch is successful, containing the list of events.
-  ///   - `Left(AppException)` if an error occurs during fetching or parsing.
-  ///
-  /// Implementations of this method should handle communication with the data source
-  /// (e.g., Supabase), apply filters and pagination, parse the results into [EventModel]
-  /// instances, and manage any potential errors by returning an appropriate [AppException].
+  ///   - `Right(List<EventModel>)` if the fetch is successful.
+  ///   - `Left(AppException)` if an error occurs.
   Future<Either<AppException, List<EventModel>>> fetchEvents({
+    required EventFilterModel filters,
+    required int page,
     required int limit,
-    required int offset,
-    EventFilterModel? filter,
   });
 
   // Potential future methods:

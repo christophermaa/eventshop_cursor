@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
-import '../../../../core/models/enums.dart';
+// import '../../../../core/models/enums.dart'; // REMOVE: No longer using TourType and ActivityLevel from here
+import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
+import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
 import 'key_information_section_item_model.dart';
 import 'meeting_point_details_model.dart';
 
@@ -71,11 +73,11 @@ class TripDetailsModel extends Equatable {
 
   /// The type of tour (e.g., guided, adventure, cultural).
   /// Maps to the `tour_type_enum` PostgreSQL ENUM.
-  final TourType? tourType;
+  final TourTypeEnum? tourType;
 
   /// The physical activity level of the trip (e.g., easy, moderate, strenuous).
   /// Maps to the `activity_level_enum` PostgreSQL ENUM.
-  final ActivityLevel? activityLevel;
+  final ActivityLevelEnum? activityLevel;
 
   /// A list of ISO 639-1 language codes for languages spoken by guides on the trip.
   /// Example: `["en", "es", "fr"]`.
@@ -140,8 +142,8 @@ class TripDetailsModel extends Equatable {
       minGroupSize: json['min_group_size'] as int?,
       maxGroupSize: json['max_group_size'] as int?,
       privateBookingPossible: json['private_booking_possible'] as bool? ?? false,
-      tourType: TourType.fromString(json['tour_type'] as String?),
-      activityLevel: ActivityLevel.fromString(json['activity_level'] as String?),
+      tourType: TourTypeEnum.fromString(json['tour_type'] as String?),
+      activityLevel: ActivityLevelEnum.fromString(json['activity_level'] as String?),
       guideLanguages: json['guide_languages'] != null
           ? List<String>.from(json['guide_languages'] as List<dynamic>)
           : null,
@@ -177,8 +179,8 @@ class TripDetailsModel extends Equatable {
       'min_group_size': minGroupSize,
       'max_group_size': maxGroupSize,
       'private_booking_possible': privateBookingPossible,
-      'tour_type': tourType?.toJson(),
-      'activity_level': activityLevel?.toJson(),
+      'tour_type': tourType?.dbValue,
+      'activity_level': activityLevel?.dbValue,
       'guide_languages': guideLanguages,
       'meeting_point_details': meetingPointDetails?.toJson(),
       'ending_point_details': endingPointDetails?.toJson(),
@@ -202,8 +204,8 @@ class TripDetailsModel extends Equatable {
     int? minGroupSize,
     int? maxGroupSize,
     bool? privateBookingPossible,
-    TourType? tourType,
-    ActivityLevel? activityLevel,
+    TourTypeEnum? tourType,
+    ActivityLevelEnum? activityLevel,
     List<String>? guideLanguages,
     MeetingPointDetailsModel? meetingPointDetails,
     MeetingPointDetailsModel? endingPointDetails,

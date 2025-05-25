@@ -1,1 +1,0 @@
-// EventListBloc - calls EventDiscoveryRepository 

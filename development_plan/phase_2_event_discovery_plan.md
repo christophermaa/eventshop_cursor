@@ -317,45 +317,28 @@ lib/
     *   Refine error messages and empty states to be user-friendly.
     *   Review accessibility (semantic labels, contrast ratios).
 
----
+**Part 4: Considerations & Future Scalability**
 
-## 4. Event Details Feature: Brief Outline (Updated with DB Changes)
-
-*   **Goal:** Display full event details, especially for trips using the enhanced `trip_details` schema.
-*   **Key Components (`lib/features/event_details/`):**
-    *   `EventDetailBloc`: Manages fetching and state for a single event's details.
-        *   Event: `FetchEventDetails(String eventId)`
-        *   State: `EventDetailLoading`, `EventDetailLoaded(EventModel event)`, `EventDetailError(AppException error)`
-    *   `EventDetailRepository`: Fetch full event data by ID, ensuring it correctly queries and parses all fields from `events` and the enhanced `trip_details` (including all JSONB fields and ENUMs) and `itinerary_items` (including `supplier_info_json`).
-    *   `EventDetailScreen`: Consumes `EventDetailBloc` and displays event information using various specialized widgets.
-    *   **Specialized Widgets for Details Display:**
-        *   `KeyInformationSectionWidget`: Displays items from `trip_details.key_information_sections`.
-        *   `MeetingPointWidget`: Displays formatted `meeting_point_details` and `ending_point_details`.
-        *   `ItineraryDisplayWidget`: Renders `itinerary_items` in a user-friendly way (e.g., day-by-day expansion panels).
-        *   `EventHeaderWidget`: Shows title, dates, location, main image.
-        *   `EventDescriptionWidget`: Displays `descriptionHtml`.
-        *   `ProductListWidget` (for event details): Shows available tickets/products for the event (this might be part of a later booking phase but stubbed here).
-
----
-
-## 5. Considerations & Future Scalability
-
-*   **Event Modeling Evolution:** The single `EventModel` is a good starting point. If vastly different event types emerge with unique data and UI needs, future refactoring towards a base class and specialized subclasses (or more compositional patterns) could be considered.
-*   **Advanced Filtering & Sorting:** The `EventFilterModel` and `EventFilterBloc` are designed to be extensible. Future additions could include:
+17. **Event Modeling Evolution:** The single `EventModel` is a good starting point. If vastly different event types emerge with unique data and UI needs, future refactoring towards a base class and specialized subclasses (or more compositional patterns) could be considered.
+18. **Advanced Filtering & Sorting:** The `EventFilterModel` and `EventFilterBloc` are designed to be extensible. Future additions could include:
     *   Date range pickers.
     *   Price range sliders.
     *   Location-based filtering (e.g., "events near me" if geolocation is added).
     *   Sorting options (by date, price, popularity).
     The `EventDiscoveryRepository` would need to be updated to support these new filter parameters in its Supabase queries.
-*   **Search Implementation:** The `EventFilterBloc` (or a new, dedicated `SearchBloc` that potentially reuses `EventFilterModel`) can form the basis for a global search feature. The `searchTerm` field in `EventFilterModel` is a placeholder for this. Search would likely involve more complex querying in the repository (e.g., using Supabase full-text search or `ilike` on multiple fields).
-*   **Localization:** All user-facing strings, including display names for ENUMs (e.g., in filter options or event cards), must be handled via `AppLocalizations`. Dart ENUMs can have extension methods to provide localized display names.
-*   **State Management for Carousels/Sections:** Carousels or hero sections displaying specific subsets of events (e.g., "Featured Trips") might eventually warrant their own BLoCs if their data fetching logic becomes complex (e.g., `FeaturedEventsBloc`). For MVP, they might receive data passed down from `DiscoveryScreen` or a higher-level BLoC.
-*   **Data Validation for JSONB:** (Remains crucial for admin interfaces or future APIs as stated in v1.1).
-*   **API Design for MCP/AI Agents & External Services:** (The principles outlined in v1.1 regarding structured data via ENUMs, JSONB exposure strategies, and API documentation remain highly relevant and are supported by the proposed model and BLoC structure).
-*   **Widget Reusability Beyond Discovery:**
+19. **Search Implementation:** The `EventFilterBloc` (or a new, dedicated `SearchBloc` that potentially reuses `EventFilterModel`) can form the basis for a global search feature. The `searchTerm` field in `EventFilterModel` is a placeholder for this. Search would likely involve more complex querying in the repository (e.g., using Supabase full-text search or `ilike` on multiple fields).
+20. **Localization:** All user-facing strings, including display names for ENUMs (e.g., in filter options or event cards), must be handled via `AppLocalizations`. Dart ENUMs can have extension methods to provide localized display names.
+21. **State Management for Carousels/Sections:** Carousels or hero sections displaying specific subsets of events (e.g., "Featured Trips") might eventually warrant their own BLoCs if their data fetching logic becomes complex (e.g., `FeaturedEventsBloc`). For MVP, they might receive data passed down from `DiscoveryScreen` or a higher-level BLoC.
+22. **Data Validation for JSONB:** (Remains crucial for admin interfaces or future APIs as stated in v1.1).
+23. **API Design for MCP/AI Agents & External Services:** (The principles outlined in v1.1 regarding structured data via ENUMs, JSONB exposure strategies, and API documentation remain highly relevant and are supported by the proposed model and BLoC structure).
+24. **Widget Reusability Beyond Discovery:**
     *   `EventCardWidget` is highly reusable (search results, user's saved events, organization's event list).
     *   Filter components (like `CategoryChipListWidget`) might be reused if category filtering is needed elsewhere.
-*   **Testing:** The separation into `EventListBloc` and `EventFilterBloc`, along with repositories, facilitates unit testing. Widgets should be designed for testability using `flutter_test`.
+25. **Testing:** The separation into `EventListBloc` and `EventFilterBloc`, along with repositories, facilitates unit testing. Widgets should be designed for testability using `flutter_test`.
+
+### 5.1. UI/UX Polish (Specific Future Todos)
+*   **EventCardWidget Character/Line Limits:** Implement `maxLines` and `TextOverflow.ellipsis` for `event.title` (e.g., 2 lines) and location text (e.g., 1-2 lines) within `EventCardWidget` to prevent messy text overflows and ensure consistent card appearance, especially with fixed card widths. Consider responsive adjustments if card width itself can vary slightly more in future list views.
+*   **(Add other specific UI polish todos here as they arise)**
 
 ---
 
