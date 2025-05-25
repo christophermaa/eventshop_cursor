@@ -1,8 +1,8 @@
-part of 'event_filter_bloc.dart';
+part of 'event_filter_bloc.dart'; // This will be part of the new search feature's BLoC
 
-// Imports will be in event_filter_bloc.dart
+// Imports will be in event_filter_bloc.dart in the search feature
 
-/// Enum representing the status of the EventFilterBloc.
+/// Enum representing the status of the EventFilterBloc for the search feature.
 enum EventFilterStatus {
   initial,
   loadingOptions, // When fetching initial data for filters like categories

@@ -1,19 +1,19 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
-import 'package:flutter/material.dart' show DateTimeRange; // For EventFilterEvent if it uses it
+import 'package:flutter/material.dart' show DateTimeRange;
 
-import 'package:eventshop_cursor/features/events_discovery/data/models/category_model.dart';
-import 'package:eventshop_cursor/features/events_discovery/data/models/event_filter_model.dart';
+import 'package:eventshop_cursor/features/search/data/models/category_model.dart'; // UPDATED IMPORT
+import 'package:eventshop_cursor/features/search/data/models/event_filter_model.dart'; // UPDATED IMPORT
 import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
 import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
-import 'package:eventshop_cursor/features/events_discovery/data/repositories/category_repository.dart';
+import 'package:eventshop_cursor/features/search/data/repositories/category_repository.dart'; // UPDATED IMPORT
 
 part 'event_filter_event.dart';
 part 'event_filter_state.dart';
 
 /// {@template event_filter_bloc}
-/// Manages the state of event filters, including selected criteria and
+/// Manages the state of event filters for the search feature, including selected criteria and
 /// available filter options (like categories fetched from a repository).
 ///
 /// This BLoC interacts with [CategoryRepository] to fetch filter options
@@ -28,12 +28,10 @@ class EventFilterBloc extends Bloc<EventFilterEvent, EventFilterState> {
       super(const EventFilterState()) {
     on<LoadFilterOptions>(_onLoadFilterOptions);
     on<UpdateCategoryFilter>(_onUpdateCategoryFilter);
-    on<UpdateTourTypeFilter>(_onUpdateTourTypeFilter);
-    on<UpdateActivityLevelFilter>(_onUpdateActivityLevelFilter);
     on<UpdateSearchTermFilter>(_onUpdateSearchTermFilter);
     on<UpdateDateRangeFilter>(_onUpdateDateRangeFilter);
     on<UpdatePriceRangeFilter>(_onUpdatePriceRangeFilter);
-    on<ApplyFilters>(_onApplyFilters); // May not change state, just for notification
+    on<ApplyFilters>(_onApplyFilters); 
     on<ResetFilters>(_onResetFilters);
   }
 
@@ -62,7 +60,7 @@ class EventFilterBloc extends Bloc<EventFilterEvent, EventFilterState> {
             }).toList();
           }
 
-          final List<CategoryModel> hierarchicalCategories = buildNestedCategories(null); // Start with null parentId for top-level
+          final List<CategoryModel> hierarchicalCategories = buildNestedCategories(null);
 
           emit(state.copyWith(
             status: EventFilterStatus.loaded,
@@ -84,17 +82,15 @@ class EventFilterBloc extends Bloc<EventFilterEvent, EventFilterState> {
   ) {
     final Set<String> updatedCategoryIds = Set.from(state.currentFilters.categoryIds ?? {});
     
-    // Helper to find all descendant IDs of a category
     List<String> getAllDescendantIds(CategoryModel category) {
         final List<String> ids = [];
         for (final child in category.children) {
             ids.add(child.id);
-            ids.addAll(getAllDescendantIds(child)); // Recursive call
+            ids.addAll(getAllDescendantIds(child));
         }
         return ids;
     }
 
-    // Find the category being updated in the hierarchical list
     CategoryModel? findCategory(String categoryId, List<CategoryModel> categories) {
         for (final category in categories) {
             if (category.id == categoryId) return category;
@@ -108,54 +104,19 @@ class EventFilterBloc extends Bloc<EventFilterEvent, EventFilterState> {
 
     if (event.isSelected) {
       updatedCategoryIds.add(event.categoryId);
-      if (categoryToUpdate != null && event.includeChildren) { // Assuming an 'includeChildren' flag in event
+      if (categoryToUpdate != null && event.includeChildren) { 
         updatedCategoryIds.addAll(getAllDescendantIds(categoryToUpdate));
       }
     } else {
       updatedCategoryIds.remove(event.categoryId);
-      if (categoryToUpdate != null && event.includeChildren) { // Assuming an 'includeChildren' flag in event
+      if (categoryToUpdate != null && event.includeChildren) { 
          updatedCategoryIds.removeAll(getAllDescendantIds(categoryToUpdate));
       }
     }
 
-    // Optional: Logic to check if parent should be selected/deselected based on children
-    // This can get complex and might be better handled in the UI or with a more specific event
-
     emit(state.copyWith(
       currentFilters: state.currentFilters.copyWith(categoryIds: updatedCategoryIds),
       status: EventFilterStatus.loaded, 
-    ));
-  }
-
-  void _onUpdateTourTypeFilter(
-    UpdateTourTypeFilter event,
-    Emitter<EventFilterState> emit,
-  ) {
-    final Set<TourTypeEnum> updatedTourTypes = Set.from(state.currentFilters.tourTypes ?? {});
-    if (event.isSelected) {
-      updatedTourTypes.add(event.tourType);
-    } else {
-      updatedTourTypes.remove(event.tourType);
-    }
-    emit(state.copyWith(
-      currentFilters: state.currentFilters.copyWith(tourTypes: updatedTourTypes),
-      status: EventFilterStatus.loaded,
-    ));
-  }
-
-  void _onUpdateActivityLevelFilter(
-    UpdateActivityLevelFilter event,
-    Emitter<EventFilterState> emit,
-  ) {
-    final Set<ActivityLevelEnum> updatedActivityLevels = Set.from(state.currentFilters.activityLevels ?? {});
-    if (event.isSelected) {
-      updatedActivityLevels.add(event.activityLevel);
-    } else {
-      updatedActivityLevels.remove(event.activityLevel);
-    }
-    emit(state.copyWith(
-      currentFilters: state.currentFilters.copyWith(activityLevels: updatedActivityLevels),
-      status: EventFilterStatus.loaded,
     ));
   }
 
@@ -189,17 +150,11 @@ class EventFilterBloc extends Bloc<EventFilterEvent, EventFilterState> {
     ));
   }
 
-  // The ApplyFilters event might not change the EventFilterBloc's state directly.
-  // It could be used by the UI to know when to trigger an action in another BLoC
-  // (like EventListBloc) using the current state.currentFilters.
-  // If it needs to signify something within this BLoC, an appropriate state change can be made.
   void _onApplyFilters(
     ApplyFilters event,
     Emitter<EventFilterState> emit,
   ) {
-    // Example: If you want to signify that filters are explicitly applied
-    // emit(state.copyWith(status: EventFilterStatus.applied));
-    // For now, no state change, UI will listen and react.
+    // No state change needed here, UI listens for EventFilterState changes.
   }
 
   void _onResetFilters(
@@ -208,8 +163,8 @@ class EventFilterBloc extends Bloc<EventFilterEvent, EventFilterState> {
   ) {
     emit(state.copyWith(
       currentFilters: const EventFilterModel.initial(),
-      status: EventFilterStatus.loaded, // Or .initial if you want to reload options
-      clearErrorMessage: true, // Clear any previous errors
+      status: EventFilterStatus.loaded, 
+      clearErrorMessage: true,
     ));
   }
 } 

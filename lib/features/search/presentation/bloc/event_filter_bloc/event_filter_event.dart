@@ -1,4 +1,6 @@
-part of 'event_filter_bloc.dart';
+part of 'event_filter_bloc.dart'; // This will be part of the new search feature's BLoC
+
+// Imports will be handled in the main event_filter_bloc.dart file
 
 @immutable
 abstract class EventFilterEvent extends Equatable {
@@ -70,6 +72,9 @@ class ResetFilters extends EventFilterEvent {
 }
 
 /// Event to update the search term filter.
+/// This event might be redundant if the search term is primarily handled by the EventSearchBloc,
+/// but keeping it for now as it exists in the original EventFilterBloc structure.
+/// It could be used if filter drawer itself has a search input that modifies the EventFilterModel's searchTerm.
 class UpdateSearchTermFilter extends EventFilterEvent {
   final String? searchTerm;
 

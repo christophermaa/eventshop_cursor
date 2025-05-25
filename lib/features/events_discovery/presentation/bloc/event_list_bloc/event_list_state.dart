@@ -1,31 +1,26 @@
 part of 'event_list_bloc.dart';
 
-// Imports will be in event_list_bloc.dart
-
 /// Enum representing the status of the EventListBloc operations.
 enum EventListStatus {
-  initial,
-  loading,        // Fetching initial list
+  initial,        // Initial state before any loading
+  loading,        // Fetching initial list of events
   success,        // Successfully loaded/updated events
-  failure,        // An error occurred
-  loadingMore,    // Fetching next page for pagination
+  failure,        // An error occurred during fetching
+  loadingMore     // Fetching the next page for pagination
 }
 
+/// {@template event_list_state}
+/// Represents the state of the [EventListBloc].
+///
+/// It holds the current status of event fetching, the list of events,
+/// the filters applied, pagination information, and any error that occurred.
+/// {@endtemplate}
 @immutable
 class EventListState extends Equatable {
-  const EventListState({
-    this.status = EventListStatus.initial,
-    this.events = const [],
-    this.appliedFilters = const EventFilterModel.initial(), // Store the filters used for this list
-    this.hasReachedMax = false,
-    this.currentPage = 0, // 0 for initial, 1 for first page fetched, etc.
-    this.error,
-  });
-
   /// The current operational status of the BLoC.
   final EventListStatus status;
 
-  /// The current list of loaded events.
+  /// The current list of loaded events. Uses the shared [EventModel].
   final List<EventModel> events;
 
   /// The filter criteria that resulted in the current list of [events].
@@ -35,11 +30,23 @@ class EventListState extends Equatable {
   final bool hasReachedMax;
 
   /// The current page number of the loaded events (for pagination).
+  /// Starts at 0 for not yet loaded, 1 for the first page, etc.
   final int currentPage;
 
   /// Holds error information if the status is [EventListStatus.failure].
   final AppException? error;
 
+  /// {@macro event_list_state}
+  const EventListState({
+    this.status = EventListStatus.initial,
+    this.events = const <EventModel>[],
+    this.appliedFilters = const EventFilterModel.initial(), // Assumes EventFilterModel has a const initial constructor
+    this.hasReachedMax = false,
+    this.currentPage = 0,
+    this.error,
+  });
+
+  /// Creates a copy of this state with the given fields replaced with new values.
   EventListState copyWith({
     EventListStatus? status,
     List<EventModel>? events,
@@ -47,7 +54,7 @@ class EventListState extends Equatable {
     bool? hasReachedMax,
     int? currentPage,
     AppException? error,
-    bool? clearError, // Helper to explicitly clear the error
+    bool clearError = false, // If true, error will be set to null, otherwise keeps existing or updates
   }) {
     return EventListState(
       status: status ?? this.status,
@@ -55,7 +62,7 @@ class EventListState extends Equatable {
       appliedFilters: appliedFilters ?? this.appliedFilters,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       currentPage: currentPage ?? this.currentPage,
-      error: clearError == true ? null : error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
@@ -68,4 +75,7 @@ class EventListState extends Equatable {
         currentPage,
         error,
       ];
-} 
+}
+
+// Removed EventListInitial, EventListLoading, EventListSuccess, EventListFailure, EventListLoadingMore subclasses
+// The status enum in EventListState handles these cases sufficiently. 

@@ -13,8 +13,9 @@
 migrate_working_dir/
 *.cursorignore
 *.metadata/
-
 *.env
+
+/fix/
 
 # IntelliJ related
 *.iml

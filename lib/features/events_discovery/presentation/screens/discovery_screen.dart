@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/features/events_discovery/data/models/event_filter_model.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:eventshop_cursor/features/events_discovery/data/repositories/category_repository_impl.dart'; // For EventFilterBloc
 import 'package:eventshop_cursor/features/events_discovery/data/repositories/event_discovery_repository_impl.dart'; // For EventListBloc
-import 'package:eventshop_cursor/features/events_discovery/presentation/bloc/event_filter_bloc/event_filter_bloc.dart';
 import 'package:eventshop_cursor/features/events_discovery/presentation/bloc/event_list_bloc/event_list_bloc.dart';
-import 'package:eventshop_cursor/features/events_discovery/presentation/widgets/event_list_widget.dart';
-import 'package:eventshop_cursor/features/events_discovery/presentation/widgets/filter_bar_widget.dart';
-import 'package:eventshop_cursor/features/events_discovery/presentation/widgets/filter_drawer_widget.dart';
+import 'package:eventshop_cursor/features/events_discovery/presentation/widgets/hero_section_widget.dart'; // Added
+import 'package:eventshop_cursor/features/events_discovery/presentation/widgets/event_carousel_widget.dart'; // Added
 import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart';
 import 'package:eventshop_cursor/shared/widgets/navigation/main_scaffold.dart'; // For MainScaffoldAccess to open the main app drawer
 import 'package:supabase_flutter/supabase_flutter.dart'; // For Supabase.instance.client
+import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart'; // UPDATED shared import
 
 /// {@template discovery_screen}
 /// The main screen for discovering events.
 ///
-/// This screen integrates filtering capabilities and a list of events,
-/// managed by [EventFilterBloc] and [EventListBloc].
+/// This screen integrates filtering capabilities, a hero section, event carousels,
+/// and a main list of events, managed by [EventFilterBloc] and [EventListBloc].
 /// {@endtemplate}
 class DiscoveryScreen extends StatelessWidget {
   /// {@macro discovery_screen}
@@ -28,17 +28,13 @@ class DiscoveryScreen extends StatelessWidget {
     // or via a service locator. For simplicity here, we're creating them directly.
     // In a real app, use RepositoryProvider or get_it.
     final supabaseClient = Supabase.instance.client;
-    final categoryRepository = CategoryRepositoryImpl(supabaseClient);
     final eventDiscoveryRepository = EventDiscoveryRepositoryImpl(supabaseClient: supabaseClient);
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider<EventFilterBloc>(
-          create: (context) => EventFilterBloc(categoryRepository: categoryRepository)
-            ..add(const LoadFilterOptions()),
-        ),
         BlocProvider<EventListBloc>(
-          create: (context) => EventListBloc(eventDiscoveryRepository: eventDiscoveryRepository),
+          create: (context) => EventListBloc(eventDiscoveryRepository: eventDiscoveryRepository)
+            ..add(const FetchInitialEvents(filters: EventFilterModel.empty())),
         ),
       ],
       child: const _DiscoveryScreenView(),
@@ -54,79 +50,140 @@ class _DiscoveryScreenView extends StatefulWidget {
 }
 
 class _DiscoveryScreenViewState extends State<_DiscoveryScreenView> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  bool _initialFiltersApplied = false;
-
-  void _applyFiltersAndRefreshList(BuildContext context, EventFilterModel filters) {
-    context.read<EventListBloc>().add(RefreshEvents(filters: filters));
-  }
-
   @override
   Widget build(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<EventFilterBloc, EventFilterState>(
-          listenWhen: (previous, current) => 
-              previous.status != current.status || previous.currentFilters != current.currentFilters,
-          listener: (context, filterState) {
-            // Initial load: once filter options are loaded (or if they start loaded with defaults)
-            // and we haven't applied filters yet, trigger the first event fetch.
-            if (!_initialFiltersApplied && 
-                (filterState.status == EventFilterStatus.loaded || filterState.status == EventFilterStatus.initial)) {
-              // Ensure we have a valid (even if empty) filter model to start.
-              _applyFiltersAndRefreshList(context, filterState.currentFilters);
-              setState(() {
-                _initialFiltersApplied = true;
-              });
+    return Scaffold(
+      appBar: CustomAppBar(
+        mobileTitleText: 'Discover Events', // TODO: Localize
+        onMenuPressed: () => MainScaffoldAccess.of(context)?.openDrawer(),
+      ),
+      body: BlocBuilder<EventListBloc, EventListState>(
+        builder: (context, eventListState) {
+          EventModel? heroEvent;
+          List<EventModel> recommendedEvents = [];
+          List<EventModel> popularEvents = [];
+          List<EventModel> happeningSoonEvents = [];
+
+          if (eventListState.events.isNotEmpty) {
+            heroEvent = eventListState.events.first;
+            
+            // Recommended: skip hero, take up to 5
+            recommendedEvents = eventListState.events
+                .where((event) => event.id != heroEvent?.id)
+                .take(5)
+                .toList(); 
+
+            // Popular: example - take next 5 after recommended, could be different logic
+            if (eventListState.events.length > 1 + recommendedEvents.length) {
+              popularEvents = eventListState.events
+                  .skip(1 + recommendedEvents.length)
+                  .take(5)
+                  .toList();
             }
-            // Subsequent updates: If filter bar interactions change filters directly
-            // (e.g., category chips in FilterBarWidget), refresh the list.
-            // This condition helps avoid double-fetching if ApplyFilters event also triggers a state change.
-            // We might want to be more specific if FilterBarWidget directly applies filters.
-            // For now, any change to currentFilters from a loaded state will trigger a refresh.
-            else if (_initialFiltersApplied && 
-                     filterState.status == EventFilterStatus.loaded &&
-                     ModalRoute.of(context)?.isCurrent == true && // Only if this screen is active
-                     _scaffoldKey.currentState?.isDrawerOpen == false // And filter drawer is not open (to avoid conflict with its Apply button)
-                    ) {
-              // This is a common pattern for live-updating filters from a filter bar.
-              // Consider adding a debounce here if filter changes are rapid.
-              _applyFiltersAndRefreshList(context, filterState.currentFilters);
+
+            // Happening Soon: example - take last 5, could be different logic (e.g. sort by date)
+            if (eventListState.events.length > 1 + recommendedEvents.length + popularEvents.length) {
+               happeningSoonEvents = eventListState.events
+                  .skip(1 + recommendedEvents.length + popularEvents.length)
+                  .take(5)
+                  .toList();
+            } else if (eventListState.events.length > 1 && eventListState.events.length <= 6) {
+              // Fallback for smaller lists to show something
+              happeningSoonEvents = eventListState.events.skip(1).toList().reversed.take(5).toList();
             }
-          },
-        ),
-      ],
-      child: Scaffold(
-        key: _scaffoldKey,
-        appBar: CustomAppBar(
-          mobileTitleText: 'Discover Events', // TODO: Localize
-          // Use the MainScaffoldAccess to open the main app drawer, not the filter drawer
-          onMenuPressed: () => MainScaffoldAccess.of(context)?.openDrawer(),
-        ),
-        // The FilterDrawerWidget is assigned to the Scaffold's 'drawer' property.
-        // The FilterBarWidget will have a button to open this.
-        drawer: FilterDrawerWidget(
-          onApplyFilters: () {
-            // This is called when the "Apply" button in the FilterDrawerWidget is pressed.
-            // The FilterDrawerWidget itself will have updated the EventFilterBloc's state.
-            // We just need to read that state and tell EventListBloc to refresh.
-            final currentFilters = context.read<EventFilterBloc>().state.currentFilters;
-            _applyFiltersAndRefreshList(context, currentFilters);
-            // Navigator.of(context).pop(); // FilterDrawerWidget now handles its own pop on apply.
-          },
-        ),
-        body: Column(
-          children: [
-            FilterBarWidget(
-              onOpenFilterDrawer: () {
-                _scaffoldKey.currentState?.openDrawer(); // Opens the FilterDrawerWidget
-              },
-            ),
-            const Expanded(
-              child: EventListWidget(),
-            ),
-          ],
-        ),
+          }
+          
+          // Only show hero if there's an event and list is not in initial loading or error.
+          bool showHero = heroEvent != null && 
+                          eventListState.status != EventListStatus.loading && 
+                          eventListState.status != EventListStatus.initial &&
+                          eventListState.status != EventListStatus.failure;
+
+          // Only show recommended carousel if there are recommended events and list is not in initial loading or error.
+          bool showRecommendedCarousel = recommendedEvents.isNotEmpty &&
+                              eventListState.status != EventListStatus.loading &&
+                              eventListState.status != EventListStatus.initial &&
+                              eventListState.status != EventListStatus.failure;
+          
+          // Only show popular carousel if there are popular events and list is not in initial loading or error.
+          bool showPopularCarousel = popularEvents.isNotEmpty &&
+                              eventListState.status != EventListStatus.loading &&
+                              eventListState.status != EventListStatus.initial &&
+                              eventListState.status != EventListStatus.failure;
+
+          // Only show happening soon carousel if there are happening soon events and list is not in initial loading or error.
+          bool showHappeningSoonCarousel = happeningSoonEvents.isNotEmpty &&
+                              eventListState.status != EventListStatus.loading &&
+                              eventListState.status != EventListStatus.initial &&
+                              eventListState.status != EventListStatus.failure;
+
+          return CustomScrollView(
+            slivers: [
+              if (showHero)
+                SliverToBoxAdapter(
+                  child: HeroSectionWidget(event: heroEvent!), 
+                ),
+              if (showRecommendedCarousel)
+                SliverToBoxAdapter(
+                  child: EventCarouselWidget(
+                    title: 'Recommended Trips', // TODO: Localize
+                    events: recommendedEvents,
+                    isLoading: eventListState.status == EventListStatus.loadingMore, 
+                    onTitleTap: () {/* TODO: Handle tap for recommended */},
+                  ),
+                ),
+              if (showPopularCarousel)
+                SliverToBoxAdapter(
+                  child: EventCarouselWidget(
+                    title: 'Popular Events', // TODO: Localize
+                    events: popularEvents,
+                    isLoading: false, 
+                    onTitleTap: () {/* TODO: Handle tap for popular */},
+                  ),
+                ),
+              if (showHappeningSoonCarousel)
+                SliverToBoxAdapter(
+                  child: EventCarouselWidget(
+                    title: 'Happening Soon', // TODO: Localize
+                    events: happeningSoonEvents,
+                    isLoading: false, 
+                    onTitleTap: () {/* TODO: Handle tap for happening soon */},
+                  ),
+                ),
+                if (eventListState.status == EventListStatus.loading || eventListState.status == EventListStatus.initial) ...[
+                  const SliverFillRemaining(
+                    child: Center(child: EventListShimmer(itemCount: 3, isGridView: false)),
+                  ),
+                ] else if (!showHero && !showRecommendedCarousel && !showPopularCarousel && !showHappeningSoonCarousel && eventListState.status == EventListStatus.success) ...[
+                  SliverFillRemaining(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text(
+                          'No events to display at the moment. Check back later!', // TODO: Localize
+                          style: Theme.of(context).textTheme.headlineSmall,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ] else if (eventListState.status == EventListStatus.failure) ...[
+                  SliverFillRemaining(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text(
+                          eventListState.error?.message ?? 'Could not load events.', // TODO: Localize
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.error),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ]
+            ],
+          );
+        },
       ),
     );
   }

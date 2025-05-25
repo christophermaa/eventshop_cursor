@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/error_handling/app_exception.dart';
 import '../models/event_filter_model.dart';
-import '../models/event_model.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
 
 /// Abstract repository for discovering events.
 ///
@@ -26,8 +26,13 @@ abstract class EventDiscoveryRepository {
     required int limit,
   });
 
+  /// Fetches a single event by its ID.
+  /// (This might be needed for a hero section or if a carousel needs full event details not in a list fetch)
+  ///
+  /// Returns a [Future] of [Either] an [AppException] or a single [EventModel].
+  Future<Either<AppException, EventModel>> fetchEventById(String eventId);
+
   // Potential future methods:
-  // Future<Either<AppException, EventModel>> fetchEventById(String eventId);
   // Future<Either<AppException, List<CategoryModel>>> fetchCategories();
   // Future<Either<AppException, List<EventModel>>> fetchFeaturedEvents();
 } 

@@ -1,11 +1,11 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
-
 import 'package:eventshop_cursor/core/error_handling/app_exception.dart';
-import 'package:eventshop_cursor/features/events_discovery/data/models/event_model.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:eventshop_cursor/features/events_discovery/data/models/event_filter_model.dart';
-import 'package:eventshop_cursor/features/events_discovery/data/repositories/event_discovery_repository.dart'; // Will be created
+import 'package:eventshop_cursor/features/events_discovery/data/repositories/event_discovery_repository.dart';
+import 'package:meta/meta.dart';
 
 part 'event_list_event.dart';
 part 'event_list_state.dart';
@@ -34,25 +34,8 @@ class EventListBloc extends Bloc<EventListEvent, EventListState> {
     FetchInitialEvents event,
     Emitter<EventListState> emit,
   ) async {
-    emit(state.copyWith(status: EventListStatus.loading, appliedFilters: event.filters, events: [], currentPage: 0, hasReachedMax: false, clearError: true));
-    try {
-      final result = await _eventDiscoveryRepository.fetchEvents(
-        filters: event.filters,
-        page: 1, // First page
-        limit: _eventPageSize,
-      );
-      result.fold(
-        (failure) => emit(state.copyWith(status: EventListStatus.failure, error: failure)),
-        (events) => emit(state.copyWith(
-          status: EventListStatus.success,
-          events: events,
-          currentPage: 1,
-          hasReachedMax: events.length < _eventPageSize,
-        )),
-      );
-    } catch (e) {
-      emit(state.copyWith(status: EventListStatus.failure, error: AppException(e.toString())));
-    }
+    emit(state.copyWith(status: EventListStatus.loading, appliedFilters: event.filters, currentPage: 0, events: []));
+    await _fetchAndEmitEvents(event.filters, 1, emit, isInitialFetch: true);
   }
 
   Future<void> _onFetchMoreEvents(
@@ -60,61 +43,44 @@ class EventListBloc extends Bloc<EventListEvent, EventListState> {
     Emitter<EventListState> emit,
   ) async {
     if (state.hasReachedMax || state.status == EventListStatus.loadingMore) return;
-
     emit(state.copyWith(status: EventListStatus.loadingMore));
-    final nextPage = state.currentPage + 1;
-
-    try {
-      final result = await _eventDiscoveryRepository.fetchEvents(
-        filters: state.appliedFilters,
-        page: nextPage,
-        limit: _eventPageSize,
-      );
-      result.fold(
-        (failure) => emit(state.copyWith(status: EventListStatus.failure, error: failure)),
-        (newEvents) {
-          if (newEvents.isEmpty) {
-            emit(state.copyWith(status: EventListStatus.success, hasReachedMax: true));
-          } else {
-            emit(state.copyWith(
-              status: EventListStatus.success,
-              events: List.of(state.events)..addAll(newEvents),
-              currentPage: nextPage,
-              hasReachedMax: newEvents.length < _eventPageSize,
-            ));
-          }
-        },
-      );
-    } catch (e) {
-      emit(state.copyWith(status: EventListStatus.failure, error: AppException(e.toString())));
-    }
+    await _fetchAndEmitEvents(state.appliedFilters, state.currentPage + 1, emit);
   }
 
   Future<void> _onRefreshEvents(
     RefreshEvents event,
     Emitter<EventListState> emit,
   ) async {
-    // Similar to FetchInitialEvents, but ensures a clean slate.
-    // It re-applies the provided filters for the refresh.
-    emit(const EventListState().copyWith(status: EventListStatus.loading, appliedFilters: event.filters, clearError: true));
-    try {
-      final result = await _eventDiscoveryRepository.fetchEvents(
-        filters: event.filters,
-        page: 1,
-        limit: _eventPageSize,
-      );
-      result.fold(
-        (failure) => emit(state.copyWith(status: EventListStatus.failure, error: failure, appliedFilters: event.filters)),
-        (events) => emit(state.copyWith(
+    emit(state.copyWith(status: EventListStatus.loading, appliedFilters: event.filters, currentPage: 0, events: [], hasReachedMax: false));
+    await _fetchAndEmitEvents(event.filters, 1, emit, isInitialFetch: true);
+  }
+
+  Future<void> _fetchAndEmitEvents(
+    EventFilterModel filters,
+    int page,
+    Emitter<EventListState> emit, {
+    bool isInitialFetch = false,
+  }) async {
+    final eitherResult = await _eventDiscoveryRepository.fetchEvents(
+      filters: filters,
+      page: page,
+      limit: _eventPageSize,
+    );
+
+    eitherResult.fold(
+      (failure) {
+        emit(state.copyWith(status: EventListStatus.failure, error: failure, clearError: false));
+      },
+      (newEventModels) {
+        final newEvents = newEventModels;
+        emit(state.copyWith(
           status: EventListStatus.success,
-          events: events,
-          currentPage: 1,
-          hasReachedMax: events.length < _eventPageSize,
-          appliedFilters: event.filters, // Ensure applied filters are set correctly on refresh
-        )),
-      );
-    } catch (e) {
-      emit(state.copyWith(status: EventListStatus.failure, error: AppException(e.toString()), appliedFilters: event.filters));
-    }
+          events: isInitialFetch ? newEvents : (List.of(state.events)..addAll(newEvents)),
+          hasReachedMax: newEvents.length < _eventPageSize,
+          currentPage: page,
+          appliedFilters: filters,
+        ));
+      },
+    );
   }
 } 
