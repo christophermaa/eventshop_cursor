@@ -16,7 +16,7 @@ class MyTicketsScreen extends StatelessWidget {
         if (state.status == AuthStatus.unauthenticated) {
           return Scaffold(
             appBar: CustomAppBar(
-              mobileTitleText: 'My Tickets',
+              mobileTitleText: 'Tickets',
               onMenuPressed: () {
                 MainScaffoldAccess.of(context)?.openDrawer();
               },
@@ -57,7 +57,7 @@ class MyTicketsScreen extends StatelessWidget {
         // Authenticated view
         return Scaffold(
           appBar: CustomAppBar(
-            mobileTitleText: 'My Tickets',
+            mobileTitleText: 'Tickets',
             onMenuPressed: () {
               MainScaffoldAccess.of(context)?.openDrawer();
             },

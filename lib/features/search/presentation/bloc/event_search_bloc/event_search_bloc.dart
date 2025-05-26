@@ -10,7 +10,7 @@ import 'package:eventshop_cursor/features/search/data/repositories/event_search_
 part 'event_search_event.dart';
 part 'event_search_state.dart';
 
-const int _searchPageSize = 20;
+const int _searchPageSize = 10;
 
 /// {@template event_search_bloc}
 /// Manages the state for searching and displaying a list of events,

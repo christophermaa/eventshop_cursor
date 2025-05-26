@@ -1,7 +1,7 @@
 # Future Improvements & Technical Debt Log
 
-**Version:** 1.0
-**Date:** [Current Date] <!-- Replace with actual date -->
+**Version:** 1.1
+**Date:** [2024-06-01]
 
 This document tracks potential future improvements, refactoring opportunities, and areas of technical debt for the EventShop project.
 
@@ -34,6 +34,13 @@ This document tracks potential future improvements, refactoring opportunities, a
     - Continuously test and refine responsiveness of all screens and widgets across various form factors (mobile, tablet, web).
 - **Accessibility (A11y):**
     - Conduct thorough accessibility reviews (semantic labels, contrast ratios, screen reader support) as UI components are built and iterate based on findings.
+- **Country Code to Country Name Mapping:**
+    - **Current Implementation:** For MVP, the frontend uses the `country_picker` package to map ISO country codes to full country names for display (e.g., "FI" → "Finland"). This is handled in a clean, separated helper and is only for UI purposes.
+    - **Reasoning:** This approach is fast, avoids DB changes, and is sufficient for display. However, it does not support filtering/searching by country name at the database level, and does not support localization of country names.
+    - **Future Improvement:** Consider storing the full country name (and/or localized names) in the database, either by:
+        - Populating the country name on insert/update in the app, or
+        - Using a Postgres trigger and a `countries` lookup table to automatically fill the country name based on the code. This would enable DB-side filtering, sorting, and localization in the future.
+    - **Localization:** If supporting multiple languages, consider storing/displaying localized country names, or using a package/lookup that supports i18n.
 
 ## Backend & Database
 
@@ -41,6 +48,8 @@ This document tracks potential future improvements, refactoring opportunities, a
     - For complex queries or operations requiring elevated privileges beyond RLS capabilities for specific roles, consider moving logic to Supabase Edge Functions.
 - **Database Indexing:**
     - As the database grows, review query performance and add appropriate indexes to tables, especially on columns frequently used in `WHERE` clauses, `JOIN` conditions, and `ORDER BY` clauses (e.g., `events.start_datetime`, `trip_details.tour_type`, `trip_details.activity_level`, foreign keys).
+- **Country Code/Name Storage:**
+    - See UI/UX section above. For robust filtering, sorting, and localization, consider a DB-side solution for country name population and storage.
 
 ## State Management
 

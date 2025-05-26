@@ -12,7 +12,7 @@ class UserTicketsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        mobileTitleText: 'My Tickets',
+        mobileTitleText: 'Tickets',
         onMenuPressed: () {
           MainScaffoldAccess.of(context)?.openDrawer();
         },

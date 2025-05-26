@@ -98,4 +98,48 @@ class EventDiscoveryRepositoryImpl extends EventDiscoveryRepository {
       return Left(UnexpectedException('Failed to fetch event by ID: ${e.toString()}', s));
     }
   }
+
+  @override
+  Future<Either<AppException, List<EventModel>>> fetchRankedEvents({
+    required RankedEventListType? type,
+    required int page,
+    required int limit,
+  }) async {
+    try {
+      // Determine sort parameter for the SQL function based on type
+      String? sortBy;
+      if (type != null) {
+        switch (type) {
+          case RankedEventListType.popular:
+            sortBy = 'popularity'; // You may need to implement this in your SQL function
+            break;
+          case RankedEventListType.upcoming:
+            sortBy = 'upcoming'; // Sort by soonest startDatetime
+            break;
+          case RankedEventListType.onSale:
+            sortBy = 'on_sale'; // Sort by events with tickets on sale
+            break;
+        }
+      }
+
+      final Map<String, dynamic> params = {
+        'p_page': page,
+        'p_limit': limit,
+        if (sortBy != null) 'p_sort': sortBy, // Only add if not null
+      };
+      params.removeWhere((key, value) => value == null);
+
+      final List<dynamic> RpcResponse = await _supabaseClient.rpc(
+        'get_events_with_details',
+        params: params,
+      );
+      final List<Map<String, dynamic>> data = RpcResponse.cast<Map<String, dynamic>>();
+      final List<EventModel> events = data.map((json) => EventModel.fromJson(json)).toList();
+      return Right(events);
+    } on PostgrestException catch (e, s) {
+      return Left(DatabaseException('Supabase RPC Error: [${e.message} (Code: ${e.code})', s));
+    } catch (e, s) {
+      return Left(UnexpectedException('Failed to fetch ranked events via RPC: [${e.toString()}', s));
+    }
+  }
 } 

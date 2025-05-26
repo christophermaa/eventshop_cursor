@@ -387,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerSearch => 'Search';
 
   @override
-  String get drawerMyTickets => 'My Tickets';
+  String get drawerMyTickets => 'Tickets';
 
   @override
   String get drawerMessages => 'Messages';

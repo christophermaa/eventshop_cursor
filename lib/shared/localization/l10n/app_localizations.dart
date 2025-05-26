@@ -779,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @drawerMyTickets.
   ///
   /// In en, this message translates to:
-  /// **'My Tickets'**
+  /// **'Tickets'**
   String get drawerMyTickets;
 
   /// No description provided for @drawerMessages.

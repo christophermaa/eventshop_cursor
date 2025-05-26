@@ -5,6 +5,8 @@ import 'package:eventshop_cursor/shared/widgets/event_card_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/event_card_shimmer.dart';
 import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart';
 import 'package:go_router/go_router.dart'; 
+import 'package:eventshop_cursor/shared/widgets/event_bar_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/loading/event_bar_shimmer.dart';
 
 // Define an enum for the type of empty state at the top level
 enum _EmptyStateType { promptToSearch, noResultsForFilter, noEventsAtAll }
@@ -62,13 +64,11 @@ class _EventListWidgetState extends State<EventListWidget> {
       builder: (context, state) {
         switch (state.status) {
           case EventSearchStatus.initial:
-            if (state.appliedSearchTerm == null || state.appliedSearchTerm!.isEmpty) {
-              return _buildEmptyState(context, emptyStateType: _EmptyStateType.promptToSearch);
-            }
-            return const EventListShimmer(itemCount: 5, isGridView: false);
+            // Only show shimmer during initial state, never the empty state UI
+            return const EventBarShimmerList(itemCount: 5);
 
           case EventSearchStatus.loading:
-            return const EventListShimmer(itemCount: 8);
+            return const EventBarShimmerList(itemCount: 8);
 
           case EventSearchStatus.failure:
             return _buildErrorState(context, state.error?.message ?? 'An unknown error occurred while searching.');
@@ -91,6 +91,7 @@ class _EventListWidgetState extends State<EventListWidget> {
                 return _buildEmptyState(context, emptyStateType: _EmptyStateType.noResultsForFilter);
               } else {
                 // No actual search term, default filters, but still no events (e.g., DB is empty or initial load found nothing)
+                // Only show empty state if the DB is truly empty after loading
                 return _buildEmptyState(context, emptyStateType: _EmptyStateType.noEventsAtAll);
               }
             }
@@ -130,6 +131,7 @@ class _EventListWidgetState extends State<EventListWidget> {
             : state.events.length;
 
         if (useGridView) {
+          // --- Web/Desktop: Grid of Event Cards ---
           return GridView.builder(
             controller: _scrollController,
             padding: EdgeInsets.symmetric(
@@ -166,6 +168,7 @@ class _EventListWidgetState extends State<EventListWidget> {
             },
           );
         } else {
+          // --- Mobile: List of Event Bars ---
           return ListView.builder(
             controller: _scrollController,
             itemCount: itemCount,
@@ -174,16 +177,17 @@ class _EventListWidgetState extends State<EventListWidget> {
               if (index >= state.events.length) {
                 return const Padding(
                   padding: EdgeInsets.symmetric(vertical: 6.0),
-                  child: EventCardShimmer(isInCarousel: false),
+                  child: EventBarShimmer(),
                 );
               }
               final event = state.events[index];
               return Padding(
-                 padding: const EdgeInsets.symmetric(vertical: 6.0),
-                 child: EventCardWidget(
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                child: EventBarWidget(
                   event: event,
                   onTap: () => context.push('/event-details/${event.id}'),
-                  isListView: true, 
+                  height: 68, // Compact height for search list
+                  searchListView: true, // Custom style for search screen
                 ),
               );
             },
@@ -277,6 +281,24 @@ class _EventListWidgetState extends State<EventListWidget> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Shimmer list for event bars (search list view)
+class EventBarShimmerList extends StatelessWidget {
+  final int itemCount;
+  const EventBarShimmerList({Key? key, this.itemCount = 5}) : super(key: key);
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      itemCount: itemCount,
+      itemBuilder: (context, index) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 6.0),
+        child: EventBarShimmer(),
+      ),
+      physics: const NeverScrollableScrollPhysics(),
     );
   }
 } 

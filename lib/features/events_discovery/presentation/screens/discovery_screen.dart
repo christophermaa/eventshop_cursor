@@ -11,6 +11,7 @@ import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart';
 import 'package:eventshop_cursor/shared/widgets/navigation/main_scaffold.dart'; // For MainScaffoldAccess to open the main app drawer
 import 'package:supabase_flutter/supabase_flutter.dart'; // For Supabase.instance.client
 import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart'; // UPDATED shared import
+import 'package:eventshop_cursor/features/events_discovery/presentation/widgets/ranked_event_list_widget.dart'; // Added
 
 /// {@template discovery_screen}
 /// The main screen for discovering events.
@@ -54,7 +55,7 @@ class _DiscoveryScreenViewState extends State<_DiscoveryScreenView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        mobileTitleText: 'Discover Events', // TODO: Localize
+        mobileTitleText: 'Discover', // TODO: Localize
         onMenuPressed: () => MainScaffoldAccess.of(context)?.openDrawer(),
       ),
       body: BlocBuilder<EventListBloc, EventListState>(
@@ -93,8 +94,15 @@ class _DiscoveryScreenViewState extends State<_DiscoveryScreenView> {
             }
           }
           
-          // Only show hero if there's an event and list is not in initial loading or error.
-          bool showHero = heroEvent != null && 
+          // --- Featured events for hero section ---
+          // Use up to 5 events (adjust maxFeaturedHeroEvents as needed)
+          const int maxFeaturedHeroEvents = 5; // <-- Change this for more/less featured hero events
+          final List<EventModel> featuredEvents = [
+            if (heroEvent != null) heroEvent,
+            ...recommendedEvents
+          ].take(maxFeaturedHeroEvents).toList();
+          // Only show hero if there are featured events and list is not in initial loading or error.
+          bool showHero = featuredEvents.isNotEmpty && 
                           eventListState.status != EventListStatus.loading && 
                           eventListState.status != EventListStatus.initial &&
                           eventListState.status != EventListStatus.failure;
@@ -121,7 +129,7 @@ class _DiscoveryScreenViewState extends State<_DiscoveryScreenView> {
             slivers: [
               if (showHero)
                 SliverToBoxAdapter(
-                  child: HeroSectionWidget(event: heroEvent!), 
+                  child: HeroSectionWidget.multiple(events: featuredEvents),
                 ),
               if (showRecommendedCarousel)
                 SliverToBoxAdapter(
@@ -148,6 +156,18 @@ class _DiscoveryScreenViewState extends State<_DiscoveryScreenView> {
                     events: happeningSoonEvents,
                     isLoading: false, 
                     onTitleTap: () {/* TODO: Handle tap for happening soon */},
+                  ),
+                ),
+              if (eventListState.status == EventListStatus.success)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
+                    child: RankedEventListWidget(
+                      title: 'Top Events',
+                      type: null, // Pass null to disable sorting for UI test
+                      limit: 10,
+                      repository: EventDiscoveryRepositoryImpl(supabaseClient: Supabase.instance.client),
+                    ),
                   ),
                 ),
                 if (eventListState.status == EventListStatus.loading || eventListState.status == EventListStatus.initial) ...[

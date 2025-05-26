@@ -4,6 +4,9 @@ import '../../../../core/error_handling/app_exception.dart';
 import '../models/event_filter_model.dart';
 import 'package:eventshop_cursor/shared/models/event_model.dart';
 
+/// Enum for ranked/sorted event list types.
+enum RankedEventListType { popular, upcoming, onSale }
+
 /// Abstract repository for discovering events.
 ///
 /// This interface defines the contract for fetching event data, supporting
@@ -31,6 +34,16 @@ abstract class EventDiscoveryRepository {
   ///
   /// Returns a [Future] of [Either] an [AppException] or a single [EventModel].
   Future<Either<AppException, EventModel>> fetchEventById(String eventId);
+
+  /// Fetches a ranked/sorted list of events for a given type (e.g., popular, upcoming, on sale).
+  /// [type]: The ranking/sorting type. If null, disables sorting (for UI testing or default list).
+  /// [page]: The page number to fetch (1-indexed).
+  /// [limit]: The maximum number of events to fetch per page.
+  Future<Either<AppException, List<EventModel>>> fetchRankedEvents({
+    required RankedEventListType? type,
+    required int page,
+    required int limit,
+  });
 
   // Potential future methods:
   // Future<Either<AppException, List<CategoryModel>>> fetchCategories();

@@ -7,6 +7,7 @@ import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
 import 'package:intl/intl.dart'; 
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; 
 import 'package:eventshop_cursor/shared/widgets/buttons/favorite_icon_widget.dart'; 
+import 'package:country_picker/country_picker.dart';
 
 // If EventModel is truly shared or identical, this is fine.
 // Otherwise, this card might need to be more generic or expect a specific shared view model.
@@ -32,6 +33,12 @@ class EventCardWidget extends StatelessWidget {
   /// Flag to indicate if the card is being displayed within a carousel.
   /// This will trigger a more compact layout.
   final bool isInCarousel;
+  /// Flag to indicate if the card is in a web/desktop carousel and should show more info.
+  final bool isInCarouselWeb;
+  /// If provided, forces the card to this fixed height (for web carousel alignment)
+  final double? fixedCardHeight;
+  /// If true, this card is being shown in the mobile carousel view (compact, no details)
+  final bool isInMobileCarousel;
 
   /// {@macro event_card_widget}
   const EventCardWidget({
@@ -40,6 +47,9 @@ class EventCardWidget extends StatelessWidget {
     this.onTap,
     this.isListView = false, 
     this.isInCarousel = false,
+    this.isInCarouselWeb = false,
+    this.fixedCardHeight,
+    this.isInMobileCarousel = false,
   });
 
   @override
@@ -89,124 +99,125 @@ class EventCardWidget extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(spacing.borderRadiusLarge),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              children: [
-                _buildImageSection(context, spacing),
-                Positioned(
-                  top: isInCarousel ? spacing.xs : spacing.s,
-                  right: isInCarousel ? spacing.xs : spacing.s,
-                  child: FavoriteIconWidget(iconSize: isInCarousel ? 18 : 22), 
-                ),
-              ],
-            ),
-            Padding(
-              padding: EdgeInsets.all(contentPadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: isInCarousel ? MainAxisAlignment.start : MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+        child: SizedBox(
+          height: fixedCardHeight, // Use fixed height if provided
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              // --- SECTION 1: Image at the top ---
+              Stack(
                 children: [
-                  Column(
+                  _buildImageSection(context, spacing),
+                  Positioned(
+                    top: isInCarousel ? spacing.xs : spacing.s,
+                    right: isInCarousel ? spacing.xs : spacing.s,
+                    child: FavoriteIconWidget(iconSize: isInCarousel ? 18 : 22),
+                  ),
+                ],
+              ),
+              // --- Main content (sections 2 & 3) ---
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(contentPadding, contentPadding, contentPadding, 0),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.max,
                     children: [
+                      // --- SECTION 2: Base content (title, date/location/country) ---
                       Text(
                         event.title,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          fontSize: isInCarousel 
-                            ? (textTheme.titleSmall?.fontSize ?? 14) 
-                            : (isListView 
-                              ? (textTheme.titleMedium?.fontSize ?? 16) * listViewFontScaleFactor 
-                              : textTheme.titleMedium?.fontSize),
+                          fontSize: isInCarousel
+                              ? (textTheme.titleSmall?.fontSize ?? 14)
+                              : (isListView
+                                  ? (textTheme.titleMedium?.fontSize ?? 16) * listViewFontScaleFactor
+                                  : textTheme.titleMedium?.fontSize),
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       SizedBox(height: titleBottomSpacing),
-                      _buildDateTimeLocationRow(
-                        context: context, 
-                        dateTimeText: combinedDateAndTimeDisplay, 
-                        locationText: event.locationName != null || event.locationAddressCity != null 
-                            ? '${event.locationName ?? ''}${event.locationName != null && event.locationAddressCity != null ? ', ' : ''}${event.locationAddressCity ?? ''}' 
-                            : null,
+                      _buildDateTimeLocationCountryRow(
+                        context: context,
+                        dateTimeText: combinedDateAndTimeDisplay,
+                        city: event.locationAddressCity,
+                        countryCode: event.locationAddressCountryCode,
+                        locationName: event.locationName,
                         isListView: isListView,
                         isInCarousel: isInCarousel,
                         listViewFontScaleFactor: listViewFontScaleFactor,
                       ),
+                      // --- SECTION 3: Details/description (web: below base content, with spacing) ---
+                      if ((isInCarouselWeb || isInCarousel) && !isInMobileCarousel) ...[
+                        const SizedBox(height: 8),
+                        (event.shortSummary != null && event.shortSummary!.isNotEmpty)
+                            ? Text(
+                                event.shortSummary!,
+                                style: textTheme.bodySmall,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : (event.descriptionHtml != null && event.descriptionHtml!.isNotEmpty)
+                                ? Text(
+                                    _stripHtmlTags(event.descriptionHtml!),
+                                    style: textTheme.bodySmall,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : const SizedBox.shrink(),
+                      ],
                     ],
                   ),
-                  
-                  if (!isInCarousel) 
-                    Padding(
-                      padding: EdgeInsets.only(top: spacing.m), 
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end, 
-                        children: [
-                          Expanded(
-                            child: _buildChipsRow(
-                              context,
-                            ),
-                          ),
-                          SizedBox(width: spacing.s), 
-                          Text(
-                            priceDisplay,
-                            style: textTheme.titleSmall?.copyWith(
-                              color: textTheme.bodyMedium?.color,
-                              fontWeight: event.isFree ? FontWeight.bold : FontWeight.normal, 
-                              fontSize: isListView
-                                  ? (textTheme.titleSmall?.fontSize ?? 14) * listViewFontScaleFactor
-                                  : textTheme.titleSmall?.fontSize,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else 
-                    Padding(
-                     padding: EdgeInsets.only(top: spacing.s), 
-                     child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        priceDisplay,
-                        style: (isInCarousel ? textTheme.labelSmall : textTheme.titleSmall)?.copyWith(
-                          color: textTheme.bodyMedium?.color,
-                          fontWeight: event.isFree ? FontWeight.bold : FontWeight.normal,
-                        ),
-                      ), 
-                     ),
-                    ),
-                ],
+                ),
               ),
-            ),
-          ],
+              // --- SECTION 4: Price (bottom right, always at the bottom) ---
+              Padding(
+                padding: EdgeInsets.fromLTRB(contentPadding, 0, contentPadding, contentPadding),
+                child: isInMobileCarousel
+                    // --- Mobile carousel: show one subcategory and one tag as text ---
+                    ? _buildMobileCategoryTagLine(context)
+                    // --- Web/desktop carousel: show subcategory/tag (left) and price (right) in same row ---
+                    : _buildWebCategoryTagAndPriceRow(context, priceDisplay, isInCarousel, event),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildDateTimeLocationRow({
+  Widget _buildDateTimeLocationCountryRow({
     required BuildContext context,
-    required String dateTimeText, 
-    String? locationText,
+    required String dateTimeText,
+    String? city,
+    String? countryCode,
+    String? locationName,
     required bool isListView,
-    required bool isInCarousel, 
+    required bool isInCarousel,
     required double listViewFontScaleFactor,
   }) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final spacing = theme.extension<AppSpacing>()!;
-    
     final TextStyle? baseStyle = isInCarousel ? textTheme.labelSmall : textTheme.bodySmall;
-    final double? scaledFontSize = isInCarousel 
-        ? baseStyle?.fontSize 
+    final double? scaledFontSize = isInCarousel
+        ? baseStyle?.fontSize
         : (isListView ? (baseStyle?.fontSize ?? 12) * listViewFontScaleFactor : baseStyle?.fontSize);
-
+    final countryName = _getCountryNameFromCode(countryCode);
+    String locationText = '';
+    if (city != null && city.isNotEmpty && countryName != null && countryName.isNotEmpty) {
+      locationText = '$city, $countryName';
+    } else if (city != null && city.isNotEmpty) {
+      locationText = city;
+    } else if (countryName != null && countryName.isNotEmpty) {
+      locationText = countryName;
+    } else if (locationName != null && locationName.isNotEmpty) {
+      locationText = locationName;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -219,16 +230,16 @@ class EventCardWidget extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
         ),
-        if (locationText != null && locationText.isNotEmpty)
+        if (locationText.isNotEmpty)
           Padding(
-            padding: EdgeInsets.only(top: isInCarousel ? spacing.xxs : spacing.xs), 
+            padding: EdgeInsets.only(top: isInCarousel ? spacing.xxs : spacing.xs),
             child: Text(
               locationText,
               style: baseStyle?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontSize: scaledFontSize,
               ),
-              maxLines: isInCarousel ? 1 : 2, 
+              maxLines: isInCarousel ? 1 : 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -240,13 +251,15 @@ class EventCardWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     
+    // --- Image section uses a fixed aspect ratio (16:9) for visual consistency ---
+    // To adjust the image aspect ratio for carousel or list, edit here.
     return ClipRRect(
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(spacing.borderRadiusLarge), 
         topRight: Radius.circular(spacing.borderRadiusLarge),
       ),
       child: AspectRatio(
-        aspectRatio: 16/9, 
+        aspectRatio: 16/9, // <-- Edit this for image aspect ratio (carousel or list)
         child: event.mainImageUrl != null && event.mainImageUrl!.isNotEmpty
             ? CachedNetworkImage(
                 imageUrl: event.mainImageUrl!,
@@ -381,5 +394,93 @@ class EventCardWidget extends StatelessWidget {
     // Since trip-specific chips are not needed on the card at this moment,
     // return an empty widget to satisfy the linter and hide this section.
     return const SizedBox.shrink();
+  }
+
+  /// Helper to strip HTML tags for display in plain text
+  String _stripHtmlTags(String html) {
+    final RegExp exp = RegExp(r'<[^>]*>', multiLine: true, caseSensitive: false);
+    return html.replaceAll(exp, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  /// Helper to get country name from code using country_picker
+  String? _getCountryNameFromCode(String? code) {
+    if (code == null || code.isEmpty) return null;
+    final country = Country.tryParse(code);
+    return country?.name;
+  }
+
+  /// Builds a clean line of text for mobile carousel: one subcategory and one tag (if available)
+  Widget _buildMobileCategoryTagLine(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    String? subcategory = event.secondaryCategoryNames.isNotEmpty ? event.secondaryCategoryNames.first : null;
+    // Placeholder for tag logic (if/when tags are implemented)
+    String? tag = null; // TODO: Replace with actual tag logic if available
+    if (subcategory == null && tag == null) return const SizedBox.shrink();
+    return Row(
+      children: [
+        if (subcategory != null)
+          Text(
+            subcategory,
+            style: textTheme.labelMedium?.copyWith(color: colorScheme.primary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        if (subcategory != null && tag != null)
+          const Text(' · ', style: TextStyle(fontWeight: FontWeight.bold)),
+        if (tag != null)
+          Text(
+            tag,
+            style: textTheme.labelMedium?.copyWith(color: colorScheme.secondary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    );
+  }
+
+  /// Builds a row for web carousel: subcategory/tag left, price right
+  Widget _buildWebCategoryTagAndPriceRow(BuildContext context, String priceDisplay, bool isInCarousel, EventModel event) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    String? subcategory = event.secondaryCategoryNames.isNotEmpty ? event.secondaryCategoryNames.first : null;
+    // Placeholder for tag logic (if/when tags are implemented)
+    String? tag = null; // TODO: Replace with actual tag logic if available
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        // --- Subcategory/tag left-aligned ---
+        Expanded(
+          child: Row(
+            children: [
+              if (subcategory != null)
+                Text(
+                  subcategory,
+                  style: textTheme.labelMedium?.copyWith(color: colorScheme.primary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              if (subcategory != null && tag != null)
+                const Text(' · ', style: TextStyle(fontWeight: FontWeight.bold)),
+              if (tag != null)
+                Text(
+                  tag,
+                  style: textTheme.labelMedium?.copyWith(color: colorScheme.secondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        ),
+        // --- Price right-aligned ---
+        Text(
+          priceDisplay,
+          style: (isInCarousel ? textTheme.labelSmall : textTheme.titleSmall)?.copyWith(
+            color: textTheme.bodyMedium?.color,
+            fontWeight: event.isFree ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ],
+    );
   }
 } 

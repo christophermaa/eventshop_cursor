@@ -34,6 +34,13 @@ class EventCarouselWidget extends StatefulWidget {
   /// Optional callback when the title of the carousel is tapped.
   final VoidCallback? onTitleTap;
 
+  /// If true, always use web/desktop layout (fixed card width, no mobile scaling)
+  final bool forceWebLayout;
+  /// If true, show extra details in carousel cards (web/desktop only)
+  final bool showWebDetails;
+  /// Adjustable card width for web/desktop carousel view
+  final double webCardWidth;
+
   /// {@macro event_carousel_widget}
   const EventCarouselWidget({
     super.key,
@@ -43,6 +50,9 @@ class EventCarouselWidget extends StatefulWidget {
     this.onFetchMore,
     this.hasReachedMax = false,
     this.onTitleTap,
+    this.forceWebLayout = false,
+    this.showWebDetails = true,
+    this.webCardWidth = 285.0, // Default web card width
   });
 
   @override
@@ -54,12 +64,24 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
   bool _canScrollBackward = false;
   bool _canScrollForward = false;
 
-  // Desktop card width remains as per user setting.
-  static const double _desktopCardWidth = 325.0;
-  // Aspect ratio is less critical now as height will be intrinsic, but can guide shimmer.
-  // static const double _cardAspectRatio = 1.10; 
-  static const int _minDesktopCardsForArrows = 3; 
+  // --- SIZING & RESPONSIVENESS CONTROLS ---
+  // Breakpoint for switching between mobile and web carousel layouts
   static const double _mobileBreakpoint = 700.0;
+
+  // --- MOBILE CAROUSEL SIZING ---
+  static const double _minCardWidthMobile = 160.0;
+  static const double _maxCardWidthMobile = 240.0;
+  static const double _maxMobileCardHeight = 320.0;
+  static const double _estimatedContentHeightMobile = 125.0;
+
+  // --- WEB CAROUSEL SIZING ---
+  static const double _defaultWebCardWidth = 290.0; // Can be overridden by widget.webCardWidth
+  static const double _maxWebCardHeight = 335.0;
+  static const double _estimatedContentHeightWeb = 160.0;
+
+  // --- SHARED ---
+  static const double _imageAspectRatio = 16 / 9;
+  static const int _minDesktopCardsForArrows = 3;
 
   @override
   void initState() {
@@ -119,27 +141,46 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
 
     return LayoutBuilder(builder: (context, constraints) {
       final double availableWidth = constraints.maxWidth;
-      double cardWidth;
+      final bool isWeb = widget.forceWebLayout || !isSmallScreen;
 
-      if (isSmallScreen) {
+      // --- CARD SIZING CALCULATION ---
+      double cardWidth;
+      double cardHeight;
+      double estimatedContentHeight;
+      bool showWebDetails = widget.showWebDetails && isWeb;
+
+      if (isWeb) {
+        // --- WEB SIZING LOGIC ---
+        cardWidth = widget.webCardWidth; // Adjustable via widget param
+        estimatedContentHeight = _estimatedContentHeightWeb;
+        cardHeight = (cardWidth / _imageAspectRatio) + estimatedContentHeight;
+        if (cardHeight > _maxWebCardHeight) {
+          cardHeight = _maxWebCardHeight;
+          // Adjust width to maintain aspect ratio, but don't exceed max height
+          final double maxImageHeight = _maxWebCardHeight - estimatedContentHeight;
+          cardWidth = maxImageHeight * _imageAspectRatio;
+        }
+      } else {
+        // --- MOBILE SIZING LOGIC ---
         final double contentAreaWidth = availableWidth - (spacing.edge * 2);
         cardWidth = (contentAreaWidth - spacing.xs) / 2.1;
-        cardWidth = cardWidth.clamp(160.0, 240.0);
-      } else {
-        cardWidth = _desktopCardWidth;
+        cardWidth = cardWidth.clamp(_minCardWidthMobile, _maxCardWidthMobile);
+        estimatedContentHeight = _estimatedContentHeightMobile;
+        cardHeight = (cardWidth / _imageAspectRatio) + estimatedContentHeight;
+        if (cardHeight > _maxMobileCardHeight) {
+          cardHeight = _maxMobileCardHeight;
+          final double maxImageHeight = _maxMobileCardHeight - estimatedContentHeight;
+          cardWidth = maxImageHeight * _imageAspectRatio;
+        }
       }
-      
-      // Height is now determined by content, but shimmer needs a sensible default.
-      // Using a typical aspect ratio for shimmer, e.g., 3:4 or similar to old EventCard
-      final double shimmerCardHeight = cardWidth / 0.9; // (width / height = 0.9 implies height = width / 0.9)
-
+      // --- SHIMMER PLACEHOLDER HEIGHT ---
+      final double shimmerCardHeight = cardHeight;
       final int shimmerCount = isSmallScreen ? 2 : (availableWidth / (cardWidth + spacing.xs)).ceil();
       final int itemCount = widget.isLoading && !widget.hasReachedMax
           ? widget.events.length + shimmerCount
           : widget.events.length;
-
       final double totalContentWidth = (itemCount * (cardWidth + spacing.xs)) - spacing.xs + (spacing.edge * 2);
-      final bool showDesktopArrows = !isSmallScreen && totalContentWidth > availableWidth && widget.events.length >= _minDesktopCardsForArrows;
+      final bool showDesktopArrows = isWeb && totalContentWidth > availableWidth && widget.events.length >= _minDesktopCardsForArrows;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,9 +235,9 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
               ],
             ),
           ),
-          // Removed IntrinsicHeight. ListView.builder will allow children to size themselves vertically.
+          // --- The ListView.builder below is the horizontal carousel ---
           SizedBox(
-            height: shimmerCardHeight,
+            height: cardHeight, // <-- Required for horizontal ListView!
             child: ListView.builder(
               shrinkWrap: true,
               physics: const ClampingScrollPhysics(),
@@ -207,21 +248,28 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
               itemBuilder: (context, index) {
                 final isShimmer = index >= widget.events.length;
                 return Container(
-                  width: cardWidth,
+                  width: cardWidth, // <-- Card width is still fixed for alignment
                   margin: EdgeInsets.symmetric(horizontal: spacing.xs / 2), 
                   child: isShimmer
-                      ? EventCardShimmer(isInCarousel: true, cardWidth: cardWidth, cardHeight: shimmerCardHeight) 
+                      ? EventCardShimmer(
+                          isInCarousel: true,
+                          cardWidth: cardWidth,
+                          cardHeight: shimmerCardHeight, // Only shimmer uses fixed height
+                        )
                       : EventCardWidget(
                           event: widget.events[index],
                           onTap: () => context.push('/event-details/${widget.events[index].id}'),
                           isListView: false,
-                          isInCarousel: true, 
+                          isInCarousel: true, // Carousel-specific styling
+                          isInCarouselWeb: showWebDetails, // Show more info on web
+                          isInMobileCarousel: !isWeb, // New flag for mobile carousel
+                          fixedCardHeight: isWeb ? cardHeight : null, // Pass fixed height for web
                         ),
                 );
               },
             ),
           ),
-          SizedBox(height: spacing.m), 
+          SizedBox(height: spacing.s), 
         ],
       );
     });
