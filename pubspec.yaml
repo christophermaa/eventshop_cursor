@@ -68,10 +68,15 @@ dependencies:
   dartz: ^0.10.1
   shimmer: ^3.0.0
 
+  # Added from the code block
+  json_annotation: ^4.9.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^2.0.0
+  json_serializable: ^6.7.1
+  build_runner: ^2.4.6
 
 flutter:
   generate: true

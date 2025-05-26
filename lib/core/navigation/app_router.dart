@@ -2,6 +2,7 @@ import 'dart:async'; // Added for StreamSubscription
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'; // Import Supabase
 
 import '../../features/authentication/data/repositories/auth_repository_impl.dart';
 import '../../features/authentication/presentation/bloc/auth_bloc/auth_bloc.dart' as app_auth;
@@ -34,6 +35,9 @@ import '../../features/user_profile/presentation/screens/edit_profile_screen.dar
 import '../../features/user_profile/presentation/screens/account_settings_screen.dart'; // Added
 import '../../features/user_tickets/presentation/screens/my_tickets_screen.dart'; // Added import
 // Import other feature screens as needed
+import '../../features/event_details/presentation/screens/event_detail_screen.dart'; // Import EventDetailScreen
+import '../../features/event_details/presentation/bloc/event_detail_bloc.dart'; // Import EventDetailBloc
+import '../../features/event_details/data/event_detail_repository.dart'; // Import EventDetailRepository
 
 import '../../shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 import 'route_names.dart';
@@ -208,7 +212,12 @@ class AppRouter {
         builder: (BuildContext context, GoRouterState state, Widget child) {
           // This is where you could provide BLoCs specific to this shell, if any.
           // For now, relying on global providers from main.dart for AuthBloc, ProfileBloc, SettingsBloc.
-          return MainScaffold(child: child);
+          return RepositoryProvider<EventDetailRepository>(
+            create: (context) => EventDetailRepository(
+              supabaseClient: Supabase.instance.client,
+            ),
+            child: MainScaffold(child: child),
+          );
         },
         routes: <RouteBase>[
           GoRoute(
@@ -230,6 +239,26 @@ class AppRouter {
             path: RouteNames.messages,
             name: RouteNames.messages,
             builder: (context, state) => const MessagesScreen(),
+          ),
+          // Add the Event Details Route
+          GoRoute(
+            path: RouteNames.eventDetails, // Path with parameter: /event/:eventId
+            name: RouteNames.eventDetails,
+            builder: (context, state) {
+              // Extract the eventId from the path parameters
+              final eventId = state.pathParameters['eventId'];
+              if (eventId == null) {
+                 // Handle missing eventId, maybe redirect to error or discovery
+                 return const Text('Error: Event ID not provided'); // Basic error for now
+              }
+              // Provide the EventDetailBloc and pass the eventId to the screen
+              return BlocProvider<EventDetailBloc>(
+                 create: (context) => EventDetailBloc(
+                   eventDetailRepository: RepositoryProvider.of<EventDetailRepository>(context),
+                 ), // No need to load here, screen will dispatch on build
+                 child: EventDetailScreen(eventId: eventId),
+              );
+            },
           ),
           GoRoute(
             path: RouteNames.userProfile,

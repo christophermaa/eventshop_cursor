@@ -5,6 +5,7 @@ import 'package:eventshop_cursor/shared/widgets/event_card_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/event_card_shimmer.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
 import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 
 /// {@template event_carousel_widget}
 /// A widget that displays a horizontal, scrollable list of events.
@@ -258,7 +259,7 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
                         )
                       : EventCardWidget(
                           event: widget.events[index],
-                          onTap: () => context.push('/event-details/${widget.events[index].id}'),
+                          onTap: () => context.push(RouteNames.eventDetailsPath(widget.events[index].id)),
                           isListView: false,
                           isInCarousel: true, // Carousel-specific styling
                           isInCarouselWeb: showWebDetails, // Show more info on web
