@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
 import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 import 'dart:async';
 
 /// {@template hero_section_widget}
@@ -234,7 +235,7 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                                         SizedBox(height: spacing.m),
                                         ElevatedButton(
                                           onPressed: () {
-                                            context.push('/event-details/${event.id}');
+                                            context.push(RouteNames.eventDetailsPath(event.slug));
                                           },
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: colorScheme.primary,
@@ -422,7 +423,7 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                                       SizedBox(height: spacing.m),
                                       ElevatedButton(
                                         onPressed: () {
-                                          context.push('/event-details/${event.id}');
+                                          context.push(RouteNames.eventDetailsPath(event.slug));
                                         },
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: colorScheme.primary,

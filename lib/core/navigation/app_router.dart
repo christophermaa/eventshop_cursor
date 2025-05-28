@@ -36,11 +36,11 @@ import '../../features/user_profile/presentation/screens/account_settings_screen
 import '../../features/user_tickets/presentation/screens/my_tickets_screen.dart'; // Added import
 // Import other feature screens as needed
 import '../../features/event_details/presentation/screens/event_detail_screen.dart'; // Import EventDetailScreen
-import '../../features/event_details/presentation/bloc/event_detail_bloc.dart'; // Import EventDetailBloc
 import '../../features/event_details/data/event_detail_repository.dart'; // Import EventDetailRepository
 
 import '../../shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 import 'route_names.dart';
+import 'route_parameters.dart'; // Added for RouteParameters
 
 // Private navigators
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -66,6 +66,7 @@ class AppRouter {
         RouteNames.splash,
         RouteNames.discovery,
         RouteNames.search,
+        '/event', // Base path for event details
       ];
 
       const authProcessPaths = [
@@ -113,6 +114,21 @@ class AppRouter {
       return null; 
     },
     routes: <RouteBase>[
+      GoRoute(
+        path: RouteNames.eventDetails, // Uses '/event/:eventSlug' directly
+        name: RouteNames.eventDetails,
+        parentNavigatorKey: _rootNavigatorKey, // Ensure it uses the root navigator
+        builder: (context, state) {
+          final eventSlug = state.pathParameters[RouteParameters.eventSlug]!;
+          // Provide EventDetailRepository specifically for this route
+          return RepositoryProvider<EventDetailRepository>(
+            create: (context) => EventDetailRepository(
+              supabaseClient: Supabase.instance.client,
+            ),
+            child: EventDetailScreen(eventSlug: eventSlug),
+          );
+        },
+      ),
       GoRoute(
         path: RouteNames.splash,
         name: RouteNames.splash,
@@ -239,26 +255,6 @@ class AppRouter {
             path: RouteNames.messages,
             name: RouteNames.messages,
             builder: (context, state) => const MessagesScreen(),
-          ),
-          // Add the Event Details Route
-          GoRoute(
-            path: RouteNames.eventDetails, // Path with parameter: /event/:eventId
-            name: RouteNames.eventDetails,
-            builder: (context, state) {
-              // Extract the eventId from the path parameters
-              final eventId = state.pathParameters['eventId'];
-              if (eventId == null) {
-                 // Handle missing eventId, maybe redirect to error or discovery
-                 return const Text('Error: Event ID not provided'); // Basic error for now
-              }
-              // Provide the EventDetailBloc and pass the eventId to the screen
-              return BlocProvider<EventDetailBloc>(
-                 create: (context) => EventDetailBloc(
-                   eventDetailRepository: RepositoryProvider.of<EventDetailRepository>(context),
-                 ), // No need to load here, screen will dispatch on build
-                 child: EventDetailScreen(eventId: eventId),
-              );
-            },
           ),
           GoRoute(
             path: RouteNames.userProfile,

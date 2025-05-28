@@ -10,10 +10,10 @@ abstract class EventDetailEvent extends Equatable {
 
 /// Event to trigger loading the event details.
 class LoadEventDetail extends EventDetailEvent {
-  final String eventId;
+  final String eventSlug;
 
-  const LoadEventDetail({required this.eventId});
+  const LoadEventDetail({required this.eventSlug});
 
   @override
-  List<Object> get props => [eventId];
-} 
+  List<Object> get props => [eventSlug];
+}

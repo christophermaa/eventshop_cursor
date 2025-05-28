@@ -7,6 +7,7 @@ import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart'
 import 'package:go_router/go_router.dart'; 
 import 'package:eventshop_cursor/shared/widgets/event_bar_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/loading/event_bar_shimmer.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 
 // Define an enum for the type of empty state at the top level
 enum _EmptyStateType { promptToSearch, noResultsForFilter, noEventsAtAll }
@@ -160,7 +161,7 @@ class _EventListWidgetState extends State<EventListWidget> {
                   width: preferredCardWidth,
                   child: EventCardWidget(
                     event: event,
-                    onTap: () => context.push('/event-details/${event.id}'),
+                    onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
                     isListView: false, 
                   ),
                 ),
@@ -185,7 +186,7 @@ class _EventListWidgetState extends State<EventListWidget> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
                 child: EventBarWidget(
                   event: event,
-                  onTap: () => context.push('/event-details/${event.id}'),
+                  onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
                   height: 68, // Compact height for search list
                   searchListView: true, // Custom style for search screen
                 ),

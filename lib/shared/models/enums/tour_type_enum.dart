@@ -1,3 +1,5 @@
+import 'package:json_annotation/json_annotation.dart';
+
 /// Defines the type of tour an event might be.
 enum TourTypeEnum {
   guided,
@@ -38,8 +40,7 @@ enum TourTypeEnum {
         return 'City Break';
       case TourTypeEnum.other:
         return 'Other';
-      default:
-        return 'Unknown';
+      // No default needed as all enum cases are covered.
     }
   }
 
@@ -78,4 +79,35 @@ extension TourTypeEnumDbValue on TourTypeEnum {
         return name;
     }
   }
-} 
+}
+
+/// JsonConverter for [TourTypeEnum] for use with json_serializable.
+class TourTypeEnumConverter implements JsonConverter<TourTypeEnum, String> {
+  const TourTypeEnumConverter();
+
+  @override
+  TourTypeEnum fromJson(String json) {
+    return TourTypeEnum.fromString(json) ?? TourTypeEnum.other;
+  }
+
+  @override
+  String toJson(TourTypeEnum object) {
+    return object.dbValue;
+  }
+}
+
+/// Nullable JsonConverter for [TourTypeEnum?] for use with json_serializable.
+class NullableTourTypeEnumConverter implements JsonConverter<TourTypeEnum?, String?> {
+  const NullableTourTypeEnumConverter();
+
+  @override
+  TourTypeEnum? fromJson(String? json) {
+    if (json == null) return null;
+    return TourTypeEnum.fromString(json);
+  }
+
+  @override
+  String? toJson(TourTypeEnum? object) {
+    return object?.dbValue;
+  }
+}

@@ -15,9 +15,9 @@ class RouteNames {
   static const String search = '/search'; // Search page
   static const String messages = '/messages'; // Messages page (future feature)
   
-  static const String eventDetails = '/event/:eventId'; // Example with path parameter
-  // Helper function to build the eventDetails path with an ID
-  static String eventDetailsPath(String eventId) => '/event/$eventId';
+  static const String eventDetails = '/event/:eventSlug'; // Refactored to use slug
+  // Helper function to build the eventDetails path with a slug
+  static String eventDetailsPath(String eventSlug) => '/event/$eventSlug';
 
   static const String userProfile = '/profile';
   static const String editProfile = '/profile/edit';

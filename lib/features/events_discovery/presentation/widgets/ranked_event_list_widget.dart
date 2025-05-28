@@ -5,6 +5,8 @@ import 'package:eventshop_cursor/features/events_discovery/data/repositories/eve
 import 'package:eventshop_cursor/shared/widgets/event_bar_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
+import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 
 /// {@template ranked_event_list_widget}
 /// A widget that displays a ranked/sorted list of events (e.g., most popular, upcoming, on sale).
@@ -95,7 +97,7 @@ class RankedEventListWidget extends StatelessWidget {
                             final event = displayEvents[index];
                             return EventBarWidget(
                               event: event,
-                              onTap: () {/* TODO: Handle event tap */},
+                              onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
                               height: rowHeight - 8, // Slightly less to fit avatar
                               rankedView: true,
                               rankNumber: index + 1,
@@ -113,7 +115,7 @@ class RankedEventListWidget extends StatelessWidget {
                           final event = displayEvents[index];
                           return EventBarWidget(
                             event: event,
-                            onTap: () {/* TODO: Handle event tap */},
+                            onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
                             height: rowHeight - 8,
                             rankedView: true,
                             rankNumber: index + 1,

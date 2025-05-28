@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
-import 'dart:developer'; // Import for log
+// import 'dart:developer'; // Import for log - Removed as unused
 
 import '../../data/event_detail_repository.dart';
 import '../../data/models/event_detail_models.dart';
@@ -23,20 +23,17 @@ class EventDetailBloc extends Bloc<EventDetailEvent, EventDetailState> {
     Emitter<EventDetailState> emit,
   ) async {
     emit(EventDetailLoading());
-    // Temporarily emit mock data instead of fetching from repository
-    // IMPORTANT: REMOVE OR COMMENT OUT THIS SECTION FOR PRODUCTION
-    // await Future.delayed(const Duration(milliseconds: 500)); // Simulate network delay
-    // emit(EventDetailLoaded(eventDetail: mockEventDetail));
-
-    // Original code to fetch from repository:
     try {
-      final eventDetail = await eventDetailRepository.getEventDetails(event.eventId);
-      // Log the eventDetail object after successful fetching and mapping
-      log('Fetched and mapped event detail: ${eventDetail.toJson()}', name: 'EventDetailBloc');
-      emit(EventDetailLoaded(eventDetail: eventDetail));
-    } catch (e) {
-      log('Error fetching event details: $e', name: 'EventDetailBloc', error: e);
-      emit(EventDetailError(message: e.toString()));
+      final eventDetail = await eventDetailRepository.getEventDetailBySlug(event.eventSlug);
+
+      if (eventDetail != null) {
+        emit(EventDetailLoaded(eventDetail: eventDetail));
+      } else {
+        emit(const EventDetailError(message: 'Event not found.'));
+      }
+    } catch (e, stackTrace) {
+      print('Error loading event details: $e\n$stackTrace'); // Basic logging
+      emit(EventDetailError(message: 'Failed to load event details: ${e.toString()}'));
     }
   }
-} 
+}

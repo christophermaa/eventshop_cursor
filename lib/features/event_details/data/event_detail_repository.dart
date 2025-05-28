@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:eventshop_cursor/core/error_handling/app_exception.dart';
 import '../data/models/event_detail_models.dart';
 
 /// Repository for fetching event detail data.
@@ -9,31 +10,65 @@ class EventDetailRepository {
 
   /// Fetches full details for a specific event by its ID.
   /// Joins with trip_details, itinerary_items, and products.
-  Future<FullEventDetailModel> getEventDetails(String eventId) async {
+  Future<FullEventDetailModel?> getEventDetailById(String eventId) async {
     try {
-      // Fetch event details and join related tables
       final response = await supabaseClient
           .from('events')
-          .select(
-              '*, trip_details(*), itinerary_items(*), products(*)') // Select all from event and join related tables, corrected products join
+          .select('*, trip_details(*), itinerary_items(*), products(*)')
           .eq('id', eventId)
-          .single(); // Expecting a single result
+          .maybeSingle(); // Use maybeSingle to handle null without throwing
 
-      // Print raw response for debugging
-      print('Raw Supabase response for event $eventId: $response');
-
-      if (response != null) {
-        // Assuming the response structure matches the FullEventDetailModel
-        // and the joined data is nested correctly.
-        // Supabase typically returns joined data as nested JSON.
-        return FullEventDetailModel.fromJson(response);
-      } else {
-        throw Exception('Event with ID $eventId not found');
+      if (response == null) {
+        print('Event with ID $eventId not found.');
+        return null;
       }
+      print('Raw Supabase response for event ID $eventId: $response');
+      return FullEventDetailModel.fromJson(response);
     } catch (e) {
-      // Log or handle error appropriately
-      print('Error fetching event details: $e');
-      throw Exception('Failed to load event details: $e');
+      print('Error fetching event details by ID $eventId: $e\nStackTrace: ${e is Error ? e.stackTrace : StackTrace.current}');
+      if (e is TypeError) {
+        throw UnexpectedException(
+          'Data parsing error for event ID $eventId: ${e.toString()}', 
+          e.stackTrace ?? StackTrace.current
+        );
+      }
+      throw UnexpectedException(
+        'Failed to load event details for ID $eventId: $e',
+        e is Error ? e.stackTrace : StackTrace.current
+      );
     }
   }
-} 
+
+  /// Fetches full details for a specific event by its slug.
+  /// Joins with trip_details, itinerary_items, and products.
+  Future<FullEventDetailModel?> getEventDetailBySlug(String eventSlug) async {
+    try {
+      final response = await supabaseClient
+          .from('events')
+          .select('*, trip_details(*), itinerary_items(*), products(*)')
+          .eq('slug', eventSlug) // Query by slug
+          .maybeSingle(); // Use maybeSingle to handle null gracefully
+
+      if (response == null) {
+        print('Event with slug $eventSlug not found.');
+        return null; // Return null if not found
+      }
+      // Print raw response for debugging
+      print('Raw Supabase response for event slug $eventSlug: $response');
+      return FullEventDetailModel.fromJson(response);
+    } catch (e) {
+      // Log or handle error appropriately
+      print('Error fetching event details by slug $eventSlug: $e\nStackTrace: ${e is Error ? e.stackTrace : StackTrace.current}');
+      if (e is TypeError) {
+        throw UnexpectedException(
+          'Data parsing error for event slug $eventSlug: ${e.toString()}',
+          e.stackTrace ?? StackTrace.current
+        );
+      }
+      throw UnexpectedException(
+        'Failed to load event details for slug $eventSlug: $e',
+        e is Error ? e.stackTrace : StackTrace.current
+      );
+    }
+  }
+}

@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
+import 'package:eventshop_cursor/features/event_details/data/models/event_detail_models.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_description_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_datetime_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_location_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_organizer_section.dart';
+
+/// {@template overview_tab}
+/// Displays the overview content for an event, including description, date/time, location, and organizer.
+/// {@endtemplate}
+class OverviewTab extends StatelessWidget {
+  /// The detailed event data.
+  final FullEventDetailModel eventDetail;
+
+  /// {@macro overview_tab}
+  const OverviewTab({super.key, required this.eventDetail});
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = Theme.of(context).extension<AppSpacing>()!;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(spacing.l), // Use consistent padding
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          EventDescriptionSection(descriptionHtml: eventDetail.descriptionHtml),
+          SizedBox(height: spacing.l),
+          EventDateTimeSection(
+            startDatetime: eventDetail.startDatetime,
+            endDatetime: eventDetail.endDatetime,
+          ),
+          SizedBox(height: spacing.l),
+          EventLocationSection(locationName: eventDetail.locationName),
+          SizedBox(height: spacing.l),
+          EventOrganizerSection(organizationId: eventDetail.organizationId),
+        ],
+      ),
+    );
+  }
+}
