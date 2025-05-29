@@ -2,8 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/material.dart'; // For DateTimeRange
 // import 'package:eventshop_cursor/core/models/enums.dart'; // REMOVE: No longer using TourType and ActivityLevel from here
-import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
-import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/activity_level_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/tour_type_enum.dart';
 
 /// Represents a range of prices in cents.
 @immutable

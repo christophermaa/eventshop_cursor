@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:eventshop_cursor/features/event_details/data/models/event_detail_models.dart';
+import '../../../../../../../shared/models/event_detail_models.dart';
 
 /// A tab to display artist information for a concert event.
 class ArtistTab extends StatelessWidget {

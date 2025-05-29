@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 // import 'package:eventshop_cursor/features/events_discovery/data/models/event_model.dart'; // Old
 import 'package:eventshop_cursor/shared/models/event_model.dart'; // New
-import 'package:eventshop_cursor/shared/widgets/event_card_widget.dart';
-import 'package:eventshop_cursor/shared/widgets/event_card_shimmer.dart';
+import 'package:eventshop_cursor/shared/widgets/events/event_card_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/loading/event_card_shimmer.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
 import 'package:go_router/go_router.dart';
 import 'package:eventshop_cursor/core/navigation/route_names.dart';

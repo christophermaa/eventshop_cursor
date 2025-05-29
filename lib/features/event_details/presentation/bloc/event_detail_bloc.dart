@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 // import 'dart:developer'; // Import for log - Removed as unused
 
 import '../../data/event_detail_repository.dart';
-import '../../data/models/event_detail_models.dart';
+import '../../../../shared/models/event_detail_models.dart';
 
 part 'event_detail_event.dart';
 part 'event_detail_state.dart';

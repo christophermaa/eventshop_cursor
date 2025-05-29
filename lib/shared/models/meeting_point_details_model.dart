@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'meeting_point_details_model.g.dart';
 
 /// {@template meeting_point_details_model}
 /// Represents the structured data for `meeting_point_details` or
@@ -9,6 +12,7 @@ import 'package:flutter/foundation.dart';
 /// starts or ends, including address, coordinates, time, and instructions.
 /// {@endtemplate}
 @immutable
+@JsonSerializable()
 class MeetingPointDetailsModel extends Equatable {
   /// A textual description of the meeting point (e.g., "Main entrance of the Grand Hotel").
   final String description;
@@ -36,24 +40,8 @@ class MeetingPointDetailsModel extends Equatable {
     this.instructionsHtml,
   });
 
-  /// Creates a [MeetingPointDetailsModel] from a JSON map.
-  factory MeetingPointDetailsModel.fromJson(Map<String, dynamic> json) {
-    Map<String, double>? coords;
-    if (json['coordinates'] is Map) {
-      final lat = json['coordinates']?['latitude'];
-      final lon = json['coordinates']?['longitude'];
-      if (lat is num && lon is num) {
-        coords = {'latitude': lat.toDouble(), 'longitude': lon.toDouble()};
-      }
-    }
-    return MeetingPointDetailsModel(
-      description: json['description'] as String? ?? '',
-      address: json['address'] as String?,
-      coordinates: coords,
-      time: json['time'] as String?,
-      instructionsHtml: json['instructions_html'] as String?,
-    );
-  }
+  factory MeetingPointDetailsModel.fromJson(Map<String, dynamic> json) => _$MeetingPointDetailsModelFromJson(json);
+  Map<String, dynamic> toJson() => _$MeetingPointDetailsModelToJson(this);
 
   /// Creates a copy of this [MeetingPointDetailsModel] but with the given fields
   /// replaced with the new values.

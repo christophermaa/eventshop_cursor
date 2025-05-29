@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:eventshop_cursor/core/error_handling/app_exception.dart';
-import '../data/models/event_detail_models.dart';
+import '../../../../shared/models/event_detail_models.dart';
+import 'package:eventshop_cursor/shared/models/faq_model.dart';
 
 /// Repository for fetching event detail data.
 class EventDetailRepository {
@@ -68,6 +69,26 @@ class EventDetailRepository {
       throw UnexpectedException(
         'Failed to load event details for slug $eventSlug: $e',
         e is Error ? e.stackTrace : StackTrace.current
+      );
+    }
+  }
+
+  /// Fetches FAQs for a specific event by its ID.
+  Future<List<FaqModel>> getFaqsForEvent(String eventId) async {
+    try {
+      final response = await supabaseClient
+          .from('event_faqs')
+          .select()
+          .eq('event_id', eventId)
+          .order('sort_order', ascending: true)
+          .then((res) => res);
+
+      final data = response as List<dynamic>? ?? [];
+      return data.map((item) => FaqModel.fromMap(item as Map<String, dynamic>)).toList();
+    } catch (e) {
+      throw UnexpectedException(
+        'Failed to load FAQs for event: $e',
+        e is Error ? e.stackTrace : StackTrace.current,
       );
     }
   }

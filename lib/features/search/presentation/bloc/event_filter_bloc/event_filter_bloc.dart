@@ -5,8 +5,8 @@ import 'package:flutter/material.dart' show DateTimeRange;
 
 import 'package:eventshop_cursor/features/search/data/models/category_model.dart'; // UPDATED IMPORT
 import 'package:eventshop_cursor/features/search/data/models/event_filter_model.dart'; // UPDATED IMPORT
-import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
-import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/activity_level_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/tour_type_enum.dart';
 import 'package:eventshop_cursor/features/search/data/repositories/category_repository.dart'; // UPDATED IMPORT
 
 part 'event_filter_event.dart';

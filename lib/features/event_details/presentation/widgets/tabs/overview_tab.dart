@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
-import 'package:eventshop_cursor/features/event_details/data/models/event_detail_models.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_description_section.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_datetime_section.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_location_section.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/widgets/event_organizer_section.dart';
+import '../../../../../../../shared/models/event_detail_models.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_description_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_datetime_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_location_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_organizer_section.dart';
 
 /// {@template overview_tab}
 /// Displays the overview content for an event, including description, date/time, location, and organizer.

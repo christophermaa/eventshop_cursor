@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/features/search/presentation/bloc/event_filter_bloc/event_filter_bloc.dart'; // UPDATED
-import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
-import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/activity_level_enum.dart';
 import 'package:eventshop_cursor/features/search/data/models/category_model.dart'; // UPDATED
 import 'package:eventshop_cursor/features/search/data/models/event_filter_model.dart'; // UPDATED
 import 'package:intl/intl.dart'; 

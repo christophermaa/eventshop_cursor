@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:eventshop_cursor/shared/widgets/event_card_shimmer.dart'; // Path to shared EventCardShimmer
+import 'package:eventshop_cursor/shared/widgets/loading/event_card_shimmer.dart'; // Path to shared EventCardShimmer
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
 
 /// {@template event_list_shimmer}

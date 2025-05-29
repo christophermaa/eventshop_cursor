@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/features/events_discovery/presentation/bloc/ranked_event_list_bloc.dart';
 import 'package:eventshop_cursor/features/events_discovery/data/repositories/event_discovery_repository.dart';
-import 'package:eventshop_cursor/shared/widgets/event_bar_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/events/event_bar_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';

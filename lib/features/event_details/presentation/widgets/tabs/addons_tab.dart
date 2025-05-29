@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
-import 'package:eventshop_cursor/features/event_details/data/models/event_detail_models.dart';
+import '../../../../../../../shared/models/event_detail_models.dart';
 
 /// {@template addons_tab}
 /// Displays add-ons available for an event (e.g., merchandise, meal packages).

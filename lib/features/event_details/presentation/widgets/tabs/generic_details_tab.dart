@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 // import 'package:url_launcher/url_launcher.dart'; // Uncomment for URL launching
-import 'package:eventshop_cursor/features/event_details/data/models/event_detail_models.dart';
+import '../../../../../../../shared/models/event_detail_models.dart';
 
 /// A generic details tab for events that are not trips (e.g., concerts, other).
 class GenericDetailsTab extends StatelessWidget {

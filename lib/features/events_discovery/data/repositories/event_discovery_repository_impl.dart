@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/error_handling/app_exception.dart';
-import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
-import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/activity_level_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/tour_type_enum.dart';
 import '../models/event_filter_model.dart';
 import 'package:eventshop_cursor/shared/models/event_model.dart';
 import './event_discovery_repository.dart';

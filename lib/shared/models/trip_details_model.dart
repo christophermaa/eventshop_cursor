@@ -1,11 +1,12 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
-import 'package:eventshop_cursor/shared/models/enums/activity_level_enum.dart';
-import 'package:eventshop_cursor/shared/models/enums/tour_type_enum.dart';
-// import 'package:eventshop_cursor/features/events_discovery/data/models/key_information_section_item_model.dart'; // Old
-// import 'package:eventshop_cursor/features/events_discovery/data/models/meeting_point_details_model.dart'; // Old
+import 'package:json_annotation/json_annotation.dart';
+import 'package:eventshop_cursor/shared/models/enum/activity_level_enum.dart';
+import 'package:eventshop_cursor/shared/models/enum/tour_type_enum.dart';
 import 'package:eventshop_cursor/shared/models/key_information_section_item_model.dart'; // New
 import 'package:eventshop_cursor/shared/models/meeting_point_details_model.dart'; // New
+
+part 'trip_details_model.g.dart';
+
 
 /// {@template trip_details_model}
 /// Represents detailed information specific to trip-type events.
@@ -15,7 +16,7 @@ import 'package:eventshop_cursor/shared/models/meeting_point_details_model.dart'
 /// It includes ENUMs for `tourType` and `activityLevel`, and parses JSONB fields
 /// like `keyInformationSections` and `meetingPointDetails` into structured Dart objects.
 /// {@endtemplate}
-@immutable
+@JsonSerializable()
 class TripDetailsModel extends Equatable {
   /// The unique identifier of the event this trip detail belongs to.
   final String eventId;

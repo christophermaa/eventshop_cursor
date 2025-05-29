@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/features/search/presentation/bloc/event_search_bloc/event_search_bloc.dart';
-import 'package:eventshop_cursor/shared/widgets/event_card_widget.dart';
-import 'package:eventshop_cursor/shared/widgets/event_card_shimmer.dart';
+import 'package:eventshop_cursor/shared/widgets/events/event_card_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/loading/event_card_shimmer.dart';
 import 'package:eventshop_cursor/shared/widgets/loading/event_list_shimmer.dart';
 import 'package:go_router/go_router.dart'; 
-import 'package:eventshop_cursor/shared/widgets/event_bar_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/events/event_bar_widget.dart';
 import 'package:eventshop_cursor/shared/widgets/loading/event_bar_shimmer.dart';
 import 'package:eventshop_cursor/core/navigation/route_names.dart';
 
