@@ -13,7 +13,7 @@ import 'package:eventshop_cursor/features/event_details/presentation/widgets/tab
 import 'package:eventshop_cursor/features/event_details/presentation/bloc/product/product_bloc.dart';
 import 'package:eventshop_cursor/features/event_details/data/repositories/product_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/overview_tab.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/overview_tab/overview_tab.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/tickets_tab/tickets_tab.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/trip_info_tab/trip_info_tab.dart';
 import 'package:eventshop_cursor/shared/models/enum/event_category_enum.dart';

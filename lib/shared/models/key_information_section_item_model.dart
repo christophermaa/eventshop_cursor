@@ -4,25 +4,19 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'key_information_section_item_model.g.dart';
 
-/// {@template key_information_section_item_model}
 /// Represents a single item within the 'key_information_sections' JSONB array
 /// in the `trip_details` table.
 ///
 /// This model is used to structure data like "What's Included", "What to Bring",
 /// "Safety Guidelines", etc., for a trip.
-/// {@endtemplate}
 @immutable
 @JsonSerializable()
 /// {@template key_information_section_item_model}
 /// Represents a single item within the 'key_information_sections' JSONB array
 /// in the `trip_details` table.
-///
-/// This model is used to structure data like "What's Included", "What to Bring",
-/// "Safety Guidelines", etc., for a trip.
-/// {@endtemplate}
-@immutable
-@JsonSerializable()
 class KeyInformationSectionItemModel extends Equatable {
+  // Ensure card padding and spacing matches other info cards.
+  // Reduce row space between icon/header and body in each subsection.
   /// The title of the information section (e.g., "What's Included").
   @JsonKey(name: 'title')
   final String? title;
