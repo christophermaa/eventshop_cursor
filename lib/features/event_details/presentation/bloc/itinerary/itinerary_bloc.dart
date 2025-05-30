@@ -1,16 +1,39 @@
 /// BLoC for handling itinerary grouping and state
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'itinerary_event.dart';
-import 'itinerary_state.dart';
-import '../../../../shared/models/event_detail_models.dart';
 import 'package:intl/intl.dart';
 
+import 'package:eventshop_cursor/core/error_handling/app_exception.dart';
+import 'package:eventshop_cursor/features/event_details/data/repositories/itinerary_repository.dart';
+import 'package:eventshop_cursor/shared/models/itinerary_item_model.dart';
+import 'itinerary_event.dart';
+import 'itinerary_state.dart';
+
 class ItineraryBloc extends Bloc<ItineraryEvent, ItineraryState> {
-  ItineraryBloc() : super(ItineraryInitial()) {
-    on<LoadItinerary>(_onLoadItinerary);
+  final ItineraryRepository _itineraryRepository;
+
+  ItineraryBloc({required ItineraryRepository itineraryRepository})
+      : _itineraryRepository = itineraryRepository,
+        super(ItineraryInitial()) {
+    on<FetchItineraryByEventId>(_onFetchItineraryByEventId);
+    on<ProcessFetchedItineraryItems>(_onInternalProcessItineraryItems);
   }
 
-  void _onLoadItinerary(LoadItinerary event, Emitter<ItineraryState> emit) {
+  Future<void> _onFetchItineraryByEventId(
+    FetchItineraryByEventId event,
+    Emitter<ItineraryState> emit,
+  ) async {
+    emit(ItineraryLoading());
+    try {
+      final items = await _itineraryRepository.fetchItineraryItems(event.eventId);
+      add(ProcessFetchedItineraryItems(items));
+    } on AppException catch (e) {
+      emit(ItineraryError('Failed to load itinerary: ${e.message}'));
+    } catch (e) {
+      emit(ItineraryError('An unexpected error occurred while fetching itinerary: $e'));
+    }
+  }
+
+  void _onInternalProcessItineraryItems(ProcessFetchedItineraryItems event, Emitter<ItineraryState> emit) {
     emit(ItineraryLoading());
     try {
       final grouped = _groupByDayAndTime(event.items);

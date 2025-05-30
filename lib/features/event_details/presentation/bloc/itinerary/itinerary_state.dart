@@ -1,19 +1,25 @@
 /// States for ItineraryBloc
 import 'package:equatable/equatable.dart';
-import '../../../../shared/models/event_detail_models.dart';
+import 'package:eventshop_cursor/shared/models/itinerary_item_model.dart'; // Corrected import
 
 /// Grouped itinerary structure for the UI
-class GroupedItineraryTimeGroup {
+class GroupedItineraryTimeGroup extends Equatable {
   final String label;
   final List<ItineraryItemModel> items;
-  GroupedItineraryTimeGroup({required this.label, required this.items});
+  const GroupedItineraryTimeGroup({required this.label, required this.items});
+
+  @override
+  List<Object?> get props => [label, items];
 }
 
-class GroupedItineraryDay {
+class GroupedItineraryDay extends Equatable {
   final int dayNumber;
   final String? dayTitle;
   final Map<String, List<ItineraryItemModel>> timeGroups; // e.g. {'Morning': [...], 'Afternoon': [...]}
-  GroupedItineraryDay({required this.dayNumber, this.dayTitle, required this.timeGroups});
+  const GroupedItineraryDay({required this.dayNumber, this.dayTitle, required this.timeGroups});
+
+  @override
+  List<Object?> get props => [dayNumber, dayTitle, timeGroups];
 }
 
 abstract class ItineraryState extends Equatable {

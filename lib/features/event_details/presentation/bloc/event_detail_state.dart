@@ -5,7 +5,7 @@ abstract class EventDetailState extends Equatable {
   const EventDetailState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 /// Initial state of the EventDetailBloc.
@@ -14,14 +14,17 @@ class EventDetailInitial extends EventDetailState {}
 /// State when the event details are being loaded.
 class EventDetailLoading extends EventDetailState {}
 
-/// State when the event details are successfully loaded.
+/// State indicating that event details have been successfully loaded.
 class EventDetailLoaded extends EventDetailState {
-  final FullEventDetailModel eventDetail;
+  /// The loaded event details.
+  final EventModel eventDetail;
+  /// The loaded trip details, if applicable.
+  final TripDetailsModel? tripDetails;
 
-  const EventDetailLoaded({required this.eventDetail});
+  const EventDetailLoaded({required this.eventDetail, this.tripDetails});
 
   @override
-  List<Object> get props => [eventDetail];
+  List<Object?> get props => [eventDetail, tripDetails];
 }
 
 /// State when there is an error loading event details.

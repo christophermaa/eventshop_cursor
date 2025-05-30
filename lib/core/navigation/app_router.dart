@@ -36,7 +36,8 @@ import '../../features/user_profile/presentation/screens/account_settings_screen
 import '../../features/user_tickets/presentation/screens/my_tickets_screen.dart'; // Added import
 // Import other feature screens as needed
 import '../../features/event_details/presentation/screens/event_detail_screen.dart'; // Import EventDetailScreen
-import '../../features/event_details/data/event_detail_repository.dart'; // Import EventDetailRepository
+import '../../features/event_details/data/repositories/event_detail_repository.dart'; // Import EventDetailRepository
+import '../../features/event_details/presentation/bloc/event_detail_bloc.dart'; // Import EventDetailBloc
 
 import '../../shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 import 'route_names.dart';
@@ -125,7 +126,12 @@ class AppRouter {
             create: (context) => EventDetailRepository(
               supabaseClient: Supabase.instance.client,
             ),
+            child: BlocProvider<EventDetailBloc>(
+            create: (context) => EventDetailBloc(
+              eventDetailRepository: context.read<EventDetailRepository>(),
+            )..add(LoadEventDetail(eventSlug: eventSlug)),
             child: EventDetailScreen(eventSlug: eventSlug),
+          ),
           );
         },
       ),

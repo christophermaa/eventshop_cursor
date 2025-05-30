@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../bloc/faq_bloc.dart';
+import '../../../bloc/faq/faq_bloc.dart';
 import 'package:eventshop_cursor/shared/models/faq_model.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_html/flutter_html.dart';

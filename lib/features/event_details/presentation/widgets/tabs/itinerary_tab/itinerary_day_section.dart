@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/bloc/itinerary_state.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/itinerary/itinerary_state.dart';
+import 'package:eventshop_cursor/shared/models/itinerary_item_model.dart';
 import 'itinerary_time_group.dart';
 
 /// Widget for a single day section in the itinerary tab, including header and time-of-day groups.

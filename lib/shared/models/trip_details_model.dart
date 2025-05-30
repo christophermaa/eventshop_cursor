@@ -206,6 +206,9 @@ class TripDetailsModel extends Equatable {
     );
   }
 
+  /// Converts this [TripDetailsModel] instance to a JSON map.
+  Map<String, dynamic> toJson() => _$TripDetailsModelToJson(this);
+
   @override
   List<Object?> get props => [
         eventId,

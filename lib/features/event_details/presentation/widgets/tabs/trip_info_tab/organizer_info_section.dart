@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
-import '../../../../../../../shared/models/event_detail_models.dart';
 
 // You might want to reuse/adapt `event_organizer_section.dart` if it's suitable
 // For now, a placeholder:
 
 /// A section to display organizer information for a trip.
+/// Displays organizer information for the event.
+/// Accepts [EventModel] and uses its organizationId.
+import '../../../../../../../shared/models/event_model.dart';
+
 class OrganizerInfoSection extends StatelessWidget {
-  /// The full event detail model (might contain organizer info not specific to trip_details).
-  final FullEventDetailModel eventDetail;
+  /// The event model containing organizer info.
+  final EventModel event;
 
   /// Creates an [OrganizerInfoSection].
-  const OrganizerInfoSection({Key? key, required this.eventDetail}) : super(key: key);
+  const OrganizerInfoSection({Key? key, required this.event}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-        final organizationId = eventDetail.organizationId;
+    final organizationId = event.organizationId;
 
-    if (organizationId == null || organizationId.isEmpty) {
+    if (organizationId.isEmpty) {
       return const SizedBox.shrink(); // No organization ID to fetch details
     }
 

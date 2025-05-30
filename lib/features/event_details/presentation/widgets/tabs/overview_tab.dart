@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
-import '../../../../../../../shared/models/event_detail_models.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
+// import '../../../../../../../shared/models/event_detail_models.dart'; // Potentially remove if EventModel covers all needs here
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_description_section.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_datetime_section.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_location_section.dart';
@@ -11,7 +12,7 @@ import 'package:eventshop_cursor/features/event_details/presentation/widgets/sec
 /// {@endtemplate}
 class OverviewTab extends StatelessWidget {
   /// The detailed event data.
-  final FullEventDetailModel eventDetail;
+  final EventModel eventDetail;
 
   /// {@macro overview_tab}
   const OverviewTab({super.key, required this.eventDetail});

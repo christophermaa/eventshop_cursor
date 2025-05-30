@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import '../../../../../../../shared/models/event_detail_models.dart';
+import 'package:eventshop_cursor/shared/models/itinerary_item_model.dart';
 import 'itinerary_icon_mapper.dart';
 
 /// Widget for displaying a single itinerary item as a card/tile in the itinerary tab.
@@ -12,7 +11,7 @@ class ItineraryItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String formattedStartTime = item.startTime != null ? DateFormat('HH:mm').format(item.startTime!) : '';
+    final String formattedStartTime = item.startTime ?? ''; // Use startTime string directly, or empty if null
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 0),
       elevation: 0,

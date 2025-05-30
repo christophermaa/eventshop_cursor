@@ -292,6 +292,320 @@ BEGIN
      1800, 'EUR', 100, 100, true, NULL);
 END $$;
 
+-- === Additional Seed Data for All Events ===
+
+-- Arctic Lights Lapland Tour: More ticket types, add-ons, and merchandise
+DO $$
+DECLARE
+    event_id_lapland UUID;
+    org_id_lapland UUID;
+    child_ticket_lapland_id UUID;
+    group_ticket_lapland_id UUID;
+    insurance_addon_id UUID;
+    souvenir_mug_id UUID;
+    aurora_photo_addon_id UUID;
+BEGIN
+    SELECT id, organization_id INTO event_id_lapland, org_id_lapland 
+    FROM temp_event_details WHERE slug = 'arctic-lights-lapland-2025';
+
+    IF event_id_lapland IS NULL THEN RAISE NOTICE 'Event arctic-lights-lapland-2025 not found, skipping additional seeds.'; RETURN; END IF;
+
+    -- Extra Ticket Types
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Lapland Tour - Child Ticket', '<p>Discounted ticket for children under 12 years old.</p>', 95000, 'EUR', 6, 6, true)
+    RETURNING id INTO child_ticket_lapland_id;
+
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Lapland Tour - Group Ticket (4+)', '<p>Special price for groups of 4 or more participants.</p>', 600000, 'EUR', 3, 3, true)
+    RETURNING id INTO group_ticket_lapland_id;
+
+    -- More Add-ons
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_service', 'Travel Insurance Package', '<p>Comprehensive travel insurance for the duration of your trip.</p>', 3500, 'EUR', 20, 20, true)
+    RETURNING id INTO insurance_addon_id;
+
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_activity', 'Aurora Photography Excursion', '<p>Join a guided night excursion with a pro photographer. Includes equipment rental.</p>', 14000, 'EUR', 8, 8, true)
+    RETURNING id INTO aurora_photo_addon_id;
+
+    -- Merchandise
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Lapland Tour Souvenir Mug', '<p>Ceramic mug featuring the Arctic Lights Lapland 2025 logo.</p>', 1800, 'EUR', 40, 40, true, '{ "image_url": "https://picsum.photos/seed/lapland_mug/300/300", "color": "White", "volume_ml": 350 }')
+    RETURNING id INTO souvenir_mug_id;
+
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Arctic Lights Beanie', '<p>Warm beanie hat with embroidered aurora motif.</p>', 2200, 'EUR', 30, 30, true, '{ "image_url": "https://picsum.photos/seed/lapland_beanie/300/300", "sizes": ["One Size"], "color": "Midnight Blue" }');
+
+    -- Extra Itinerary Items
+    INSERT INTO public.itinerary_items (
+        event_id, title, description_html, item_type, day_number, start_time, duration_minutes, location_name, is_optional, display_order
+    ) VALUES
+        (event_id_lapland, 'Morning Sauna & Ice Swimming', '<p>Try a traditional Finnish sauna followed by a dip in an icy lake!</p>', 'activity', 2, '07:30:00', 90, 'Lakeside Sauna', true, 0),
+        (event_id_lapland, 'Lappish Handicraft Workshop', '<p>Make your own souvenir with local artisans.</p>', 'workshop_session', 4, '15:00:00', 120, 'Craft Studio', true, 2),
+        (event_id_lapland, 'Farewell Gala Dinner', '<p>A festive dinner with local entertainment to celebrate the end of your adventure.</p>', 'meal', 4, '19:00:00', 120, 'Hotel Banquet Hall', false, 3);
+END $$;
+
+-- === Arctic Lights Lapland Tour: Dramatically Expanded Data ===
+DO $$
+DECLARE
+    event_id_lapland UUID;
+    org_id_lapland UUID;
+    ticket_premium_id UUID;
+    ticket_family_id UUID;
+    ticket_solo_id UUID;
+    ticket_senior_id UUID;
+    ticket_student_id UUID;
+    addon_private_guide_id UUID;
+    addon_spa_id UUID;
+    addon_meal_upgrade_id UUID;
+    addon_sim_id UUID;
+    addon_airport_lounge_id UUID;
+    addon_gear_rental_id UUID;
+    merch_scarf_id UUID;
+    merch_water_bottle_id UUID;
+    merch_gloves_id UUID;
+    merch_postcards_id UUID;
+    merch_photo_book_id UUID;
+    merch_travel_journal_id UUID;
+    merch_handmade_craft_id UUID;
+BEGIN
+    SELECT id, organization_id INTO event_id_lapland, org_id_lapland 
+    FROM temp_event_details WHERE slug = 'arctic-lights-lapland-2025';
+
+    IF event_id_lapland IS NULL THEN RAISE NOTICE 'Event arctic-lights-lapland-2025 not found, skipping expanded seeds.'; RETURN; END IF;
+
+    -- Dramatically Expanded Ticket Types
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Premium Arctic Lights Experience', '<p>Includes all premium excursions, private airport transfer, and nightly aurora wake-up call.</p>', 290000, 'EUR', 4, 4, true)
+    RETURNING id INTO ticket_premium_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Family Adventure Pass (2 Adults + 2 Kids)', '<p>Special package for families, includes kids activities and family suite.</p>', 520000, 'EUR', 2, 2, true)
+    RETURNING id INTO ticket_family_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Solo Explorer', '<p>Perfect for solo travelers. Includes single room and group meetups.</p>', 185000, 'EUR', 3, 3, true)
+    RETURNING id INTO ticket_solo_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Senior Discovery', '<p>For guests 65+, includes gentle activities and extra comfort amenities.</p>', 165000, 'EUR', 2, 2, true)
+    RETURNING id INTO ticket_senior_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'ticket_tier', 'Student Adventure', '<p>Discounted rate for students (ID required). Shared accommodation.</p>', 135000, 'EUR', 3, 3, true)
+    RETURNING id INTO ticket_student_id;
+
+    -- Dramatically Expanded Add-ons
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_service', 'Private Guide (Full Trip)', '<p>Your own expert guide for a fully personalized Lapland experience.</p>', 49000, 'EUR', 2, 2, true)
+    RETURNING id INTO addon_private_guide_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_service', 'Lapland Spa & Wellness Access', '<p>Unlimited access to spa, saunas, and wellness center throughout your stay.</p>', 11000, 'EUR', 8, 8, true)
+    RETURNING id INTO addon_spa_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_food_bev', 'Premium Meal Upgrade', '<p>Upgrade to gourmet dinners with wine pairings every night.</p>', 8500, 'EUR', 10, 10, true)
+    RETURNING id INTO addon_meal_upgrade_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_service', 'Finnish SIM Card (Unlimited Data)', '<p>Stay connected with unlimited data during your trip.</p>', 3500, 'EUR', 10, 10, true)
+    RETURNING id INTO addon_sim_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_service', 'Airport Lounge Access (Helsinki/Rovaniemi)', '<p>Relax in style before your journey with premium lounge access.</p>', 3200, 'EUR', 8, 8, true)
+    RETURNING id INTO addon_airport_lounge_id;
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES (uuid_generate_v4(), event_id_lapland, org_id_lapland, 'addon_rental', 'Snowshoe & Winter Gear Rental', '<p>Rent snowshoes, poles, and extra winter gear for the full trip.</p>', 4500, 'EUR', 10, 10, true)
+    RETURNING id INTO addon_gear_rental_id;
+
+    -- Dramatically Expanded Merchandise
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Arctic Lights Scarf', '<p>Wool scarf with aurora-inspired colors and event logo.</p>', 3200, 'EUR', 20, 20, true, '{ "image_url": "https://picsum.photos/seed/lapland_scarf/300/300", "color": "Aurora Green", "material": "Wool" }'),
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Lapland Stainless Water Bottle', '<p>Insulated bottle, keeps drinks hot or cold for hours.</p>', 2700, 'EUR', 25, 25, true, '{ "image_url": "https://picsum.photos/seed/lapland_bottle/300/300", "volume_ml": 500, "color": "Silver" }'),
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Thermal Gloves', '<p>Warm, touchscreen-compatible gloves with event branding.</p>', 2100, 'EUR', 18, 18, true, '{ "image_url": "https://picsum.photos/seed/lapland_gloves/300/300", "sizes": ["S", "M", "L"], "color": "Black" }'),
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Lapland Postcard Set', '<p>Set of 8 postcards featuring stunning Lapland landscapes.</p>', 900, 'EUR', 40, 40, true, '{ "image_url": "https://picsum.photos/seed/lapland_postcards/300/300", "count": 8 }'),
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Aurora Borealis Photo Book', '<p>High-quality photo book with images from your trip and the northern lights.</p>', 4900, 'EUR', 10, 10, true, '{ "image_url": "https://picsum.photos/seed/lapland_photobook/300/300", "pages": 48 }'),
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Lapland Travel Journal', '<p>Custom journal to record your Arctic adventure.</p>', 1700, 'EUR', 15, 15, true, '{ "image_url": "https://picsum.photos/seed/lapland_journal/300/300", "pages": 96 }'),
+        (event_id_lapland, org_id_lapland, 'merchandise_event', 'Handmade Sami Bracelet', '<p>Traditional Sami handicraft, ethically sourced and unique.</p>', 5800, 'EUR', 8, 8, true, '{ "image_url": "https://picsum.photos/seed/lapland_sami/300/300", "material": "Reindeer Leather & Pewter" }');
+
+    -- Dramatically Expanded Itinerary Items
+    INSERT INTO public.itinerary_items (
+        event_id, title, description_html, item_type, day_number, start_time, duration_minutes, location_name, is_optional, display_order
+    ) VALUES
+        (event_id_lapland, 'Sunrise Snowshoe Trek', '<p>Early morning trek through pristine snowfields. Includes gear and guide.</p>', 'activity', 2, '06:30:00', 120, 'Forest Trail', true, 0),
+        (event_id_lapland, 'Ice Fishing on Frozen Lake', '<p>Try your hand at traditional ice fishing, warm drinks provided.</p>', 'activity', 2, '13:00:00', 90, 'Lake Area', true, 3),
+        (event_id_lapland, 'Sauna Ritual & Snow Rolling', '<p>Experience the invigorating Finnish sauna tradition and snow rolling.</p>', 'activity', 3, '17:00:00', 60, 'Hotel Spa', false, 2),
+        (event_id_lapland, 'Northern Lights Wake-Up Service', '<p>Opt-in to be woken up if the aurora appears overnight.</p>', 'other', 3, '22:00:00', NULL, 'Hotel', true, 3),
+        (event_id_lapland, 'Local Sami Culture Evening', '<p>Storytelling, music, and crafts with local Sami hosts.</p>', 'other', 4, '20:00:00', 120, 'Community Hall', false, 4),
+        (event_id_lapland, 'Snow Castle Visit', '<p>Tour a castle built entirely of snow and ice, with optional ice bar visit.</p>', 'guided_tour_slot', 4, '13:00:00', 120, 'Snow Castle', true, 2),
+        (event_id_lapland, 'Optional Cross-Country Skiing', '<p>Guided skiing session for all levels. Equipment provided.</p>', 'activity', 4, '10:00:00', 120, 'Ski Trail', true, 1),
+        (event_id_lapland, 'Winter Photography Workshop', '<p>Learn to capture the beauty of Lapland in winter with your camera or phone.</p>', 'workshop_session', 2, '14:00:00', 90, 'Hotel Lounge', true, 4),
+        (event_id_lapland, 'Kids Snow Fun Park', '<p>Supervised snow play and games for children.</p>', 'activity', 2, '15:00:00', 120, 'Snow Park', true, 5),
+        (event_id_lapland, 'Solo Travelers Meetup', '<p>Meet other solo travelers for a group dinner and activities.</p>', 'other', 1, '18:00:00', 120, 'Hotel Restaurant', true, 3),
+        (event_id_lapland, 'Senior Gentle Walk', '<p>Leisurely walk for seniors with local nature guide.</p>', 'activity', 2, '11:00:00', 60, 'Accessible Trail', true, 2),
+        (event_id_lapland, 'Student Night Out', '<p>Special evening for students with live music and games.</p>', 'activity', 3, '21:00:00', 180, 'Hotel Bar', true, 4);
+END $$;
+
+-- Helsinki Culinary Weekend: More add-ons, ticket tiers, and merchandise
+DO $$
+DECLARE
+    event_id_helsinki_culinary UUID;
+    org_id_helsinki_culinary UUID;
+    child_ticket_helsinki_id UUID;
+    group_ticket_helsinki_id UUID;
+    vegan_addon_id UUID;
+    souvenir_apron_id UUID;
+BEGIN
+    SELECT id, organization_id INTO event_id_helsinki_culinary, org_id_helsinki_culinary 
+    FROM temp_event_details WHERE slug = 'helsinki-culinary-weekend-2025';
+
+    IF event_id_helsinki_culinary IS NULL THEN RAISE NOTICE 'Event helsinki-culinary-weekend-2025 not found, skipping additional seeds.'; RETURN; END IF;
+
+    -- Extra Ticket Types
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_helsinki_culinary, org_id_helsinki_culinary, 'ticket_tier', 'Culinary Weekend - Child Ticket', '<p>Discounted ticket for children under 12. Includes special kids menu.</p>', 18000, 'EUR', 3, 3, true)
+    RETURNING id INTO child_ticket_helsinki_id;
+
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_helsinki_culinary, org_id_helsinki_culinary, 'ticket_tier', 'Culinary Weekend - Group Pass (4+)', '<p>Special price for groups of 4+ adults.</p>', 150000, 'EUR', 2, 2, true)
+    RETURNING id INTO group_ticket_helsinki_id;
+
+    -- More Add-ons
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_helsinki_culinary, org_id_helsinki_culinary, 'addon_food_bev', 'Vegan Menu Upgrade', '<p>Upgrade your meals to a gourmet vegan menu for the entire weekend.</p>', 3500, 'EUR', 5, 5, true)
+    RETURNING id INTO vegan_addon_id;
+
+    -- Merchandise
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_helsinki_culinary, org_id_helsinki_culinary, 'merchandise_event', 'Official Culinary Weekend Apron', '<p>High-quality apron with event logo, perfect for your home kitchen.</p>', 2900, 'EUR', 15, 15, true, '{ "image_url": "https://picsum.photos/seed/culinary_apron/300/300", "color": "Black", "material": "Cotton" }')
+    RETURNING id INTO souvenir_apron_id;
+
+    -- Extra Itinerary Items
+    INSERT INTO public.itinerary_items (
+        event_id, title, description_html, item_type, day_number, start_time, duration_minutes, location_name, is_optional, display_order
+    ) VALUES
+        (event_id_helsinki_culinary, 'Kids Cooking Workshop', '<p>Fun hands-on cooking class for kids, led by a local chef.</p>', 'workshop_session', 2, '11:00:00', 90, 'Culinary Studio', true, 2),
+        (event_id_helsinki_culinary, 'Cocktail Masterclass', '<p>Learn to craft signature Nordic cocktails with a professional mixologist.</p>', 'workshop_session', 2, '16:00:00', 60, 'Hotel Bar', true, 3);
+END $$;
+
+-- Nordic Beats Fest: More ticket types, add-ons, and merchandise
+DO $$
+DECLARE
+    event_id_nordic_beats UUID;
+    org_id_nordic_beats UUID;
+    group_ticket_nordic_beats_id UUID;
+    child_ticket_nordic_beats_id UUID;
+    cap_merch_id UUID;
+    insurance_addon_id UUID;
+BEGIN
+    SELECT id, organization_id INTO event_id_nordic_beats, org_id_nordic_beats 
+    FROM temp_event_details WHERE slug = 'nordic-beats-fest-2025';
+
+    IF event_id_nordic_beats IS NULL THEN RAISE NOTICE 'Event nordic-beats-fest-2025 not found, skipping additional seeds.'; RETURN; END IF;
+
+    -- Extra Ticket Types
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_nordic_beats, org_id_nordic_beats, 'ticket_tier', 'Nordic Beats Fest - Group Pass (6+)', '<p>Discounted entry for groups of 6 or more.</p>', 33000, 'EUR', 10, 10, true)
+    RETURNING id INTO group_ticket_nordic_beats_id;
+
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_nordic_beats, org_id_nordic_beats, 'ticket_tier', 'Nordic Beats Fest - Child Ticket', '<p>Reduced price ticket for children under 12. Must be accompanied by an adult.</p>', 2000, 'EUR', 30, 30, true)
+    RETURNING id INTO child_ticket_nordic_beats_id;
+
+    -- More Add-ons
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_nordic_beats, org_id_nordic_beats, 'addon_service', 'Event Insurance', '<p>Optional event insurance for ticket holders.</p>', 700, 'EUR', 100, 100, true)
+    RETURNING id INTO insurance_addon_id;
+
+    -- Merchandise
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_nordic_beats, org_id_nordic_beats, 'merchandise_event', 'Nordic Beats Fest Cap', '<p>Adjustable cap with embroidered festival logo.</p>', 1700, 'EUR', 120, 120, true, '{ "image_url": "https://picsum.photos/seed/nb_cap/300/300", "color": "Nordic Blue", "sizes": ["One Size"] }')
+    RETURNING id INTO cap_merch_id;
+
+    -- Extra Itinerary Items
+    INSERT INTO public.itinerary_items (
+        event_id, title, description_html, item_type, day_number, start_time, duration_minutes, location_name, is_optional, display_order
+    ) VALUES
+        (event_id_nordic_beats, 'Pre-Festival Yoga Session', '<p>Start your festival day with a relaxing yoga session on the grass.</p>', 'activity', 1, '09:00:00', 60, 'Festival Lawn', true, 0),
+        (event_id_nordic_beats, 'Silent Disco', '<p>Dance the night away at our late-night silent disco party.</p>', 'activity', 2, '23:00:00', 120, 'Club Tent', true, 3);
+END $$;
+
+-- Helsinki Indie Rock Autumn: More merchandise and add-ons
+DO $$
+DECLARE
+    event_id_indie_rock UUID;
+    org_id_indie_rock UUID;
+    mug_merch_id UUID;
+    tote_merch_id UUID;
+    insurance_addon_id UUID;
+BEGIN
+    SELECT id, organization_id INTO event_id_indie_rock, org_id_indie_rock 
+    FROM temp_event_details WHERE slug = 'helsinki-indie-rock-autumn-2025';
+
+    IF event_id_indie_rock IS NULL THEN RAISE NOTICE 'Event helsinki-indie-rock-autumn-2025 not found, skipping additional seeds.'; RETURN; END IF;
+
+    -- More Merchandise
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_indie_rock, org_id_indie_rock, 'merchandise_event', 'Indie Rock Autumn - Coffee Mug', '<p>Ceramic mug with Indie Rock Autumn 2025 artwork.</p>', 1500, 'EUR', 40, 40, true, '{ "image_url": "https://picsum.photos/seed/ir_mug/300/300", "color": "White", "volume_ml": 350 }')
+    RETURNING id INTO mug_merch_id;
+
+    INSERT INTO public.products (
+        event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active, metadata
+    ) VALUES
+        (event_id_indie_rock, org_id_indie_rock, 'merchandise_event', 'Indie Rock Autumn - Tote Bag', '<p>Canvas tote bag with band logos and event branding.</p>', 1900, 'EUR', 60, 60, true, '{ "image_url": "https://picsum.photos/seed/ir_tote/300/300", "color": "Natural", "material": "Canvas" }')
+    RETURNING id INTO tote_merch_id;
+
+    -- More Add-ons
+    INSERT INTO public.products (
+        id, event_id, organization_id, type, name, description_html, unit_price_cents, currency, total_quantity_available, remaining_quantity, is_active
+    ) VALUES
+        (uuid_generate_v4(), event_id_indie_rock, org_id_indie_rock, 'addon_service', 'Ticket Insurance', '<p>Optional ticket insurance for peace of mind.</p>', 600, 'EUR', 100, 100, true)
+    RETURNING id INTO insurance_addon_id;
+
+    -- Extra Itinerary Items
+    INSERT INTO public.itinerary_items (
+        event_id, title, description_html, item_type, day_number, start_time, duration_minutes, location_name, is_optional, display_order
+    ) VALUES
+        (event_id_indie_rock, 'Band Q&A Panel', '<p>Interact with your favorite artists in a live Q&A session.</p>', 'workshop_session', 1, '16:00:00', 60, 'Main Stage', true, 2),
+        (event_id_indie_rock, 'Afterparty DJ Set', '<p>Keep the night going with an exclusive DJ set after the main concert.</p>', 'activity', 1, '23:30:00', 90, 'Club Tent', true, 3);
+END $$;
+
 DROP TABLE IF EXISTS temp_event_details;
 
 COMMIT;

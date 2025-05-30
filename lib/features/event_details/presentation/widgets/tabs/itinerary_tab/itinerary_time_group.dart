@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../../../../shared/models/event_detail_models.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/bloc/itinerary_state.dart';
+import 'package:eventshop_cursor/shared/models/itinerary_item_model.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/itinerary/itinerary_state.dart';
 import 'itinerary_item_tile.dart';
 import 'package:eventshop_cursor/shared/models/enum/itinerary_item_type_enum.dart';
 

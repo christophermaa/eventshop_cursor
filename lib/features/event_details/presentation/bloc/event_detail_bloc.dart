@@ -3,8 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 // import 'dart:developer'; // Import for log - Removed as unused
 
-import '../../data/event_detail_repository.dart';
-import '../../../../shared/models/event_detail_models.dart';
+import '../../data/repositories/event_detail_repository.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
+import 'package:eventshop_cursor/shared/models/trip_details_model.dart'; // Added import
+import 'package:eventshop_cursor/shared/models/enum/event_category_enum.dart'; // Added import
 
 part 'event_detail_event.dart';
 part 'event_detail_state.dart';
@@ -27,7 +29,13 @@ class EventDetailBloc extends Bloc<EventDetailEvent, EventDetailState> {
       final eventDetail = await eventDetailRepository.getEventDetailBySlug(event.eventSlug);
 
       if (eventDetail != null) {
-        emit(EventDetailLoaded(eventDetail: eventDetail));
+        TripDetailsModel? tripDetails;
+        // Check if the event type is 'trip' and fetch trip details accordingly
+        // Assuming EventModel.eventType stores the string name of the enum, e.g., "trip"
+        if (eventDetail.eventType == EventCategoryEnum.trip.name) {
+          tripDetails = await eventDetailRepository.fetchTripDetailsForEvent(eventDetail.id);
+        }
+        emit(EventDetailLoaded(eventDetail: eventDetail, tripDetails: tripDetails));
       } else {
         emit(const EventDetailError(message: 'Event not found.'));
       }

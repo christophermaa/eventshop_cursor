@@ -1,68 +1,144 @@
 import 'package:flutter/material.dart';
-import '../../../../../../shared/models/event_detail_models.dart';
-/// Potentially import ProductType enum if you have it, e.g.:
-/// import 'package:eventshop_cursor/shared/models/enums/product_type_enum.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/product/product_bloc.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/product/product_event.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/product/product_state.dart';
+import 'package:eventshop_cursor/shared/models/product_model.dart';
+import 'package:eventshop_cursor/shared/widgets/products/activity_list_item_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/products/rental_list_item_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/products/service_list_item_widget.dart';
+import 'package:eventshop_cursor/shared/widgets/products/merchandise_list_item_widget.dart';
 
-/// A tab to display available activities or add-ons for a trip event.
-/// This can also include merchandise or other purchasable items related to the event.
-class ActivitiesTab extends StatelessWidget {
-  /// The full event detail model.
-  final FullEventDetailModel eventDetail;
+import 'package:eventshop_cursor/shared/models/enum/product_type_enum.dart';
 
-  /// Creates an [ActivitiesTab].
-  const ActivitiesTab({Key? key, required this.eventDetail}) : super(key: key);
+/// {@template activities_tab}
+/// Displays all activities, rentals, services, and merchandise for an event, grouped by type.
+/// Uses shared product widgets for each product type.
+/// This widget is read-only and does not handle selection or cart logic.
+/// {@endtemplate}
+class ActivitiesTab extends StatefulWidget {
+  /// The full event detail model containing all products.
+  final EventModel event;
+  const ActivitiesTab({Key? key, required this.event}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    // Example: Filter products that are activities, rentals, or merchandise
-    // final relevantProducts = eventDetail.products
-    //     ?.where((p) => p.productType == ProductType.activity || 
-    //                    p.productType == ProductType.rental ||
-    //                    p.productType == ProductType.merchandise) // Assuming ProductModel has productType
-    //     .toList();
+  _ActivitiesTabState createState() => _ActivitiesTabState();
+}
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
+class _ActivitiesTabState extends State<ActivitiesTab> {
+
+  @override
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Dispatch event to load products when the widget's dependencies change,
+    // or if it's the initial load. This is generally safer than initState for BlocProvider.of.
+    final productBloc = BlocProvider.of<ProductBloc>(context);
+    // A more robust check might involve comparing current eventId with a previously loaded one in the BLoC state.
+    // For now, we ensure it's dispatched if not already successfully loaded for this specific event.
+    if (!(productBloc.state is ProductLoadSuccess && (productBloc.state as ProductLoadSuccess).allProducts.isNotEmpty && (productBloc.state as ProductLoadSuccess).allProducts.first.eventId == widget.event.id)) {
+       productBloc.add(LoadProductsRequested(widget.event.id));
+    }
+  }
+
+  Widget build(BuildContext context) {
+    Widget _buildSectionWidget(String title, List<ProductModel> products, ProductTypeEnum type) {
+      if (products.isEmpty) return const SizedBox.shrink();
+      
+      List<Widget> childrenWidgets = [];
+      switch (type) {
+        case ProductTypeEnum.addonActivity:
+          childrenWidgets = products.map((p) => ActivityListItemWidget(product: p)).toList();
+          break;
+        case ProductTypeEnum.addonRental:
+          childrenWidgets = products.map((p) => RentalListItemWidget(product: p)).toList();
+          break;
+        case ProductTypeEnum.addonService:
+          childrenWidgets = products.map((p) => ServiceListItemWidget(product: p)).toList();
+          break;
+        case ProductTypeEnum.merchandiseEvent:
+        case ProductTypeEnum.merchandiseOrg:
+          childrenWidgets = products.map((p) => MerchandiseListItemWidget(product: p)).toList();
+          break;
+        default:
+          // Handle other types or ignore
+          break;
+      }
+
+      if (childrenWidgets.isEmpty) return const SizedBox.shrink();
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Activities & Extras', style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16.0),
-          // Placeholder content - replace with actual product listing
-          const Text('Information about available activities, rentals, merchandise, and other add-ons will be displayed here.'),
-          const SizedBox(height: 12.0),
-          Text(
-            'This section will list items from `eventDetail.products`. You can filter them based on their type (e.g., ACTIVITY, RENTAL, MERCHANDISE, FOOD_VOUCHER) once that data is available and structured in your `ProductModel`.',
-            style: Theme.of(context).textTheme.bodyMedium,
+          Semantics(
+            header: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 16.0, bottom: 4.0),
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
           ),
-          const SizedBox(height: 12.0),
-          // Example of how you might list products:
-          // if (relevantProducts == null || relevantProducts.isEmpty) ...[
-          //   const Text('No specific activities or extras listed for this event yet.'),
-          // ] else ...[
-          //   ListView.builder(
-          //     shrinkWrap: true,
-          //     physics: const NeverScrollableScrollPhysics(),
-          //     itemCount: relevantProducts.length,
-          //     itemBuilder: (context, index) {
-          //       final product = relevantProducts[index];
-          //       return Card(
-          //         margin: const EdgeInsets.symmetric(vertical: 8.0),
-          //         child: ListTile(
-          //           leading: product.imageUrl != null ? Image.network(product.imageUrl!, width: 50, height: 50, fit: BoxFit.cover) : const Icon(Icons.local_activity),
-          //           title: Text(product.name ?? 'Unnamed Item'),
-          //           subtitle: Text(product.description ?? 'No description available.'),
-          //           trailing: Text(product.priceCents != null ? '\$${(product.priceCents! / 100).toStringAsFixed(2)}' : 'Price TBD'),
-          //           onTap: () {
-          //             // Handle tap, e.g., show product details or add to cart
-          //           },
-          //         ),
-          //       );
-          //     },
-          //   ),
-          // ],
+          ...childrenWidgets,
+          const SizedBox(height: 24),
+          const Divider(height: 32, thickness: 1),
         ],
-      ),
+      );
+    }
+
+    return BlocBuilder<ProductBloc, ProductState>(
+      builder: (context, state) {
+        if (state is ProductLoadInProgress) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (state is ProductLoadFailure) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                state.errorMessage,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        }
+        if (state is ProductLoadSuccess) {
+          if (state.allProducts.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  'No activities, rentals, services, or merchandise available for this event.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+
+          final categorized = state.categorizedProducts;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionWidget('Activities', categorized[ProductTypeEnum.addonActivity] ?? [], ProductTypeEnum.addonActivity),
+                _buildSectionWidget('Rentals', categorized[ProductTypeEnum.addonRental] ?? [], ProductTypeEnum.addonRental),
+                _buildSectionWidget('Services', categorized[ProductTypeEnum.addonService] ?? [], ProductTypeEnum.addonService),
+                _buildSectionWidget('Merchandise', [
+                  ...(categorized[ProductTypeEnum.merchandiseEvent] ?? []),
+                  ...(categorized[ProductTypeEnum.merchandiseOrg] ?? []),
+                ], ProductTypeEnum.merchandiseEvent), // Use one type for widget mapping
+              ],
+            ),
+          );
+        }
+        return const Center(child: Text('Please wait...')); // Initial or unexpected state
+      },
     );
+
   }
 }

@@ -6,18 +6,16 @@ class EventBookNowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-          textStyle: Theme.of(context).textTheme.labelLarge,
-          // Consider using theme colors:
-          // backgroundColor: Theme.of(context).colorScheme.primary,
-          // foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        ),
-        onPressed: onPressed,
-        child: const Text('Book Now'),
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+        textStyle: Theme.of(context).textTheme.labelLarge,
+        // Consider using theme colors:
+        // backgroundColor: Theme.of(context).colorScheme.primary,
+        // foregroundColor: Theme.of(context).colorScheme.onPrimary,
       ),
+      onPressed: onPressed,
+      child: const Text('Book Now'),
     );
   }
 }

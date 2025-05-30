@@ -1,269 +1,282 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/features/event_details/data/repositories/event_detail_repository.dart';
+import 'package:eventshop_cursor/features/event_details/data/repositories/faq_repository.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/bloc/event_detail_bloc.dart';
-import 'package:eventshop_cursor/features/event_details/data/event_detail_repository.dart';
-import 'package:eventshop_cursor/shared/models/event_detail_models.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/faq/faq_bloc.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_book_now_button.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_hero_image.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_title_section.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/activities_tab/activities_tab.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/faq_tab/faq_tab.dart'; // This imports FaqTabLoader
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/itinerary_tab/itinerary_tab.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/bloc/product/product_bloc.dart';
+import 'package:eventshop_cursor/features/event_details/data/repositories/product_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/overview_tab.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/tickets_tab/tickets_tab.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/trip_info_tab/trip_info_tab.dart';
+import 'package:eventshop_cursor/shared/models/enum/event_category_enum.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
+import 'package:eventshop_cursor/shared/models/trip_details_model.dart';
 
-// Import widgets
-import '../widgets/sections/event_hero_image.dart';
-import '../widgets/sections/event_title_section.dart';
-import '../widgets/sections/event_book_now_button.dart';
-import '../widgets/tabs/tickets_tab/tickets_tab.dart';
-import '../widgets/tabs/trip_info_tab/trip_info_tab.dart';
-import '../widgets/tabs/activities_tab/activities_tab.dart';
-import '../widgets/tabs/faq_tab/faq_tab.dart';
-import '../bloc/faq_bloc.dart';
-import '../widgets/tabs/generic_details_tab.dart';
-import '../widgets/tabs/artist_tab.dart'; // New for Concert
-import '../widgets/tabs/itinerary_tab/itinerary_tab.dart'; // New for Trip
-
-// Removed: import '../widgets/tabs/addons_tab.dart';
-
-/// Screen that displays the detailed information about a specific event.
-class EventDetailScreen extends StatefulWidget {
-  /// The slug of the event to display.
+/// Screen to display detailed information about a specific event.
+///
+/// Requires an `eventSlug` to fetch the event details.
+class EventDetailScreen extends StatelessWidget {
   final String eventSlug;
 
-  /// Creates an [EventDetailScreen] for the given [eventSlug].
-  const EventDetailScreen({Key? key, required this.eventSlug}) : super(key: key);
+  const EventDetailScreen({super.key, required this.eventSlug});
 
   @override
-  State<EventDetailScreen> createState() => _EventDetailScreenState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => EventDetailBloc(
+            eventDetailRepository: RepositoryProvider.of<EventDetailRepository>(context),
+          )..add(LoadEventDetail(eventSlug: eventSlug)),
+        ),
+        BlocProvider(
+          create: (context) {
+            // Get EventDetailRepository to access its SupabaseClient
+            final eventDetailRepo = RepositoryProvider.of<EventDetailRepository>(context);
+            // Create FaqRepositoryImpl with the SupabaseClient
+            final faqRepo = FaqRepositoryImpl(supabaseClient: eventDetailRepo.supabaseClient);
+            return FaqBloc(
+              faqRepository: faqRepo,
+            );
+          },
+        ),
+      ],
+      child: const _EventDetailScreenView(),
+    );
+  }
 }
 
-class _EventDetailScreenState extends State<EventDetailScreen> with SingleTickerProviderStateMixin {
+class _EventDetailScreenView extends StatefulWidget {
+  const _EventDetailScreenView();
+
+  @override
+  State<_EventDetailScreenView> createState() => _EventDetailScreenViewState();
+}
+
+class _EventDetailScreenViewState extends State<_EventDetailScreenView> with SingleTickerProviderStateMixin {
+  late ScrollController _scrollController;
+  bool _isAppBarSolid = false;
+  bool _showAppBarTitle = false;
+
+  // Thresholds for AppBar changes
+  // expandedHeight (250.0) - kToolbarHeight (standard AppBar height, typically 56.0)
+  static const double _appBarSolidThresholdOffset = 250.0 - kToolbarHeight - 30.0; // Becomes solid a bit earlier
+  static const double _appBarTitleThresholdOffset = 250.0 - kToolbarHeight; // Title appears when fully collapsed or close
+
   TabController? _tabController;
-  List<Tab> _activeTabs = [];
-  List<Widget> _activeTabViews = [];
-  String? _currentTabConfigKey;
 
-  void _initializeOrUpdateTabs(FullEventDetailModel event) {
-    String newTabConfigKey;
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_scrollListener);
+  }
 
-    // Log details for debugging concert tab condition
-    print('EventDetailScreen: _initializeOrUpdateTabs - event.id: ${event.id}');
-    print('EventDetailScreen: _initializeOrUpdateTabs - event.eventType: ${event.eventType}');
-    print('EventDetailScreen: _initializeOrUpdateTabs - event.concertDetails: ${event.concertDetails?.toJson()}'); // Assuming toJson exists
-    print('EventDetailScreen: _initializeOrUpdateTabs - event.concertDetails?.artistNames: ${event.concertDetails?.artistNames}');
+  void _scrollListener() {
+    final offset = _scrollController.offset;
+    final bool shouldBeSolid = offset >= _appBarSolidThresholdOffset;
+    final bool shouldShowTitle = offset >= _appBarTitleThresholdOffset;
 
-    // Determine tab configuration based on event type
-    if (event.tripDetails != null) {
-      newTabConfigKey = 'trip';
-    } else if (event.eventType == 'CONCERT' && 
-               event.concertDetails?.artistNames != null && 
-               event.concertDetails!.artistNames!.isNotEmpty) {
-      newTabConfigKey = 'concert';
-    } else {
-      newTabConfigKey = 'other';
-    }
-
-    if (_tabController == null || _currentTabConfigKey != newTabConfigKey) {
-      print('EventDetailScreen: _initializeOrUpdateTabs - Tab configuration changing from $_currentTabConfigKey to $newTabConfigKey');
-      _currentTabConfigKey = newTabConfigKey;
-      _tabController?.dispose(); // Dispose old controller if exists
-
-      _activeTabs.clear();
-      _activeTabViews.clear();
-
-      switch (newTabConfigKey) {
-        case 'trip':
-          _activeTabs = [
-            const Tab(text: 'Info'),
-            const Tab(text: 'Activities'),
-            const Tab(text: 'Itinerary'),
-            const Tab(text: 'FAQ'),
-          ];
-          _activeTabViews = [
-            TripInfoTab(eventDetail: event),
-            ActivitiesTab(eventDetail: event),
-            ItineraryTab(eventDetail: event),
-            FaqTabLoader(eventId: event.id!),
-          ];
-          break;
-        case 'concert':
-          _activeTabs = [
-            const Tab(text: 'Details'),
-            const Tab(text: 'Artist'),
-            const Tab(text: 'Tickets'),
-          ];
-          _activeTabViews = [
-            GenericDetailsTab(eventDetail: event),
-            ArtistTab(eventDetail: event),
-            TicketsTab(eventDetail: event),
-          ];
-          break;
-        case 'other':
-        default:
-          _activeTabs = [
-            const Tab(text: 'Info'),
-            const Tab(text: 'Tickets'),
-          ];
-          _activeTabViews = [
-            GenericDetailsTab(eventDetail: event),
-            TicketsTab(eventDetail: event),
-          ];
-          break;
-      }
-      _tabController = TabController(length: _activeTabs.length, vsync: this);
+    if (mounted && (_isAppBarSolid != shouldBeSolid || _showAppBarTitle != shouldShowTitle)) {
+      setState(() {
+        _isAppBarSolid = shouldBeSolid;
+        _showAppBarTitle = shouldShowTitle;
+      });
     }
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
     _tabController?.dispose();
     super.dispose();
   }
 
-  /// Builds the event detail screen with tabs, hero image, and persistent FAQ state.
+  List<Widget> _buildTabs(EventModel event) {
+    print('[EventDetailScreen] _buildTabs: event.eventType raw value: "${event.eventType}"');
+    final EventCategoryEnum? category = EventCategoryEnum.fromString(event.eventType);
+    print('[EventDetailScreen] _buildTabs: EventCategoryEnum.fromString result: $category');
+    final bool isTrip = category == EventCategoryEnum.trip;
+    print('[EventDetailScreen] _buildTabs: isTrip comparison result: $isTrip');
+    if (EventCategoryEnum.fromString(event.eventType) == EventCategoryEnum.trip) {
+      return const [
+        Tab(text: 'Info'),
+        Tab(text: 'Activities'),
+        Tab(text: 'Itinerary'),
+        Tab(text: 'FAQ'),
+      ];
+    } else {
+      return const [
+        Tab(text: 'Overview'),
+        Tab(text: 'Tickets'),
+      ];
+    }
+  }
+
+  List<Widget> _buildTabViews(EventModel event, TripDetailsModel? tripDetails) {
+    if (EventCategoryEnum.fromString(event.eventType) == EventCategoryEnum.trip) {
+      return [
+        TripInfoTab(event: event, tripDetails: tripDetails),
+        BlocProvider<ProductBloc>(
+                  create: (context) => ProductBloc(productRepository: ProductRepository(supabaseClient: Supabase.instance.client)),
+                  child: ActivitiesTab(event: event),
+                ),
+        ItineraryTab(event: event), // Assuming ItineraryTab takes EventModel
+        FaqTabLoader(eventId: event.id), // Corrected to FaqTabLoader
+      ];
+    } else {
+      return [
+        OverviewTab(eventDetail: event), // Corrected parameter name
+        TicketsTab(eventDetail: event),  // Corrected parameter name
+      ];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<EventDetailBloc>(
-      create: (context) => EventDetailBloc(
-        eventDetailRepository: RepositoryProvider.of<EventDetailRepository>(context),
-      )..add(LoadEventDetail(eventSlug: widget.eventSlug)),
-      child: BlocBuilder<EventDetailBloc, EventDetailState>(
-        builder: (context, state) {
-          String appBarTitle = 'Event Details';
-          Widget bodyContent;
+    return BlocConsumer<EventDetailBloc, EventDetailState>(
+      listener: (context, state) {
+        if (state is EventDetailLoaded) {
+          // Dispatch FaqRequested when event details are loaded
+          BlocProvider.of<FaqBloc>(context).add(FaqRequested(state.eventDetail.id));
 
-          if (state is EventDetailLoaded) {
-            final event = state.eventDetail;
-            appBarTitle = event.title ?? 'Event Details';
-            _initializeOrUpdateTabs(event);
-
-            if (_tabController == null) {
-              bodyContent = const Center(child: Text('Initializing event details...'));
-            } else {
-              // Provide FAQ BLoC for all tabs, persistent across tab switches
-              bodyContent = BlocProvider<FaqBloc>(
-                key: ValueKey(event.id!), // Ensures BLoC is preserved for the same event
-                create: (context) => FaqBloc(
-                  repository: RepositoryProvider.of<EventDetailRepository>(context),
-                )..add(FaqRequested(event.id!)),
-                child: NestedScrollView(
-                  headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-                    return <Widget>[
-                      SliverToBoxAdapter(
-                        child: EventHeroImage(imageUrl: event.mainImageUrl),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: EventTitleSection(title: event.title),
-                        ),
-                      ),
-                      SliverPersistentHeader(
-                        delegate: _SliverAppBarDelegate(
-                          TabBar(
-                            controller: _tabController!,
-                            tabs: _activeTabs,
-                            labelColor: Theme.of(context).colorScheme.primary,
-                            unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
-                            indicatorColor: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                        pinned: true,
-                      ),
-                    ];
-                  },
-                  body: TabBarView(
-                    controller: _tabController!,
-                    children: _activeTabViews,
-                  ),
-                ),
-              );
-            }
-          } else if (state is EventDetailLoading) {
-            appBarTitle = 'Loading...';
-            bodyContent = const Center(child: CircularProgressIndicator());
-          } else if (state is EventDetailError) {
-            appBarTitle = 'Error';
-            bodyContent = Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Text(
-                  'Sorry, we couldn\'t load this event. Please try again later.',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          } else {
-            appBarTitle = 'Unknown State';
-            bodyContent = Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Text(
-                  'An unknown error occurred. Please try again later.',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
+          final tabs = _buildTabs(state.eventDetail);
+          // Initialize or update TabController only when tabs change or first loaded
+          if (_tabController == null || _tabController!.length != tabs.length) {
+            _tabController?.dispose(); // Dispose old controller if length changes
+            _tabController = TabController(length: tabs.length, vsync: this);
           }
-
-          return Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.pop(),
-              ),
-              title: Text(appBarTitle),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.share),
-                  onPressed: () {
-                    // TODO: Implement share functionality
-                  },
-                ),
-              ],
-            ),
-            body: Stack(
-              children: [
-                bodyContent,
-                if (state is EventDetailLoaded)
-                  Positioned(
-                    bottom: 16.0,
-                    left: 16.0,
-                    right: 16.0,
-                    child: EventBookNowButton(
-                      onPressed: () {
-                        // TODO: Navigate to booking/checkout screen
-                      },
-                    ),
-                  ),
-              ],
-            ),
+        }
+      },
+      builder: (context, state) {
+        if (state is EventDetailLoading || state is EventDetailInitial) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
           );
-        },
-      ),
+        }
+
+        if (state is EventDetailError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Error')),
+            body: Center(child: Text(state.message)),
+          );
+        }
+
+        if (state is EventDetailLoaded) {
+          final event = state.eventDetail;
+          final tripDetails = state.tripDetails;
+          final tabs = _buildTabs(event);
+          final tabViews = _buildTabViews(event, tripDetails);
+
+          // Ensure TabController is initialized if it hasn't been by the listener yet
+          // This can happen if the state is already EventDetailLoaded on first build.
+          if (_tabController == null || _tabController!.length != tabs.length) {
+             _tabController?.dispose();
+            _tabController = TabController(length: tabs.length, vsync: this);
+          }
+          
+          return Scaffold(
+            body: DefaultTabController(
+              length: tabs.length,
+              child: NestedScrollView(
+                controller: _scrollController, // Assign the scroll controller
+                headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) { // innerBoxIsScrolled is no longer directly used for AppBar styling here
+                  return <Widget>[
+                    SliverAppBar(
+                      title: _showAppBarTitle ? Text(event.title) : null, // Show title based on scroll
+                      pinned: true,
+                      floating: false, // Set to true if you want it to appear as soon as you scroll up
+                      backgroundColor: _isAppBarSolid 
+                          ? (Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).colorScheme.surface) 
+                          : Colors.transparent,
+                      elevation: _isAppBarSolid 
+                          ? (Theme.of(context).appBarTheme.scrolledUnderElevation ?? 0.5) 
+                          : 0.0,
+                      expandedHeight: 250.0, // Height of the hero image
+                      flexibleSpace: FlexibleSpaceBar(
+                        // title: _showAppBarTitle ? Text(event.title) : null, // Alternative: title in FlexibleSpaceBar
+                        // titlePadding: EdgeInsetsDirectional.only(start: 72, bottom: 16),
+                        // centerTitle: false, // Adjust as needed
+                        background: EventHeroImage(imageUrl: event.mainImageUrl),
+                      ),
+                      actions: [
+                        IconButton(
+                          icon: const Icon(Icons.share),
+                          onPressed: () {
+                            // TODO: Implement share functionality
+                          },
+                        ),
+                      ],
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: EventTitleSection(title: event.title),
+                      ),
+                    ),
+                    SliverPersistentHeader(
+                      delegate: _SliverTabBarDelegate(
+                        TabBar(
+                          controller: _tabController,
+                          tabs: tabs,
+                          labelColor: Theme.of(context).colorScheme.primary,
+                          unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                          indicatorColor: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      pinned: true,
+                    ),
+                  ];
+                },
+                body: TabBarView(
+                  controller: _tabController,
+                  children: tabViews,
+                ),
+              ),
+            ),
+            floatingActionButton: EventBookNowButton(
+              onPressed: () {
+                // TODO: Implement book now functionality
+              },
+            ),
+            floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+          );
+        }
+        return const Scaffold(body: Center(child: Text('Unknown state')));
+      },
     );
   }
 }
 
-// Helper class for SliverPersistentHeader to make TabBar sticky
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  _SliverAppBarDelegate(this._tabBar);
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  _SliverTabBarDelegate(this.tabBar);
 
-  final TabBar _tabBar;
-
-  @override
-  double get minExtent => _tabBar.preferredSize.height;
-  @override
-  double get maxExtent => _tabBar.preferredSize.height;
+  final TabBar tabBar;
 
   @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+  double get minExtent => tabBar.preferredSize.height;
+  @override
+  double get maxExtent => tabBar.preferredSize.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor, // Ensures tab bar background matches theme
-      child: _tabBar,
+      color: Theme.of(context).scaffoldBackgroundColor, // Or another appropriate background color
+      child: tabBar,
     );
   }
 
   @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return _tabBar != oldDelegate._tabBar; // Rebuild if tab bar instance changes
+  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) {
+    return tabBar != oldDelegate.tabBar;
   }
 }
