@@ -1,7 +1,7 @@
 # EventShop Project Overview & Development Roadmap
 
-**Version:** 1.1
-**Date:** June 2024
+**Version:** 1.2
+**Date:** May 2025
 **Author:** [Your Development Team]
 
 ---
@@ -19,13 +19,31 @@ The project follows a feature-first architecture using BLoC pattern for state ma
 
 ## 2. Current Project Status
 
-The project is in the early development phase with the following completed components:
+The project has progressed beyond initial setup, with significant foundational work and feature development underway. Completed components include:
 
-- Schema design (v2.2.1) with comprehensive table definitions including advanced product and ticket models
-- Row Level Security (RLS) policies designed for all tables
-- Database functions and triggers for user/organization setup and data integrity
-- Initial project structure created with basic Flutter configuration 
-- Dependencies added in pubspec.yaml
+- **Database & Backend:**
+    - Comprehensive database schema design (refer to `database_schema.md`).
+    - Supabase backend initialized, including Auth.
+    - (RLS policies, database functions, and triggers are assumed to be in progress or designed as per original documentation).
+- **Core Application Infrastructure:**
+    - Robust project structure following a feature-first architecture within the `lib` directory.
+    - Dependency management via `pubspec.yaml` with key packages for state management, routing, UI, and backend integration.
+    - Environment configuration using `assets/.env` files, loaded via `flutter_dotenv`.
+    - Main application entry point (`main.dart`) configured with:
+        - Global BLoC observer (`SimpleBlocObserver`).
+        - Dependency injection using `MultiProvider` for repositories (e.g., `AuthRepositoryImpl`, `UserProfileRepositoryImpl`) and BLoCs.
+        - Initialization of core BLoCs: `AuthBloc`, `ProfileBloc`, and `SettingsBloc`.
+    - Navigation implemented using `go_router` (`AppRouter`), including auth-aware routing logic.
+    - Application-wide theming (`AppTheme` for Material 3) and localization setup (`AppLocalizations`).
+    - Global error handling using `runZonedGuarded`.
+- **Feature Development (Initial Stages):**
+    - Scaffolding and initial logic for multiple feature modules within `lib/features/`, including:
+        - `authentication`: Contains BLoCs, repositories, models, and UI screens for login/signup (approx. 41 files/dirs).
+        - `user_profile`: Manages user data and settings, with `ProfileBloc`, `SettingsBloc`, repositories, and models (approx. 18 files/dirs).
+        - `events_discovery` (approx. 17 files/dirs), `event_details` (approx. 46 files/dirs), `booking` (approx. 5 files/dirs), `user_tickets` (approx. 6 files/dirs), `search` (approx. 17 files/dirs): Core user-facing features under development.
+        - `organization_admin` (approx. 5 files/dirs), `platform_admin` (approx. 1 file/dir): For administrative functionalities.
+        - `splash` (approx. 2 files/dirs), `messages` (approx. 1 file/dir), `user_orders` (directory exists): Supporting features.
+    - Shared components in `lib/shared/` including numerous models (approx. 26) and widgets (approx. 19).
 
 Next steps involve implementing the core functionality following the roadmap outlined in this document.
 
@@ -43,15 +61,43 @@ Next steps involve implementing the core functionality following the roadmap out
 - **UI Framework:** Material 3 Design System
 
 ### Key Dependencies
-- `supabase_flutter`: For backend integration
-- `flutter_bloc`: For state management
-- `equatable`: For value comparison in BLoC states/events
-- `go_router`: For declarative routing
-- `flutter_stripe` & `flutter_stripe_web`: For payment processing
-- `intl`: For localization and formatting
-- `qr_flutter` & `mobile_scanner`: For ticket QR code generation and scanning
-- `image_picker`: For handling image uploads
-- `http`: For API calls to Edge Functions
+- **Backend & Database:**
+    - `supabase_flutter`: For Supabase integration (Auth, Database, Storage).
+    - `http`: For direct HTTP calls, potentially to Edge Functions.
+- **State Management:**
+    - `flutter_bloc`: Core BLoC library.
+    - `provider`: For dependency injection, used with `MultiProvider` in `main.dart`.
+    - `equatable`: For value comparison in BLoC states/events.
+- **Routing & Navigation:**
+    - `go_router`: Declarative routing.
+- **UI & UX:**
+    - `google_fonts`: For custom fonts.
+    - `intl`: For internationalization and localization.
+    - `flutter_localizations` (SDK): For framework localization.
+    - `country_code_picker`, `country_picker`: For country selection UI.
+    - `phone_form_field`: For formatted phone number input.
+    - `pinput`: For PIN input fields (e.g., OTP).
+    - `cached_network_image`: For displaying and caching network images.
+    - `flutter_svg`: For rendering SVG images.
+    - `shimmer`: For loading placeholder UIs.
+    - `flutter_html`: For rendering HTML content.
+- **Payments:**
+    - `flutter_stripe`: For Stripe integration. (`flutter_stripe_web` is noted in `pubspec.yaml` but commented out; can be enabled if web-specific Stripe features are needed).
+- **Utilities:**
+    - `flutter_dotenv`: For managing environment variables.
+    - `logger`: For application logging.
+    - `shared_preferences`: For simple key-value local storage.
+    - `dartz`: For functional programming constructs (e.g., `Either`).
+    - `uuid`: For generating unique identifiers.
+    - `path_provider`: For accessing file system paths.
+    - `url_launcher`: For launching URLs.
+- **Media & Scanning:**
+    - `qr_flutter`: For generating QR codes.
+    - `mobile_scanner`: For scanning QR codes/barcodes.
+    - `image_picker`, `image_cropper`: For selecting and cropping images.
+- **Development & Code Generation:**
+    - `json_annotation`: Annotations for `json_serializable`.
+    - Dev Dependencies: `json_serializable`, `build_runner` (for model/asset code generation), `flutter_lints`.
 
 ---
 
@@ -62,8 +108,14 @@ The project follows a feature-first architecture with the following directory st
 
 ```
 lib/
-├── app.dart                    # Main application widget (MaterialApp, BlocProviders, Router)
-├── main.dart                   # Main entry point, environment setup, DI setup
+├── main.dart                   # Main entry point of the application. Handles:
+│                               #   - Initialization of critical services (Supabase, DotEnv).
+│                               #   - Setup of global BLoC observer (`SimpleBlocObserver`).
+│                               #   - Dependency injection using `MultiProvider` for BLoCs and Repositories.
+│                               #   - Running the root widget `EventShopApp`.
+├── app.dart                    # Contains an `App` widget (also a `StatelessWidget` with `MaterialApp.router`).
+│                               # `EventShopApp` in `main.dart` is the current effective root. This file might be an
+│                               # alternative setup or legacy code. (Consider for refactoring/cleanup).
 │
 ├── core/                       # App-wide, non-feature-specific infrastructure & utilities
 │   ├── config/                 # App configuration
@@ -260,7 +312,7 @@ This approach allows for:
    - Create detailed event pages with tabbed information sections
    - Implement itinerary display for trips with day-by-day breakdown
    - Show available product types (tickets, add-ons, merchandise)
-   - Add related events recommendations
+   - Add related events recommendations (not implemented yet)
 
 ### Phase 3: Product Selection & Checkout (4 weeks)
 1. **Product Selection** (2 weeks)

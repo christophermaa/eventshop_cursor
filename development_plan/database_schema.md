@@ -1,7 +1,7 @@
 # Comprehensive Database Schema for Event Marketplace Platform
 
-**Version:** 2.3.0 (Phase 2 Discovery & Trip Enhancements)
-**Date:** [Current Date]
+**Version:** 2.4.0 (Phase 2 Discovery & Trip Enhancements)
+**Date:** May 2025
 **Author:** [Your Name/Team]
 
 ## 1. Introduction
@@ -460,6 +460,7 @@ Below are the 13 canonical enums defined in the database and represented in Dart
 *   `short_summary` (text, nullable)
 *   `primary_category_id` (uuid, nullable)
     *   References `categories(id)` ON DELETE SET NULL.
+*   `event_type` (event_category_enum, default: 'general_event', not null)
 *   `status` (entity_status, default: `'draft'`, not null)
     *   Uses `entity_status` ENUM (`draft`, `pending_approval`, `published`, `private_published`, `canceled`, `completed`, `archived`).
 *   `start_datetime` (timestamptz, not null)
@@ -620,6 +621,7 @@ Below are the 13 canonical enums defined in the database and represented in Dart
 *   `metadata` (jsonb, nullable)
 *   `created_at` (timestamptz, default: `now()`, not null)
 *   `updated_at` (timestamptz, default: `now()`, not null)
+*   `image_url` (text, nullable)
 
 #### `waitlist_entries` (For Sold-Out Products)
 *Allows users to join a waitlist for products that are currently unavailable.*
