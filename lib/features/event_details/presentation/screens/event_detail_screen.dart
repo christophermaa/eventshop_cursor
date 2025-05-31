@@ -103,11 +103,11 @@ class _EventDetailScreenViewState extends State<_EventDetailScreenView> with Sin
 
   List<Widget> _buildTabs(EventModel event) {
     print('[EventDetailScreen] _buildTabs: event.eventType raw value: "${event.eventType}"');
-    final EventCategoryEnum? category = EventCategoryEnum.fromString(event.eventType);
+    final EventCategoryEnum? category = eventCategoryEnumFromString(event.eventType);
     print('[EventDetailScreen] _buildTabs: EventCategoryEnum.fromString result: $category');
     final bool isTrip = category == EventCategoryEnum.trip;
     print('[EventDetailScreen] _buildTabs: isTrip comparison result: $isTrip');
-    if (EventCategoryEnum.fromString(event.eventType) == EventCategoryEnum.trip) {
+    if (eventCategoryEnumFromString(event.eventType) == EventCategoryEnum.trip) {
       return const [
         Tab(text: 'Info'),
         Tab(text: 'Activities'),
@@ -123,7 +123,7 @@ class _EventDetailScreenViewState extends State<_EventDetailScreenView> with Sin
   }
 
   List<Widget> _buildTabViews(EventModel event, TripDetailsModel? tripDetails) {
-    if (EventCategoryEnum.fromString(event.eventType) == EventCategoryEnum.trip) {
+    if (eventCategoryEnumFromString(event.eventType) == EventCategoryEnum.trip) {
       return [
         TripInfoTab(event: event, tripDetails: tripDetails),
         BlocProvider<ProductBloc>(

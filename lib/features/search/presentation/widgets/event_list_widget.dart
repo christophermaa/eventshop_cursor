@@ -163,6 +163,8 @@ class _EventListWidgetState extends State<EventListWidget> {
                     event: event,
                     onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
                     isListView: false, 
+                    // Show summary only in wide web grid view
+                    showSummary: true,
                   ),
                 ),
               );

@@ -12,7 +12,7 @@ import 'package:eventshop_cursor/shared/models/faq_model.dart'; // Added for Faq
 @immutable
 class EventModel extends Equatable {
   /// The type of the event (e.g., 'trip', 'concert', etc.)
-  final String? eventType;
+  final String eventType;
   /// The unique identifier for the event.
   final String id;
   /// The ID of the organization hosting the event.
@@ -89,7 +89,7 @@ class EventModel extends Equatable {
 
   /// Creates an [EventModel].
   const EventModel({
-    this.eventType,
+    required this.eventType,
     required this.id,
     required this.organizationId,
     this.organizationName,
@@ -128,9 +128,15 @@ class EventModel extends Equatable {
   });
 
   /// Creates an [EventModel] from a JSON map.
+  /// Creates an [EventModel] from a JSON map.
+  /// Throws [ArgumentError] if event_type is missing or null.
   factory EventModel.fromJson(Map<String, dynamic> json) {
+    final eventType = json['event_type'];
+    if (eventType == null) {
+      throw ArgumentError('event_type is required in EventModel JSON');
+    }
     return EventModel(
-      eventType: json['event_type'] as String?,
+      eventType: eventType as String,
       id: json['id'] as String,
       organizationId: json['organization_id'] as String,
       organizationName: json['organization_name'] as String?,
@@ -212,8 +218,11 @@ class EventModel extends Equatable {
     };
   }
 
+  /// Returns a copy of this EventModel with updated fields.
+  /// 
+  /// The [eventType] field is required and cannot be null.
   EventModel copyWith({
-    String? eventType,
+    required String eventType,
     String? id,
     String? organizationId,
     String? organizationName,

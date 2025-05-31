@@ -37,12 +37,12 @@ class _FaqTab extends StatelessWidget {
         if (state is FaqLoading) {
           // Show shimmer effect while loading FAQs
           return Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(vertical: 16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: List.generate(3, (index) =>
                 Shimmer.fromColors(
-                  baseColor: Theme.of(context).colorScheme.surfaceVariant,
+                  baseColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                   highlightColor: Theme.of(context).colorScheme.surface,
                   child: Container(
                     margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -96,7 +96,7 @@ class _FaqTab extends StatelessWidget {
               final colorScheme = Theme.of(context).colorScheme;
 
               return Card(
-                margin: EdgeInsets.symmetric(horizontal: horizontalPadding / 2, vertical: verticalPadding / 1.5),
+                margin: EdgeInsets.symmetric(horizontal: horizontalPadding / 2, vertical: verticalPadding / 4),
                 elevation: 0.5,
                 color: colorScheme.surfaceContainerLowest,
                 shape: RoundedRectangleBorder(
@@ -110,7 +110,7 @@ class _FaqTab extends StatelessWidget {
                   collapsedTextColor: colorScheme.onSurface,
                   backgroundColor: Colors.transparent, // Card provides background
                   collapsedBackgroundColor: Colors.transparent,
-                  tilePadding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding * 1.5),
+                  tilePadding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding * 0.5),
                   childrenPadding: EdgeInsets.only(left: horizontalPadding, right: horizontalPadding, bottom: horizontalPadding),
                   shape: const Border(), // Removes internal top/bottom borders when expanded
                   collapsedShape: const Border(), // Removes internal top/bottom borders when collapsed

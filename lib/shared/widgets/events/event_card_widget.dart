@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; 
 import 'package:eventshop_cursor/shared/widgets/buttons/favorite_icon_widget.dart'; 
 import 'package:country_picker/country_picker.dart';
+import 'package:eventshop_cursor/shared/models/enum/event_category_enum.dart';
 
 
 // If EventModel is truly shared or identical, this is fine.
@@ -39,6 +40,9 @@ class EventCardWidget extends StatelessWidget {
   /// If true, this card is being shown in the mobile carousel view (compact, no details)
   final bool isInMobileCarousel;
 
+  /// Whether to show the summary/description snippet under the title.
+  final bool showSummary;
+
   /// {@macro event_card_widget}
   const EventCardWidget({
     super.key,
@@ -49,10 +53,14 @@ class EventCardWidget extends StatelessWidget {
     this.isInCarouselWeb = false,
     this.fixedCardHeight,
     this.isInMobileCarousel = false,
+    this.showSummary = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Debug: print eventType to diagnose mapping issues
+    // ignore: avoid_print
+    print('[EventCardWidget] event.eventType: \'${event.eventType}\' mapped to: \'${eventCategoryEnumFromString(event.eventType).displayName}\'');
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
@@ -135,7 +143,7 @@ class EventCardWidget extends StatelessWidget {
                                   ? (textTheme.titleMedium?.fontSize ?? 16) * listViewFontScaleFactor
                                   : textTheme.titleMedium?.fontSize),
                         ),
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       SizedBox(height: titleBottomSpacing),
@@ -150,7 +158,7 @@ class EventCardWidget extends StatelessWidget {
                         listViewFontScaleFactor: listViewFontScaleFactor,
                       ),
                       // --- SECTION 3: Details/description (web: below base content, with spacing) ---
-                      if ((isInCarouselWeb || isInCarousel) && !isInMobileCarousel) ...[
+                      if ((isInCarouselWeb || isInCarousel || showSummary) && !isInMobileCarousel) ...[
                         const SizedBox(height: 8),
                         (event.shortSummary != null && event.shortSummary!.isNotEmpty)
                             ? Text(
@@ -287,29 +295,28 @@ class EventCardWidget extends StatelessWidget {
     List<Widget> collectedChips = [];
     const double chipCornerRadius = 8.0; // Defines the roundness of the rectangular chips
 
-    // 1. Primary Category Chip
-    if (event.primaryCategoryName != null && event.primaryCategoryName!.isNotEmpty) {
+    // Use event_type as category chip
+    final categoryEnum = eventCategoryEnumFromString(event.eventType);
+    final categoryLabel = categoryEnum.displayName;
+    if (categoryLabel.isNotEmpty) {
       collectedChips.add(_buildChip(
         context,
-        event.primaryCategoryName!,
+        categoryLabel,
         isPrimary: true,
         cornerRadius: chipCornerRadius,
       ));
     }
 
-    // 2. Secondary Category Chips
-    // Add only if less than 2 chips are already present
-    if (event.secondaryCategoryNames != null) {
-      for (var categoryName in event.secondaryCategoryNames!) {
-        if (collectedChips.length < 2) { // Max 2 chips total
+    // Add secondary categories as chips
+    if (event.secondaryCategoryNames.isNotEmpty) {
+      for (final secondary in event.secondaryCategoryNames) {
+        if (secondary.trim().isNotEmpty) {
           collectedChips.add(_buildChip(
             context,
-            categoryName,
+            secondary,
             isPrimary: false,
             cornerRadius: chipCornerRadius,
           ));
-        } else {
-          break; // Stop if we already have 2 chips
         }
       }
     }
@@ -412,20 +419,21 @@ class EventCardWidget extends StatelessWidget {
   Widget _buildMobileCategoryTagLine(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    String? subcategory = event.secondaryCategoryNames.isNotEmpty ? event.secondaryCategoryNames.first : null;
+    final categoryEnum = eventCategoryEnumFromString(event.eventType);
+    String subcategory = categoryEnum.displayName;
     // Placeholder for tag logic (if/when tags are implemented)
     String? tag = null; // TODO: Replace with actual tag logic if available
-    if (subcategory == null && tag == null) return const SizedBox.shrink();
+    if ((subcategory == null || subcategory.isEmpty) && tag == null) return const SizedBox.shrink();
     return Row(
       children: [
-        if (subcategory != null)
+        if (subcategory != null && subcategory.isNotEmpty)
           Text(
             subcategory,
             style: textTheme.labelMedium?.copyWith(color: colorScheme.primary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-        if (subcategory != null && tag != null)
+        if (subcategory != null && subcategory.isNotEmpty && tag != null)
           const Text(' · ', style: TextStyle(fontWeight: FontWeight.bold)),
         if (tag != null)
           Text(
@@ -442,44 +450,38 @@ class EventCardWidget extends StatelessWidget {
   Widget _buildWebCategoryTagAndPriceRow(BuildContext context, String priceDisplay, bool isInCarousel, EventModel event) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    String? subcategory = event.secondaryCategoryNames.isNotEmpty ? event.secondaryCategoryNames.first : null;
+    final categoryEnum = eventCategoryEnumFromString(event.eventType);
+    String subcategory = categoryEnum.displayName;
     // Placeholder for tag logic (if/when tags are implemented)
     String? tag = null; // TODO: Replace with actual tag logic if available
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // --- Subcategory/tag left-aligned ---
-        Expanded(
-          child: Row(
-            children: [
-              if (subcategory != null)
-                Text(
-                  subcategory,
-                  style: textTheme.labelMedium?.copyWith(color: colorScheme.primary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              if (subcategory != null && tag != null)
-                const Text(' · ', style: TextStyle(fontWeight: FontWeight.bold)),
-              if (tag != null)
-                Text(
-                  tag,
-                  style: textTheme.labelMedium?.copyWith(color: colorScheme.secondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-            ],
+        if (subcategory != null && subcategory.isNotEmpty)
+          Text(
+            subcategory,
+            style: textTheme.labelMedium?.copyWith(color: colorScheme.primary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ),
-        // --- Price right-aligned ---
+        if (subcategory != null && subcategory.isNotEmpty && tag != null)
+          const Text(' · ', style: TextStyle(fontWeight: FontWeight.bold)),
+        if (tag != null)
+          Text(
+            tag,
+            style: textTheme.labelMedium?.copyWith(color: colorScheme.secondary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        // Existing price widget
+        const Spacer(),
         Text(
           priceDisplay,
-          style: (isInCarousel ? textTheme.labelSmall : textTheme.titleSmall)?.copyWith(
-            color: textTheme.bodyMedium?.color,
-            fontWeight: event.isFree ? FontWeight.bold : FontWeight.normal,
-          ),
+          style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.bold),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
   }
-} 
+}

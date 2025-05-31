@@ -107,10 +107,10 @@ class TripOverviewSection extends StatelessWidget {
     final spacing = theme.extension<AppSpacing>()!;
 
     return Chip(
-      avatar: icon != null ? Icon(icon, size: 18, color: colorScheme.onPrimaryContainer) : null,
+      avatar: icon != null ? Icon(icon, size: 18, color: colorScheme.onPrimary) : null,
       label: Text(label),
-      backgroundColor: colorScheme.primaryContainer,
-      labelStyle: textTheme.labelLarge?.copyWith(color: colorScheme.onPrimaryContainer),
+      backgroundColor: colorScheme.primary,
+      labelStyle: textTheme.labelLarge?.copyWith(color: colorScheme.onPrimary),
       padding: EdgeInsets.symmetric(horizontal: spacing.s, vertical: spacing.xs),
     );
   }
