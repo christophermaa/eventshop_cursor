@@ -1,194 +1,432 @@
-Key Principles for Directory:
-
-    Strong Feature Encapsulation: Each feature should be as self-contained as possible, minimizing dependencies on other features.
-
-    Clear Layering within Features: Adhere to a strict presentation (UI), domain (BLoC/Use Cases), and data (Repositories/Data Sources) layering within each feature.
-
-    Shared vs. Core: Differentiate between truly core infrastructure and shared UI components/utilities.
-
-    Scalability: The structure should make it easy to add new features without significantly refactoring existing ones.
-
-
-lib/
-├── app.dart                    # Main application widget (MaterialApp, BlocProviders, Router)
-├── main.dart                   # Main entry point, environment setup, DI setup
-│
-├── core/                       # App-wide, non-feature-specific infrastructure & utilities
-│   ├── config/                 # App configuration
+lib
+├── app.dart
+├── core
+│   ├── config
 │   │   ├── app_config.dart
 │   │   └── app_constants.dart
-│   ├── navigation/             # Routing setup
+│   ├── error_handling
+│   │   └── app_exception.dart
+│   ├── navigation
 │   │   ├── app_router.dart
-│   │   └── route_names.dart
-│   ├── network/                # API client setup
-│   │   ├── supabase_client.dart
-│   │   └── http_client.dart    # For Edge Functions
-│   ├── theme/                  # Global UI styling
-│   │   ├── app_theme.dart
-│   │   └── ...
-│   ├── utils/                  # Generic utility functions
-│   │   ├── date_formatter.dart
-│   │   └── ...
-│   └── error_handling/         # Global error management
-│       ├── app_exception.dart
-│       └── failure.dart        # Simplified error/failure representation for BLoCs
-│
-├── shared/                     # Code shared across MULTIPLE features
-│   ├── models/                 # Commonly used data models (with fromJson/toJson)
-│   │   ├── user_model.dart     # Now might be directly used by features if simple
-│   │   ├── event_model.dart    # Base event structure if widely used
-│   │   ├── product_model.dart  # Base product structure
-│   │   └── ...
-│   ├── widgets/                # Common UI widgets used across many features
-│   │   ├── custom_app_bar.dart
-│   │   ├── loading_indicator.dart
-│   │   └── ...
-│   └── localization/           # Internationalization
-│
-└── features/                   # Feature-specific modules
-    ├── authentication/
-    │   ├── data/
-    │   │   ├── models/         # Auth-specific request/response models (LoginCredentials)
-    │   │   └── auth_repository.dart # Now contains data fetching logic (interacts with Supabase/network)
-    │   ├── presentation/
-    │   │   ├── bloc/
-    │   │   │   ├── auth_bloc.dart  # BLoC directly calls AuthRepository methods
-    │   │   │   ├── auth_event.dart
-    │   │   │   └── auth_state.dart
-    │   │   ├── screens/
-    │   │   │   ├── login_screen.dart
-    │   │   │   └── onboarding_flow_screen.dart
-    │   │   └── widgets/
-    │   └── authentication.dart
-    │
-    ├── user_profile/
-    │   ├── data/
-    │   │   ├── models/         # (e.g., UserSettingsModel)
-    │   │   └── user_profile_repository.dart # Fetches/updates profile & settings
-    │   ├── presentation/
-    │   │   ├── bloc/           # (ProfileBloc - calls UserProfileRepository)
-    │   │   ├── screens/
-    │   │   │   ├── profile_screen.dart
-    │   │   │   └── user_settings_screen.dart
-    │   │   └── widgets/
-    │   └── user_profile.dart
-    │
-    ├── events_discovery/
-    │   ├── data/
-    │   │   ├── models/         # (e.g., EventCardModel - can reuse shared.event_model or extend)
-    │   │   └── event_discovery_repository.dart
-    │   ├── presentation/
-    │   │   ├── bloc/           # (EventListBloc - calls EventDiscoveryRepository)
-    │   │   ├── screens/
-    │   │   └── widgets/
-    │   └── events_discovery.dart
-    │
-    ├── event_details/
-    │   ├── data/
-    │   │   ├── models/         # (FullEventDetailModel - might compose shared models)
-    │   │   └── event_detail_repository.dart
-    │   ├── presentation/
-    │   │   ├── bloc/           # (EventDetailBloc - calls EventDetailRepository)
-    │   │   ├── screens/
-    │   │   └── widgets/
-    │   └── event_details.dart
-    │
-    ├── booking/                # Cart, checkout, payment
-    │   ├── data/
-    │   │   ├── models/         # (CartItemModel, OrderModel - may reuse shared.order_model)
-    │   │   └── booking_repository.dart # Handles creating payment intents, confirming orders
-    │   ├── presentation/
-    │   │   ├── bloc/           # (CartBloc, CheckoutBloc)
-    │   │   ├── screens/
-    │   │   └── widgets/
-    │   └── booking.dart
-    │
-    ├── user_tickets/
-    │   ├── data/
-    │   │   ├── models/         # (UserTicketDisplayModel)
-    │   │   └── user_tickets_repository.dart
-    │   ├── presentation/
-    │   │   ├── bloc/           # (MyTicketsBloc)
-    │   │   ├── screens/
-    │   │   └── widgets/
-    │   └── user_tickets.dart
-    │
-    ├── organization_admin/     # Top-level feature for organizer tools
-    │   ├── core/               # Shared elements within org_admin (e.g., OrgAdminScaffold)
-    │   ├── data/               # Repositories specific to org admin tasks
-    │   │   └── org_admin_main_repository.dart # Example
-    │   ├── presentation/
-    │   │   ├── bloc/           # (OrgDashboardBloc)
-    │   │   ├── screens/        # (OrgDashboardScreen)
-    │   │   └── widgets/
-    │   ├── sub_features/       # Each sub-feature follows the simplified data/presentation structure
-    │   │   ├── event_management/
-    │   │   │   ├── data/
-    │   │   │   │   └── event_crud_repository.dart
-    │   │   │   ├── presentation/
-    │   │   │   │   ├── bloc/
-    │   │   │   │   └── screens/
-    │   │   │   └── ...
-    │   │   ├── product_management/
-    │   │   └── ...
-    │   └── organization_admin.dart
-    │
-    └── platform_admin/         # Top-level feature for super admin tools
-        ├── ...                 # (Follows similar simplified data/presentation structure)
-        └── platform_admin.dart
-
-Key Simplifications and How to Expand Later:
-
-    No Explicit domain/ Layer (for now):
-
-        entities/ are merged with data/models/ or shared/models/: Your models in the data layer will now serve as both data transfer objects (with fromJson/toJson) and the primary representation of your business objects.
-
-        repositories/ interfaces are implicitly defined by the concrete data/repositories/..._repository.dart classes: The public methods of these repository classes become the contract.
-
-        usecases/ are initially omitted: The logic that would go into use cases is now handled directly within the BLoCs or, if complex and reusable within the data layer, within the repository itself. BLoCs will call repository methods directly.
-
-        Expansion Path: If a feature's BLoC becomes too complex with business logic, or if you need to reuse a specific piece of business logic across multiple BLoCs (or even in a different presentation pattern later), you can then:
-
-            Introduce a domain/ layer for that feature.
-
-            Define pure entities/.
-
-            Define repositories/ interfaces.
-
-            Move business logic into usecases/.
-
-            Refactor the data/repositories/..._repository_impl.dart to implement the new domain interface and map data models to domain entities.
-
-            Update the BLoC to call the use case instead of the repository directly.
-
-    data/datasources/ Merged into data/repositories/ (for now):
-
-        The repository implementation directly interacts with Supabase client or HTTP client.
-
-        Expansion Path: If a repository becomes complex because it needs to coordinate multiple data sources (e.g., a Supabase table AND a third-party API AND local cache for the same piece of data), you can introduce a datasources/ layer within that feature's data/ folder. The repository would then call these datasources.
-
-    shared/models/ More Prominent:
-
-        With a less strict entity/model separation, your shared/models/ will likely hold more of your core data structures that are used across features (e.g., UserModel, EventModel, ProductModel). Ensure these are well-defined and primarily focus on data structure, not business logic.
-
-Benefits of this Simplified Approach:
-
-    Reduced Boilerplate: Fewer files and layers to manage initially, which can speed up development and be easier for AI to generate correctly.
-
-    Lower Learning Curve: Easier to grasp for developers new to stricter layered architectures.
-
-    Still Feature-First: The primary benefit of isolating features is maintained.
-
-    Clear Path to Refinement: You're not painting yourself into a corner. When the complexity of a specific feature warrants it, you can refactor that feature to introduce the more explicit domain layer and datasources without overhauling the entire application.
-
-When to Consider Expanding to the More Layered Structure (for a specific feature):
-
-    BLoC Complexity: A BLoC is doing too much business logic beyond simple state mapping and delegation.
-
-    Reusability of Business Logic: The same complex business rule needs to be used in multiple BLoCs or contexts.
-
-    Testability Issues: It becomes hard to unit test business logic because it's too intertwined with data fetching or BLoC specifics.
-
-    Multiple Data Sources for One Concept: A repository needs to fetch parts of an entity from Supabase and other parts from another API, then combine them. Datasources help here.
-
-    Team Growth: As the team grows, stricter separation of concerns provided by the more layered architecture can improve collaboration and reduce conflicts.
+│   │   ├── route_names.dart
+│   │   └── route_parameters.dart
+│   ├── network
+│   │   ├── http_client.dart
+│   │   └── supabase_client.dart
+│   ├── services
+│   │   └── local_storage_service.dart
+│   ├── theme
+│   │   └── app_theme.dart
+│   └── utils
+│       ├── date_formatter.dart
+│       ├── format_price_util.dart
+│       ├── json_converters.dart
+│       └── simple_bloc_observer.dart
+├── features
+│   ├── authentication
+│   │   ├── authentication.dart
+│   │   ├── data
+│   │   │   ├── models
+│   │   │   │   ├── auth_models.dart
+│   │   │   │   └── user_model.dart
+│   │   │   └── repositories
+│   │   │       ├── auth_repository.dart
+│   │   │       └── auth_repository_impl.dart
+│   │   └── presentation
+│   │       ├── bloc
+│   │       │   ├── auth_bloc
+│   │       │   │   ├── auth_bloc.dart
+│   │       │   │   ├── auth_event.dart
+│   │       │   │   └── auth_state.dart
+│   │       │   ├── change_password_bloc
+│   │       │   │   ├── change_password_bloc.dart
+│   │       │   │   ├── change_password_event.dart
+│   │       │   │   └── change_password_state.dart
+│   │       │   ├── forgot_password_bloc
+│   │       │   │   ├── forgot_password_bloc.dart
+│   │       │   │   ├── forgot_password_event.dart
+│   │       │   │   └── forgot_password_state.dart
+│   │       │   ├── login_bloc
+│   │       │   │   ├── login_bloc.dart
+│   │       │   │   ├── login_event.dart
+│   │       │   │   └── login_state.dart
+│   │       │   ├── onboarding_bloc
+│   │       │   │   ├── onboarding_bloc.dart
+│   │       │   │   ├── onboarding_event.dart
+│   │       │   │   └── onboarding_state.dart
+│   │       │   ├── otp_bloc
+│   │       │   │   ├── otp_bloc.dart
+│   │       │   │   ├── otp_event.dart
+│   │       │   │   └── otp_state.dart
+│   │       │   ├── reset_password_bloc
+│   │       │   │   ├── reset_password_bloc.dart
+│   │       │   │   ├── reset_password_event.dart
+│   │       │   │   └── reset_password_state.dart
+│   │       │   └── signup_bloc
+│   │       │       ├── signup_bloc.dart
+│   │       │       ├── signup_event.dart
+│   │       │       └── signup_state.dart
+│   │       ├── screens
+│   │       │   ├── change_password_screen.dart
+│   │       │   ├── forgot_password_screen.dart
+│   │       │   ├── login_screen.dart
+│   │       │   ├── onboarding
+│   │       │   │   ├── onboarding_consents_screen.dart
+│   │       │   │   ├── onboarding_preferences_screen.dart
+│   │       │   │   └── onboarding_profile_details_screen.dart
+│   │       │   ├── otp_verification_screen.dart
+│   │       │   ├── reset_password_screen.dart
+│   │       │   └── signup_screen.dart
+│   │       └── widgets
+│   │           ├── auth_form_field.dart
+│   │           ├── otp_input_widget.dart
+│   │           └── social_auth_button.dart
+│   ├── booking
+│   │   ├── booking.dart
+│   │   ├── data
+│   │   │   ├── models
+│   │   │   │   ├── client_cart_item_model.dart
+│   │   │   │   ├── client_cart_model.dart
+│   │   │   │   ├── custom_field_value_model.dart
+│   │   │   │   ├── order_summary_model.dart
+│   │   │   │   ├── payment_intent_request_model.dart
+│   │   │   │   ├── payment_intent_response_model.dart
+│   │   │   │   └── persistent_cart_models.dart
+│   │   │   └── repositories
+│   │   │       └── booking_repository.dart
+│   │   └── presentation
+│   │       ├── bloc
+│   │       │   ├── cart_bloc
+│   │       │   │   ├── cart_bloc.dart
+│   │       │   │   ├── cart_event.dart
+│   │       │   │   └── cart_state.dart
+│   │       │   ├── checkout_bloc
+│   │       │   │   ├── checkout_bloc.dart
+│   │       │   │   ├── checkout_event.dart
+│   │       │   │   └── checkout_state.dart
+│   │       │   └── ticket_config_bloc
+│   │       │       ├── ticket_config_bloc.dart
+│   │       │       ├── ticket_config_event.dart
+│   │       │       └── ticket_config_state.dart
+│   │       ├── screens
+│   │       │   ├── attendee_details_flow
+│   │       │   │   ├── attendee_details_main_screen.dart
+│   │       │   │   └── widgets
+│   │       │   │       ├── attendee_ticket_form_section_widget.dart
+│   │       │   │       └── dynamic_form_field_widget.dart
+│   │       │   ├── cart_screen
+│   │       │   │   ├── cart_screen.dart
+│   │       │   │   └── widgets
+│   │       │   │       ├── cart_item_card_widget.dart
+│   │       │   │       ├── cart_summary_widget.dart
+│   │       │   │       └── empty_cart_widget.dart
+│   │       │   ├── order_confirmation_screen
+│   │       │   │   ├── order_confirmation_screen.dart
+│   │       │   │   └── widgets
+│   │       │   ├── payment_screen
+│   │       │   │   ├── payment_screen.dart
+│   │       │   │   └── widgets
+│   │       │   ├── product_config_flow
+│   │       │   │   ├── configure_ticket_main_screen.dart
+│   │       │   │   └── widgets
+│   │       │   │       ├── addon_selection_step_view_widget.dart
+│   │       │   │       ├── attendee_name_step_view_widget.dart
+│   │       │   │       ├── configured_item_summary_widget.dart
+│   │       │   │       └── tier_selection_step_view_widget.dart
+│   │       │   └── review_order_screen
+│   │       │       ├── review_order_screen.dart
+│   │       │       └── widgets
+│   │       │           └── order_summary_widget.dart
+│   │       └── widgets
+│   │           └── product_price_display_widget.dart
+│   ├── events_discovery
+│   │   ├── data
+│   │   │   ├── models
+│   │   │   │   ├── category_model.dart
+│   │   │   │   └── event_filter_model.dart
+│   │   │   └── repositories
+│   │   │       ├── category_repository.dart
+│   │   │       ├── category_repository_impl.dart
+│   │   │       ├── event_discovery_repository.dart
+│   │   │       └── event_discovery_repository_impl.dart
+│   │   ├── events_discovery.dart
+│   │   └── presentation
+│   │       ├── bloc
+│   │       │   ├── event_list_bloc
+│   │       │   │   ├── event_list_bloc.dart
+│   │       │   │   ├── event_list_event.dart
+│   │       │   │   └── event_list_state.dart
+│   │       │   ├── ranked_event_list_bloc.dart
+│   │       │   ├── ranked_event_list_event.dart
+│   │       │   └── ranked_event_list_state.dart
+│   │       ├── screens
+│   │       │   └── discovery_screen.dart
+│   │       └── widgets
+│   │           ├── event_carousel_widget.dart
+│   │           ├── hero_section_widget.dart
+│   │           └── ranked_event_list_widget.dart
+│   ├── event_details
+│   │   ├── data
+│   │   │   ├── models
+│   │   │   └── repositories
+│   │   │       ├── event_detail_repository.dart
+│   │   │       ├── faq_repository.dart
+│   │   │       ├── itinerary_repository.dart
+│   │   │       └── product_repository.dart
+│   │   ├── event_details.dart
+│   │   └── presentation
+│   │       ├── bloc
+│   │       │   ├── event_detail_bloc.dart
+│   │       │   ├── event_detail_event.dart
+│   │       │   ├── event_detail_state.dart
+│   │       │   ├── faq
+│   │       │   │   ├── faq_bloc.dart
+│   │       │   │   ├── faq_event.dart
+│   │       │   │   └── faq_state.dart
+│   │       │   ├── itinerary
+│   │       │   │   ├── itinerary_bloc.dart
+│   │       │   │   ├── itinerary_event.dart
+│   │       │   │   └── itinerary_state.dart
+│   │       │   ├── product
+│   │       │   │   ├── product_bloc.dart
+│   │       │   │   ├── product_event.dart
+│   │       │   │   └── product_state.dart
+│   │       │   └── trip_detail
+│   │       │       ├── trip_detail_bloc.dart
+│   │       │       ├── trip_detail_event.dart
+│   │       │       └── trip_detail_state.dart
+│   │       ├── screens
+│   │       │   └── event_detail_screen.dart
+│   │       └── widgets
+│   │           ├── sections
+│   │           │   ├── event_book_now_button.dart
+│   │           │   ├── event_datetime_section.dart
+│   │           │   ├── event_description_section.dart
+│   │           │   ├── event_hero_image.dart
+│   │           │   ├── event_location_section.dart
+│   │           │   ├── event_organizer_section.dart
+│   │           │   └── event_title_section.dart
+│   │           └── tabs
+│   │               ├── activities_tab
+│   │               │   └── activities_tab.dart
+│   │               ├── faq_tab
+│   │               │   └── faq_tab.dart
+│   │               ├── generic_details_tab
+│   │               │   └── generic_details_tab.dart
+│   │               ├── itinerary_tab
+│   │               │   ├── itinerary_day_section.dart
+│   │               │   ├── itinerary_icon_mapper.dart
+│   │               │   ├── itinerary_item_tile.dart
+│   │               │   ├── itinerary_tab.dart
+│   │               │   └── itinerary_time_group.dart
+│   │               ├── overview_tab
+│   │               │   └── overview_tab.dart
+│   │               ├── tickets_tab
+│   │               │   └── tickets_tab.dart
+│   │               └── trip_info_tab
+│   │                   ├── accommodation_section.dart
+│   │                   ├── highlights_section.dart
+│   │                   ├── key_destinations_list_section.dart
+│   │                   ├── key_information_section.dart
+│   │                   ├── other_trip_details_section.dart
+│   │                   ├── transportation_section.dart
+│   │                   ├── trip_info_tab.dart
+│   │                   └── trip_overview_section.dart
+│   ├── messages
+│   │   └── presentation
+│   │       └── screens
+│   │           └── messages_screen.dart
+│   ├── organization_admin
+│   │   ├── core
+│   │   │   └── .gitkeep
+│   │   ├── data
+│   │   │   ├── .gitkeep
+│   │   │   └── org_admin_main_repository.dart
+│   │   ├── organization_admin.dart
+│   │   ├── presentation
+│   │   │   ├── bloc
+│   │   │   │   ├── .gitkeep
+│   │   │   │   └── org_dashboard_bloc.dart
+│   │   │   ├── screens
+│   │   │   │   ├── .gitkeep
+│   │   │   │   └── org_dashboard_screen.dart
+│   │   │   └── widgets
+│   │   │       └── .gitkeep
+│   │   └── sub_features
+│   │       ├── event_management
+│   │       │   ├── data
+│   │       │   │   ├── .gitkeep
+│   │       │   │   └── event_crud_repository.dart
+│   │       │   └── presentation
+│   │       │       ├── bloc
+│   │       │       │   └── .gitkeep
+│   │       │       └── screens
+│   │       │           └── .gitkeep
+│   │       └── product_management
+│   │           ├── data
+│   │           │   └── .gitkeep
+│   │           └── presentation
+│   │               ├── bloc
+│   │               │   └── .gitkeep
+│   │               └── screens
+│   │                   └── .gitkeep
+│   ├── platform_admin
+│   │   ├── data
+│   │   │   └── .gitkeep
+│   │   ├── platform_admin.dart
+│   │   └── presentation
+│   │       ├── bloc
+│   │       │   └── .gitkeep
+│   │       ├── screens
+│   │       │   └── .gitkeep
+│   │       └── widgets
+│   │           └── .gitkeep
+│   ├── search
+│   │   ├── data
+│   │   │   ├── models
+│   │   │   │   ├── category_model.dart
+│   │   │   │   └── event_filter_model.dart
+│   │   │   └── repositories
+│   │   │       ├── category_repository.dart
+│   │   │       ├── category_repository_impl.dart
+│   │   │       ├── event_search_repository.dart
+│   │   │       └── event_search_repository_impl.dart
+│   │   └── presentation
+│   │       ├── bloc
+│   │       │   ├── event_filter_bloc
+│   │       │   │   ├── event_filter_bloc.dart
+│   │       │   │   ├── event_filter_event.dart
+│   │       │   │   └── event_filter_state.dart
+│   │       │   └── event_search_bloc
+│   │       │       ├── event_search_bloc.dart
+│   │       │       ├── event_search_event.dart
+│   │       │       └── event_search_state.dart
+│   │       ├── screens
+│   │       │   └── search_screen.dart
+│   │       └── widgets
+│   │           ├── category_chip_list_widget.dart
+│   │           ├── event_list_widget.dart
+│   │           ├── filter_bar_widget.dart
+│   │           ├── filter_drawer_widget.dart
+│   │           └── loading
+│   ├── splash
+│   │   ├── presentation
+│   │   │   └── screens
+│   │   │       └── splash_screen.dart
+│   │   └── splash.dart
+│   ├── user_orders
+│   │   └── data
+│   │       └── models
+│   │           └── .gitkeep
+│   ├── user_profile
+│   │   ├── data
+│   │   │   ├── models
+│   │   │   │   ├── profile_model.dart
+│   │   │   │   └── user_settings_model.dart
+│   │   │   └── repositories
+│   │   │       └── user_profile_repository.dart
+│   │   ├── presentation
+│   │   │   ├── bloc
+│   │   │   │   ├── profile_bloc
+│   │   │   │   │   ├── profile_bloc.dart
+│   │   │   │   │   ├── profile_event.dart
+│   │   │   │   │   └── profile_state.dart
+│   │   │   │   └── settings_bloc
+│   │   │   │       ├── settings_bloc.dart
+│   │   │   │       ├── settings_event.dart
+│   │   │   │       └── settings_state.dart
+│   │   │   ├── screens
+│   │   │   │   ├── account_settings_screen.dart
+│   │   │   │   ├── edit_profile_screen.dart
+│   │   │   │   └── profile_screen.dart
+│   │   │   └── widgets
+│   │   │       ├── notification_preferences_widget.dart
+│   │   │       ├── profile_avatar_widget.dart
+│   │   │       ├── profile_summary_widget.dart
+│   │   │       ├── settings_group_widget.dart
+│   │   │       └── setting_tile_widget.dart
+│   │   └── user_profile.dart
+│   └── user_tickets
+│       ├── data
+│       │   ├── models
+│       │   │   ├── .gitkeep
+│       │   │   └── user_tickets_models.dart
+│       │   └── user_tickets_repository.dart
+│       ├── presentation
+│       │   ├── bloc
+│       │   │   ├── .gitkeep
+│       │   │   └── my_tickets_bloc.dart
+│       │   ├── screens
+│       │   │   ├── .gitkeep
+│       │   │   ├── my_tickets_screen.dart
+│       │   │   └── user_tickets_screen.dart
+│       │   └── widgets
+│       │       └── .gitkeep
+│       └── user_tickets.dart
+├── main.dart
+└── shared
+    ├── localization
+    │   └── l10n
+    │       ├── app_en.arb
+    │       ├── app_fi.arb
+    │       ├── app_localizations.dart
+    │       ├── app_localizations_en.dart
+    │       └── app_localizations_fi.dart
+    ├── models
+    │   ├── enum
+    │   │   ├── activity_level_enum.dart
+    │   │   ├── discount_application_enum.dart
+    │   │   ├── discount_type_enum.dart
+    │   │   ├── entity_status_enum.dart
+    │   │   ├── event_category_enum.dart
+    │   │   ├── itinerary_item_type_enum.dart
+    │   │   ├── organization_role.dart
+    │   │   ├── participant_field_type_enum.dart
+    │   │   ├── product_type_enum.dart
+    │   │   ├── review_entity_type_enum.dart
+    │   │   ├── saved_item_entity_type_enum.dart
+    │   │   ├── tour_type_enum.dart
+    │   │   └── visibility_enum.dart
+    │   ├── event_model.dart
+    │   ├── faq_model.dart
+    │   ├── generated
+    │   ├── itinerary_item_model.dart
+    │   ├── key_information_section_item_model.dart
+    │   ├── key_information_section_item_model.g.dart
+    │   ├── meeting_point_details_model.dart
+    │   ├── meeting_point_details_model.g.dart
+    │   ├── navigation_destination_model.dart
+    │   ├── product_model.dart
+    │   ├── product_model.g.dart
+    │   ├── trip_details_model.dart
+    │   ├── trip_details_model.g.dart
+    │   └── user_model.dart
+    ├── utils
+    └── widgets
+        ├── app_bars
+        │   └── custom_app_bar.dart
+        ├── buttons
+        │   ├── auth_gradient_button.dart
+        │   ├── favorite_icon_widget.dart
+        │   └── primary_button.dart
+        ├── events
+        │   ├── event_bar_widget.dart
+        │   └── event_card_widget.dart
+        ├── fields
+        │   ├── custom_text_form_field.dart
+        │   └── search_bar_widget.dart
+        ├── loading
+        │   ├── event_bar_shimmer.dart
+        │   ├── event_card_shimmer.dart
+        │   ├── event_list_shimmer.dart
+        │   └── loading_indicator.dart
+        ├── navigation
+        │   ├── app_drawer.dart
+        │   └── main_scaffold.dart
+        ├── products
+        │   ├── activity_list_item_widget.dart
+        │   ├── merchandise_list_item_widget.dart
+        │   ├── rental_list_item_widget.dart
+        │   └── service_list_item_widget.dart
+        └── selectors
+            └── location_selector_widget.dart
