@@ -3,8 +3,8 @@
 **Feature Module:** `features/booking/`
 **Platform:** Event & Trip Marketplace
 **Based on Schema:** v2.4.0 (with RLS, Functions, Triggers)
-**Plan Version:** 4.0 (Comprehensive Merge)
-**Date:** 2025-05-31
+**Plan Version:** 4.1 (Comprehensive Merge)
+**Date:** 2025-06-03
 
 ## 1. Feature Overview & Goals
 
@@ -17,7 +17,7 @@ This document details the architecture, design decisions, data flow, and step-by
 *   **Persistent & Synced Cart:** Implement a shopping cart that persists locally for anonymous users and syncs with a backend `user_carts` table for logged-in users, ensuring a seamless experience across devices and sessions. User cart state will be persisted on the backend for logged-in users (`user_carts` & `user_cart_items` tables) and locally for anonymous users, with mechanisms to sync/merge.
 *   **Comprehensive Attendee Data Collection:** Facilitate the collection of custom participant data as defined by event organizers, using dynamic forms presented clearly to the user.
 *   **Clear & Secure Checkout Flow:** Guide users through a multi-step checkout process (Attendee Details -> Order Review -> Payment -> Confirmation) that is mobile-first, transparent about costs (including VAT), and secure. A multi-step process for checkout (Attendee Details -> Review Order -> Payment -> Confirmation) optimized for mobile.
-*   **Robust Server-Side Validation & Authority:** Ensure all business rules (pricing, availability, promo codes, add-on dependencies) are validated on the server before any payment is processed or order created. All pricing, availability, promo code validation, and rule enforcement (like add-on dependencies) are definitively handled server-side in Edge Functions.
+*   **Robust Server-Side Validation & Authority:** Ensure all business rules (pricing, availability, promo codes, add-on dependencies) are validated on the server before any payment is processed or order created. All pricing, availability, promo code validation, and rule enforcement (like add-on dependencies) are definitively handled server-side in Edge Functions for payment processing, while cart logic leverages PostgreSQL RPC functions.
 *   **Reliable Stripe Integration:** Utilize Stripe Payment Intents for secure payment processing and webhooks for asynchronous order confirmation and ticket issuance.
 *   **EU VAT Compliance:** Display prices inclusively and provide a VAT breakdown before final payment. Prices are generally inclusive of VAT. A VAT breakdown (based on a fixed percentage for MVP) will be shown before final payment.
 *   **Mobile-First UX:** Design for mobile-first UX while ensuring web responsiveness.
@@ -26,9 +26,9 @@ This document details the architecture, design decisions, data flow, and step-by
 **Guiding Principles for this Module:**
 
 *   **Per-Ticket Customization:** Users can configure add-ons and (eventually) custom forms for each individual ticket within a single order, catering to group travel needs.
-*   **Persistent Cart:** User cart state will be persisted on the backend for logged-in users (user_carts & user_cart_items tables) and locally for anonymous users, with mechanisms to sync/merge.
+*   **Persistent Cart:** User cart state will be persisted on the backend for logged-in users (user_carts & user_cart_items tables using PostgreSQL RPC Functions) and locally for anonymous users, with mechanisms to sync/merge.
 *   **Clear UX Flow:** A multi-step process for checkout (Attendee Details -> Review Order -> Payment -> Confirmation) optimized for mobile.
-*   **Server-Side Authority:** All pricing, availability, promo code validation, and rule enforcement (like add-on dependencies) are definitively handled server-side in Edge Functions.
+*   **Server-Side Authority:** All pricing, availability, promo code validation, and rule enforcement (like add-on dependencies) are definitively handled server-side in Edge Functions for payment/order creation, and within PostgreSQL functions for cart operations.
 *   **EU VAT Compliance:** Prices are generally inclusive of VAT. A VAT breakdown (based on a fixed percentage for MVP) will be shown before final payment.
 
 ## 2. Core User Flow & UX Considerations
@@ -150,18 +150,18 @@ The `user_cart_items` structure with `base_product_id` and `selected_addons_json
         *   `products.is_active` is true.
         *   AND (`products.parent_product_id` IS NULL OR `products.parent_product_id` = selected `base_product_id` (or selected tier's product ID)).
     *   User selects desired add-ons from this filtered list.
-    *   A single `user_cart_items` row is created (or `ClientCartItem` in Flutter state) with:
+    *   A single `user_cart_items` row is created via the `upsert_cart_item` RPC function (or `ClientCartItem` in Flutter state which then triggers the RPC) with:
         *   `base_product_id`: The ID of the main ticket.
         *   `selected_addons_json`: `[{ "productId": "addon1_uuid", "quantity": 1 }, { "productId": "addon2_uuid", "quantity": 2 }]`
 
 2.  **Cart Display & Totals:**
-    *   When displaying the cart, for each `user_cart_items` row:
+    *   When displaying the cart, for each `user_cart_items` row (data sourced via `get_user_active_cart` RPC function):
         *   Fetch the `products` record for `base_product_id`.
         *   Iterate through `selected_addons_json`. For each entry, fetch the `products` record for `addon_product_id`.
-        *   Sum up prices to calculate totals.
+        *   Sum up prices to calculate totals. (Client-side fetches for display enrichment).
 
-3.  **Checkout (`/create-payment-intent`):**
-    *   The backend receives the cart structure.
+3.  **Checkout (`/create-payment-intent` Edge Function):**
+    *   The backend receives the cart structure (which was originally sourced from the database via RPCs).
     *   For each cart item:
         *   It re-fetches the `base_product_id` from the database.
         *   It re-fetches each `addon_product_id` from `selected_addons_json`.
@@ -170,19 +170,19 @@ The `user_cart_items` structure with `base_product_id` and `selected_addons_json
             *   `requires_event_ticket` (is there a base ticket for the event?).
             *   `parent_product_id` (if add-on has a parent, is that parent the `base_product_id` of this cart item?).
             *   Availability/quantity.
-        *   This server-side validation is crucial.
+        *   This server-side validation within the Edge Function is crucial.
 
 This approach is:
 *   **Clean**: `user_cart_items` clearly separates the main purchased item from its associated add-ons, while `selected_addons_json` keeps the add-on list itself concise within the cart item.
-*   **Robust**: Server-side re-validation ensures all product relationship rules are enforced.
-*   **Scalable**: Handles complex scenarios where different base tickets/tiers unlock different sets of add-ons. Fetching product details on demand keeps cart data relatively light and current.
+*   **Robust**: Server-side re-validation in `/create-payment-intent` ensures all product relationship rules are enforced before payment. PostgreSQL functions for cart ops ensure data integrity at the DB level.
+*   **Scalable**: Handles complex scenarios where different base tickets/tiers unlock different sets of add-ons. Fetching product details on demand keeps cart data relatively light and current. RPC calls for cart ops can be more performant and cost-effective for frequent database interactions.
 
 ## 4. Data Structures & State Management
 
 ### 4.1. Database Tables for Persistent Cart
 
 *   **`user_carts`**:
-    *   `id` (UUID, PK, default: `uuid_generate_v4()`)
+    *   `id` (UUID, PK, default: `uuid_generate_v4()`) - use 'gen_random_uuid()' for PostgreSQL to generate random v4 UUIDs
     *   `profile_id` (UUID, FK to `profiles.id`, nullable)
     *   `session_id` (TEXT, nullable, indexed) - For future anonymous cart persistence. For MVP, focus on `profile_id`.
     *   `status` (TEXT, default: `'active'`, not null, e.g., `'active'`, `'merged'`, `'abandoned'`)
@@ -246,9 +246,9 @@ This approach is:
         *   For display, fetches full product details for `baseProductId` and each `addonProductId` to populate `ClientCartItem` and `ClientSelectedAddon` with names/prices (likely via `BookingRepository`).
         *   Calculates display totals (client-side estimation before server confirmation).
         *   Handles local `shared_preferences` caching for anonymous carts and quick local cache for logged-in users.
-        *   Triggers server sync via `BookingRepository` for cart modifications (add, update, remove, apply/remove promo, clear).
-        *   `LoadCart`: Fetch from server if logged in. Update `shared_preferences`.
-        *   Cart modification events: Optimistically update BLoC state, call repository to sync with backend, then update local cache on success. Rollback on failure.
+        *   Triggers server sync via `BookingRepository` (which now uses RPC calls for cart operations) for cart modifications.
+        *   `LoadCart`: Fetch from server if logged in (via RPC). Update `shared_preferences`.
+        *   Cart modification events: Optimistically update BLoC state, call repository to sync with backend (RPC), then update local cache on success. Rollback on failure.
 
 *   **`CheckoutBloc`**:
     *   **State:** `CheckoutState(currentStepEnum, clientCart: ClientCart, collectedCustomFormData: Map<String cartItemId, Map<String customFieldDefId, dynamic value>>, paymentStatusEnum, orderId, clientSecret, finalAmountsFromServer: {total, tax, discount})`.
@@ -259,13 +259,27 @@ This approach is:
         *   Orchestrates `/create-payment-intent` call via `BookingRepository`.
         *   Handles Stripe payment confirmation flow.
 
-*   **`TicketConfigCubit` / `TicketConfigBloc` (for Product Configuration Flow)**:
+*   **`TicketConfigBloc` (for Product Configuration Flow)**:
     *   **State**: `TicketConfigState(currentAttendeeIndex, totalAttendees, currentConfigStep, ClientCartItem currentTicketConfig, List<ClientCartItem> allConfiguredTickets)`.
     *   **Responsibilities**: Manages the state of the multi-traveler, multi-step configuration flow (attendee name, tier selection, add-on selection) for each individual ticket instance before it's added to the main cart.
 
 ## 5. Detailed Development Phases & Tasks
 
 **Overall Estimated Time:** 6-8 Weeks
+
+**Update to Cart Implementation Strategy - Moving to PostgreSQL RPC Functions**
+
+**Decision:**
+For the Booking, Cart & Checkout Core feature, all backend logic related to user cart persistence and manipulation (reading the cart, adding/updating/removing items, applying promo codes, clearing the cart) for logged-in users will be implemented using PostgreSQL functions within Supabase, accessed via RPC calls from the Flutter application's BookingRepository. This replaces the previously planned approach of using dedicated Supabase Edge Functions for these specific cart operations. The critical Supabase Edge Functions for `/create-payment-intent` and `/stripe-webhooks` will REMAIN as Edge Functions.
+
+**Reasoning for Moving Cart Logic to PostgreSQL RPC Functions:**
+*   **Reduced Supabase Edge Function Invocations & Potential Cost Savings:** Cart operations can be frequent. RPC calls leverage database resource usage, which can be more cost-effective.
+*   **Lower Latency for Database-Centric Operations:** RPC calls can have lower latency for purely database-centric operations.
+*   **Centralized Data Logic & Atomicity:** Complex cart manipulations can be encapsulated within single PostgreSQL functions, leveraging database transactions.
+*   **Leveraging PostgreSQL Power:** PL/pgSQL is powerful for data manipulation.
+*   **Clean API via Repository Still Maintained:** Flutter app interacts with a well-defined backend API (RPC functions).
+
+---
 
 **Phase 1: Cart Core & Persistent Relational Cart (Est. 2.5-3.5 Weeks)**
 
@@ -284,30 +298,59 @@ This approach is:
         *   For display, orchestrates fetching full product details for `baseProductId` and each `addonProductId` (via `BookingRepository`) to populate `ClientCartItem` and `ClientSelectedAddon` with names/prices.
         *   Calculates display totals (client-side estimation).
 
-*   **Sub-Module 1.3: Cart Persistence & Repository (`BookingRepository` & Edge Functions)**
-    *   Task 1 (Backend - Edge Functions):
-        *   Create `/get-user-cart`: Fetches active cart for `auth.uid()` from `user_carts` and `user_cart_items`, reconstructs and returns `ClientCart`-like structure.
-        *   Create `/sync-user-cart` (or individual functions for add/update/remove): Accepts client cart data, performs necessary validations (e.g., product existence, basic price check if desired), and upserts/modifies `user_carts` and `user_cart_items` records. This could be a single comprehensive function or broken down.
-            *   For `addItemToUserCartOnServer`: This would create a `user_cart_items` record.
-            *   For `applyPromoCodeToUserCartOnServer`: This would update `user_carts.applied_promo_code_id`.
-    *   Task 2 (Flutter - Repository): Implement `BookingRepository` methods:
-        *   `Future<ClientCart?> getActiveUserCartFromServer()`
-        *   `Future<ClientCartItem> addItemToUserCartOnServer(baseProductId, attendeeName, List<{productId, quantity}> selectedAddons)` (returns the created `user_cart_items` record mapped to `ClientCartItem`).
-        *   `Future<ClientCartItem> updateItemOnServer(ClientCartItem item)`
-        *   `Future<void> removeItemFromUserCartOnServer(String cartItemId)`
-        *   `Future<ClientCart?> applyPromoCodeToUserCartOnServer(String cartId, String promoCodeString)` (server validates code minimally, returns updated cart with `appliedPromoCodeId`).
-        *   `Future<void> clearUserCartOnServer(String cartId)`.
-    *   Task 3 (BLoC Integration & Local Cache):
-        *   Integrate `BookingRepository` calls into `CartBloc` for all cart modification events and `LoadCart`.
-        *   `LoadCart`: Fetch from server if logged in. Update `shared_preferences` as a quick local cache for UI responsiveness and basic anonymous cart persistence.
-        *   Cart modification events: Optimistically update BLoC state, call repository to sync with backend. On success, update local cache. On failure, revert BLoC state and show error.
-    *   Task 4 (UI Prompt): Implement "Login to save your cart across devices." logic and UI elements. Handle merging local anonymous cart with server cart upon login if applicable.
+*   **Sub-Module 1.3: Cart Persistence & Repository (`BookingRepository` & PostgreSQL RPC Functions) (SIGNIFICANT CHANGES HERE)**
+    *   Task 1 (Backend - Strategy Shift): Confirm removal of previously planned Edge Functions like `/get-user-cart`, `/sync-user-cart` (and any granular ones like `/add-item-to-cart-ef`) for cart operations. These will be replaced by PostgreSQL RPC functions.
+    *   Task 2 (Backend - New DB Migration - PostgreSQL Functions for Cart):
+        *   Create a new migration file for defining the following PostgreSQL functions:
+            *   `FUNCTION get_user_active_cart(p_profile_id UUID) RETURNS JSONB:`
+                *   Securely queries `user_carts` and `user_cart_items` for the given `p_profile_id`.
+                *   Constructs and returns a JSONB object representing the `ClientCart` structure (list of items with their selected add-ons, applied promo code ID).
+                *   Relies on RLS of the underlying tables. Typically `SECURITY INVOKER`.
+            *   `FUNCTION upsert_cart_item(p_profile_id UUID, p_base_product_id UUID, p_attendee_name TEXT, p_selected_addons_json JSONB, p_cart_id_in UUID DEFAULT NULL, p_existing_cart_item_id UUID DEFAULT NULL) RETURNS JSONB:`
+                *   Finds or creates an active `user_carts` record for `p_profile_id`, returning its `cart_id`.
+                *   If `p_existing_cart_item_id` is provided, it updates that `user_cart_items` row's `attendee_name` and/or `selected_addons_json`.
+                *   Otherwise, it inserts a new `user_cart_items` row linked to the cart, populating `base_product_id`, `attendee_name`, `selected_addons_json`, and `quantity` (which will be 1 for uniquely configured items), `unit_price_at_add_cents` (requires fetching product price).
+                *   Updates `user_carts.updated_at`.
+                *   Returns the created or updated cart item details as JSONB (matching `ClientCartItem` structure).
+                *   This function should handle transactional integrity.
+            *   `FUNCTION remove_cart_item(p_profile_id UUID, p_cart_item_id UUID) RETURNS VOID:`
+                *   Verifies the `p_cart_item_id` belongs to an active cart of `p_profile_id`.
+                *   Deletes the `user_cart_items` row.
+                *   Updates `user_carts.updated_at`.
+            *   `FUNCTION apply_promo_to_cart(p_profile_id UUID, p_promo_code_id UUID) RETURNS JSONB:`
+                *   Finds the active `user_carts` for `p_profile_id`.
+                *   Validates promo code applicability (can be basic or involve more complex checks if feasible within SQL).
+                *   Updates `user_carts.applied_promo_code_id`.
+                *   Returns the updated cart header info or the full cart via `get_user_active_cart`.
+            *   `FUNCTION remove_promo_from_cart(p_profile_id UUID) RETURNS JSONB:`
+                *   Sets `user_carts.applied_promo_code_id` to NULL for the user's active cart.
+                *   Returns updated cart header or full cart.
+            *   `FUNCTION clear_active_cart(p_profile_id UUID) RETURNS VOID:`
+                *   Deletes all `user_cart_items` for the user's active cart.
+                *   Optionally updates `user_carts.status` to `'cleared'` or just updates `updated_at`.
+        *   Security for DB Functions: These functions will generally be `SECURITY INVOKER`, meaning they run with the permissions of the calling user. RLS policies on `user_carts` and `user_cart_items` must correctly allow these operations for the user on their own cart.
+    *   Task 3 (Flutter - Update BookingRepository):
+        *   Modify all cart-related methods to use `supabase.rpc()` calls to the newly defined PostgreSQL functions instead of HTTP calls to Edge Functions.
+        *   Example: `Future<ClientCart?> getActiveUserCartFromServer()` will now call `supabase.rpc('get_user_active_cart', params: {'p_profile_id': userId})`.
+        *   Map JSONB responses from RPC calls back to client-side Flutter models (`ClientCart`, `ClientCartItem`).
+        *   Implement methods like:
+            *   `Future<ClientCart?> getActiveUserCartFromServer(String userId)`
+            *   `Future<ClientCartItem> addItemToUserCartOnServer(String userId, baseProductId, attendeeName, List<{productId, quantity}> selectedAddons)` (calls `upsert_cart_item`)
+            *   `Future<ClientCartItem> updateItemOnServer(String userId, String cartItemId, baseProductId, attendeeName, List<{productId, quantity}> selectedAddons)` (calls `upsert_cart_item` with `p_existing_cart_item_id`)
+            *   `Future<void> removeItemFromUserCartOnServer(String userId, String cartItemId)` (calls `remove_cart_item`)
+            *   `Future<ClientCart?> applyPromoCodeToUserCartOnServer(String userId, String promoCodeId)` (calls `apply_promo_to_cart`)
+            *   `Future<ClientCart?> removePromoFromUserCartOnServer(String userId)` (calls `remove_promo_from_cart`)
+            *   `Future<void> clearUserCartOnServer(String userId)` (calls `clear_active_cart`).
+    *   Task 4 (Flutter - BLoC Integration & Local Cache - Minor Changes):
+        *   `CartBloc`'s interaction with `BookingRepository` remains conceptually similar, but the repository now makes RPC calls.
+        *   Local `shared_preferences` caching and logic for anonymous users vs. logged-in users (prompting to login to save/sync) remain the same.
+    *   Task 5 (Flutter UI - No Change): "Login to save cart" prompts are still relevant.
 
 **Phase 2: Product Configuration & Adding to Cart (Est. 1.5-2.5 Weeks)**
 
 *   **Sub-Module 2.1: UI for Configuring a `ClientCartItem` (Per-Ticket Customization)**
     *   Task 1 (UI/BLoC - Event Detail Screen / Product Config Flow): When user intends to book a base product and specifies number of travelers (e.g., 2):
-        *   Initiate a configuration flow for each traveler using `TicketConfigCubit` or similar.
+        *   Initiate a configuration flow for each traveler using `TicketConfigBloc` or similar.
         *   UI Flow (Mobile Stepper/Tabs for each "Attendee X of Y"):
             *   Step 1: Assign Attendee Name: Input for "Attendee Name" (e.g., "John Doe", defaults to "Attendee 1"). Stored with the `ClientCartItem` being configured.
             *   Step 2: Select Ticket Tier (if applicable): If the chosen `base_product_id` has ticket_tier options, allow selection. The selected tier's `product_id` effectively becomes the `base_product_id` for this specific `ClientCartItem`.
@@ -317,8 +360,9 @@ This approach is:
                     *   AND (`parent_product_id` IS NULL OR `parent_product_id` = selected base/tier `product_id`). This ensures only relevant add-ons for the chosen ticket are shown.
                     *   Respect `products.requires_event_ticket`.
                 *   Allow selection and quantity for each add-on. These form the `List<ClientSelectedAddon>` (initially just with IDs and quantities) for the `ClientCartItem` being configured.
-    *   Task 2 (State): Implement and manage the state of this multi-traveler, multi-step configuration flow (e.g., using `TicketConfigCubit` or local widget state).
-    *   Task 3 (Action): "Confirm Configuration for Attendee X" action saves one `ClientCartItem` (locally in `TicketConfigCubit` state). After all attendees are configured, an "Add All [X] Tickets to Cart" button dispatches multiple `AddConfiguredItemToCart` events to `CartBloc` with the fully configured `ClientCartItem`s.
+    *   Task 2 (State): Implement and manage the state of this multi-traveler, multi-step configuration flow (e.g., using `TicketConfigBloc` or local widget state).
+    *   Task 3 (Action): "Confirm Configuration for Attendee X" action saves one `ClientCartItem` (locally in `TicketConfigBloc` state). After all attendees are configured, an "Add All [X] Tickets to Cart" button dispatches multiple `AddConfiguredItemToCart` events to `CartBloc` with the fully configured `ClientCartItem`s.
+    *   *Impact of RPC Change*: The `AddConfiguredItemToCart` event in `CartBloc` will trigger repository methods that now call the `upsert_cart_item` RPC function.
     *   *Decision Point Reminder*: Custom form filling (`participant_custom_field_definitions`) is deferred to the dedicated "Attendee Details Screen" in the checkout phase to keep this initial configuration focused and faster.
 
 *   **Sub-Module 2.2: Cart Screen UI Enhancements (`cart_screen.dart`)**
@@ -333,6 +377,7 @@ This approach is:
 *   **Sub-Module 3.1: Attendee Details Screen (`attendee_details_screen.dart`)**
     *   Task 1 (BLoC): Initialize `CheckoutBloc` with `ClientCart` from `CartBloc`.
         *   `CheckoutState` holds cart items and `Map<String cartItemId, Map<String customFieldDefId, dynamic> collectedCustomFormData>`.
+        *   *Impact of RPC Change*: `CheckoutBloc` will initialize its state by getting the cart details from `CartBloc` (which ultimately fetched its data via the `get_user_active_cart` RPC function).
     *   Task 2 (Data Fetching): `BookingRepository` method to fetch all `participant_custom_field_definitions` relevant to all `base_product_id` and selected `addon_product_ids` present in the `ClientCartItems`.
     *   Task 3 (UI - Stepper/Tabbed Flow per Cart Item "Ticket"):
         *   Navigation: "Attendee Details (Ticket X of Y)". User navigates through each ticket instance.
@@ -372,6 +417,7 @@ This approach is:
                 *   Create `participant_custom_field_values` records from `customFormData`, linking to the new `order_items.id` (for the base product item) and `profile_id` of the buyer.
         *   Create Stripe PaymentIntent: `amount` (final total in cents), `currency`, `metadata: { order_id: newOrderId, user_id: auth.uid() }`.
         *   Return `{ client_secret, order_id, calculatedTotal, calculatedTax, calculatedDiscount }` (so frontend can display final confirmed amounts before payment).
+        *   *Impact of RPC Change*: When this Edge Function receives the cart data from the client, this data has been sourced via the cart RPC functions. The Edge Function will still perform its own re-validation against the database directly.
 
 *   **Sub-Module 4.2: Flutter - Payment Screen (`payment_screen.dart`) & Stripe Integration**
     *   Task 1 (UI & BLoC): `CheckoutBloc` calls `/create-payment-intent` via `BookingRepository`.
@@ -401,6 +447,7 @@ This approach is:
     *   Task 1 (Screen): Display "Order Confirmed!" message, `order_id`, and a brief summary of the order.
     *   Task 2 (Navigation): Provide a link to "My Orders" or "My Tickets" page.
     *   Task 3 (Info): Inform the user that their tickets are being generated (if applicable) and will be available in "My Tickets" shortly (acknowledging asynchronous webhook processing).
+    *   *Consideration*: After a successful order, the `clear_active_cart` RPC function should be called for the user. This could be triggered by the Flutter client after navigating to the order confirmation screen.
 
 ## 6. Directory Structure (Focus on `features/booking/`)
 

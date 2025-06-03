@@ -96,6 +96,22 @@ class ValidationException extends AppException {
 
 // --- Other Generic Exceptions ---
 
+/// Exception for general server-side (backend/RPC) errors that are not covered by more specific exceptions.
+/// Use for application-level failures returned by backend logic, Supabase RPCs, etc.
+class ServerException extends AppException {
+  /// Optional error code (e.g., HTTP status, Postgres error code)
+  final String? code;
+
+  ServerException(String message, {this.code, StackTrace? stackTrace})
+      : super(message, 'Server Error:', stackTrace);
+
+  @override
+  String toString() {
+    final codePart = code != null ? ' (code: $code)' : '';
+    return '[ServerException]$codePart: $message';
+  }
+}
+
 /// For unexpected errors that don't fit other categories.
 class UnexpectedException extends AppException {
   UnexpectedException([String? message, StackTrace? stackTrace]) 
