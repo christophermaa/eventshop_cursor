@@ -38,6 +38,12 @@ class ClientCartItem extends Equatable {
   @JsonKey(ignore: true)
   final String? cartId;
 
+  @JsonKey(name: 'parent_event_product_id')
+  final String? parentEventProductId; // ID of the main event/tour ProductModel
+
+  @JsonKey(name: 'event_id')
+  final String? eventId; // UUID of the event from the 'events' table
+
   ClientCartItem({
     String? id,
     this.cartId,
@@ -49,6 +55,8 @@ class ClientCartItem extends Equatable {
     Map<String, dynamic>? customFormData,
     this.quantity = 1,
     this.unitPriceAtAddCents,
+    this.parentEventProductId,
+    this.eventId,
   })  : id = id ?? const Uuid().v4(), // Generate client-side if new before DB
         selectedAddons = selectedAddons ?? [],
         customFormData = customFormData ?? {},
@@ -66,6 +74,8 @@ class ClientCartItem extends Equatable {
     Map<String, dynamic>? customFormData,
     int? quantity,
     int? unitPriceAtAddCents,
+    String? parentEventProductId,
+    String? eventId,
   }) {
     return ClientCartItem(
       id: id ?? this.id,
@@ -79,6 +89,8 @@ class ClientCartItem extends Equatable {
       customFormData: customFormData ?? this.customFormData,
       quantity: quantity ?? this.quantity,
       unitPriceAtAddCents: unitPriceAtAddCents ?? this.unitPriceAtAddCents,
+      parentEventProductId: parentEventProductId ?? this.parentEventProductId,
+      eventId: eventId ?? this.eventId,
     );
   }
 
@@ -99,5 +111,7 @@ class ClientCartItem extends Equatable {
         customFormData,
         quantity,
         unitPriceAtAddCents,
+        parentEventProductId,
+        eventId,
       ];
 }

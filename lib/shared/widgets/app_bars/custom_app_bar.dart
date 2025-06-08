@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
+import 'package:eventshop_cursor/features/booking/presentation/bloc/cart_bloc/cart_bloc.dart';
 import '../../../core/config/app_constants.dart';
 import '../../../core/navigation/route_names.dart';
 import '../fields/search_bar_widget.dart'; // Import the new SearchBarWidget
@@ -11,7 +13,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMenuPressed;
   final bool showMobileTitle;
   final bool showBackButton; // Added
-  // TODO: Add controller and callbacks for SearchBarWidget if needed at this level
+  final bool showCartIcon; // Added for cart screen specifically
 
   const CustomAppBar({
     super.key,
@@ -19,6 +21,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onMenuPressed,
     this.showMobileTitle = true, // Default to true, screen can make it scroll-dependent
     this.showBackButton = false, // Added, default to false
+    this.showCartIcon = true, // Added, default to true
   });
 
   @override
@@ -61,27 +64,38 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           ? Text(mobileTitleText!)
           : const SizedBox.shrink();
       
-      actions.addAll([
-        IconButton(
-          icon: const Icon(Icons.favorite_border),
-          tooltip: l10n.drawerFavorites,
-          onPressed: () {
-            // TODO: Navigate to Favorites or show message
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.drawerFavoritesNotImplemented)),
-            );
-          },
-        ),
-        IconButton(
-          icon: const Icon(Icons.shopping_cart_outlined),
-          tooltip: l10n.drawerCart,
-          onPressed: () {
-             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.drawerCartNotImplemented)),
-            );
-          },
-        ),
-      ]);
+      actions.add(
+          IconButton(
+            icon: const Icon(Icons.favorite_border),
+            tooltip: l10n.drawerFavorites,
+            onPressed: () {
+              // TODO: Navigate to Favorites or show message
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.drawerFavoritesNotImplemented)),
+              );
+            },
+          ),
+        );
+        if (showCartIcon) {
+          actions.add(
+            BlocBuilder<CartBloc, CartState>(
+              builder: (context, cartState) {
+                final itemCount = cartState.currentCart?.items.length ?? 0;
+                return Badge(
+                  label: Text(itemCount.toString()),
+                  isLabelVisible: itemCount > 0,
+                  child: IconButton(
+                    icon: const Icon(Icons.shopping_cart_outlined),
+                    tooltip: l10n.drawerCart,
+                    onPressed: () {
+                      context.go(RouteNames.bookingCart);
+                    },
+                  ),
+                );
+              },
+            ),
+          );
+        }
     } else {
       // --- Tablet/Desktop Layout ---
       titleWidget = Row(
@@ -104,35 +118,46 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       );
 
       actions.addAll([
-        IconButton(
-          icon: const Icon(Icons.chat_bubble_outline),
-          tooltip: l10n.drawerMessages,
-          onPressed: () => context.go(RouteNames.messages),
-        ),
-        IconButton(
-          icon: const Icon(Icons.person_outline),
-          tooltip: l10n.drawerProfile,
-          onPressed: () => context.go(RouteNames.userProfile),
-        ),
-        IconButton(
-          icon: const Icon(Icons.favorite_border),
-          tooltip: l10n.drawerFavorites,
-          onPressed: () {
-             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.drawerFavoritesNotImplemented)),
-            );
-          },
-        ),
-        IconButton(
-          icon: const Icon(Icons.shopping_cart_outlined),
-          tooltip: l10n.drawerCart,
-          onPressed: () {
-             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.drawerCartNotImplemented)),
-            );
-          },
-        ),
-      ]);
+          IconButton(
+            icon: const Icon(Icons.chat_bubble_outline),
+            tooltip: l10n.drawerMessages,
+            onPressed: () => context.go(RouteNames.messages),
+          ),
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: l10n.drawerProfile,
+            onPressed: () => context.go(RouteNames.userProfile),
+          ),
+          IconButton(
+            icon: const Icon(Icons.favorite_border),
+            tooltip: l10n.drawerFavorites,
+            onPressed: () {
+               ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.drawerFavoritesNotImplemented)),
+              );
+            },
+          ),
+        ]);
+        if (showCartIcon) {
+          actions.add(
+            BlocBuilder<CartBloc, CartState>(
+              builder: (context, cartState) {
+                final itemCount = cartState.currentCart?.items.length ?? 0;
+                return Badge(
+                  label: Text(itemCount.toString()),
+                  isLabelVisible: itemCount > 0,
+                  child: IconButton(
+                    icon: const Icon(Icons.shopping_cart_outlined),
+                    tooltip: l10n.drawerCart,
+                    onPressed: () {
+                      context.go(RouteNames.bookingCart);
+                    },
+                  ),
+                );
+              },
+            ),
+          );
+        }
     }
 
     return AppBar(

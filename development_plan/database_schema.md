@@ -460,7 +460,40 @@ All tables are intended for a PostgreSQL database, managed via Supabase. Row Lev
 *   `notes` (text, nullable)
 *   **Constraint:** `UNIQUE (product_id, profile_id)`
 
+### User Cart Items
+
+create table public.user_cart_items (
+  id uuid not null default gen_random_uuid (),
+  cart_id uuid not null,
+  base_product_id uuid not null,
+  quantity integer not null default 1,
+  attendee_name text null,
+  selected_addons_json jsonb null,
+  custom_form_data_json jsonb null,
+  unit_price_at_add_cents integer null,
+  added_at timestamp with time zone not null default now(),
+  constraint user_cart_items_pkey primary key (id),
+  constraint fk_base_product foreign KEY (base_product_id) references products (id) on delete RESTRICT,
+  constraint fk_cart foreign KEY (cart_id) references user_carts (id) on delete CASCADE,
+  constraint check_quantity_is_one check ((quantity = 1))
+) TABLESPACE pg_default;
+
 ---
+### User Carts
+
+create table public.user_carts (
+  id uuid not null default extensions.uuid_generate_v4 (),
+  profile_id uuid null,
+  session_id text null,
+  status text not null default 'active'::text,
+  applied_promo_code_id uuid null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint user_carts_pkey primary key (id),
+  constraint fk_profile foreign KEY (profile_id) references profiles (id) on delete set null,
+  constraint fk_promo_code foreign KEY (applied_promo_code_id) references promo_codes (id) on delete set null
+) TABLESPACE pg_default;
+
 
 ### 3.5. Orders & Payments
 

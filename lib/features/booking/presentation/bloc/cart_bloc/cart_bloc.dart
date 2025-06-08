@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 // Actual imports from your project
-import '../../../../authentication/data/models/user_model.dart'; // Your UserModel
+// Your UserModel
 import '../../../../authentication/presentation/bloc/auth_bloc/auth_bloc.dart'; // Your AuthBloc
 
 // Models and Repository for this feature
@@ -41,6 +41,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<_LocalCartLoaded>(_onLocalCartLoaded);
     on<MergeLocalCartToServerRequested>(_onMergeLocalCartToServerRequested);
     on<AddItemToCartRequested>(_onAddItemToCartRequested);
+    on<AddMultipleItemsToCartRequested>(_onAddMultipleItemsToCartRequested);
     on<UpdateItemInCartRequested>(_onUpdateItemInCartRequested);
     on<RemoveItemFromCartRequested>(_onRemoveItemFromCartRequested);
     on<ApplyPromoCodeRequested>(_onApplyPromoCodeRequested);
@@ -236,6 +237,89 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
+  Future<void> _onAddMultipleItemsToCartRequested(
+    AddMultipleItemsToCartRequested event,
+    Emitter<CartState> emit,
+  ) async {
+    final currentAuthState = _authBloc.state;
+    final itemsToAdd = event.itemsToAdd;
+
+    if (itemsToAdd.isEmpty) return;
+
+    if (currentAuthState.status == AuthStatus.authenticated || currentAuthState.status == AuthStatus.needsOnboarding) {
+      if (state.status == CartStatus.syncing) {
+        // If already syncing, perhaps queue this or log a warning. For now, we'll let it proceed
+        // but this could be an area for refinement if rapid multi-adds cause issues.
+        print("CartBloc: Warning - AddMultipleItemsToCartRequested received while already syncing.");
+      }
+      emit(state.copyWith(status: CartStatus.syncing, clearErrorMessage: true));
+      int successCount = 0;
+      List<String> errorMessages = [];
+
+      try {
+        for (final configuredItem in itemsToAdd) {
+          try {
+            final addonsJsonMap = configuredItem.selectedAddons
+                .map((addon) => {'productId': addon.productId, 'quantity': addon.quantity})
+                .toList();
+            
+            print("CartBloc: Adding item (batch) to server cart for user ${currentAuthState.user.id}: ${configuredItem.baseProductName}");
+            await _bookingRepository.upsertCartItem(
+              userId: currentAuthState.user.id,
+              cartId: state.currentCart?.id, // Still pass current cart ID, RPC handles find/create logic
+              baseProductId: configuredItem.baseProductId,
+              attendeeName: configuredItem.attendeeName,
+              selectedAddonsJsonMap: addonsJsonMap,
+              customFormDataJsonMap: configuredItem.customFormData,
+              // existingCartItemId is null for new items
+            );
+            successCount++;
+          } catch (e) {
+            print("CartBloc: Error adding one item (batch) to server cart: $e");
+            errorMessages.add("Failed to add ${configuredItem.baseProductName}: ${e.toString()}");
+          }
+        }
+
+        if (errorMessages.isNotEmpty) {
+          // Partial success or total failure
+          emit(state.copyWith(status: CartStatus.error, errorMessage: "Partial success adding items. Errors: ${errorMessages.join('; ')}"));
+        } else {
+          // All items attempted (possibly successfully, errors handled per item)
+          // Emit loaded to clear 'syncing' status before the actual refresh via LoadCartRequested
+          emit(state.copyWith(status: CartStatus.loaded, currentCart: state.currentCart /* Retain current cart data temporarily */));
+        }
+        add(const LoadCartRequested()); // Now LoadCartRequested should proceed
+        print("CartBloc: Batch add complete. $successCount of ${itemsToAdd.length} items attempted. LoadCartRequested dispatched.");
+
+      } catch (e) { // Catch-all for unexpected errors during the loop itself (though individual item errors are caught above)
+        print("CartBloc: Unexpected error during batch add to server cart: $e");
+        emit(state.copyWith(status: CartStatus.error, errorMessage: e.toString()));
+        add(const LoadCartRequested()); // Still try to load to get a consistent state
+      }
+    } else { // Unauthenticated - Update local cart
+      print("CartBloc: Adding multiple items to local cart.");
+      ClientCart updatedLocalCart = state.currentCart ?? ClientCart(id: const Uuid().v4(), profileId: null);
+      List<ClientCartItem> newItemsList = List.from(updatedLocalCart.items);
+
+      for (final configuredItem in itemsToAdd) {
+        final newItemWithId = configuredItem.id.isEmpty 
+            ? configuredItem.copyWith(id: const Uuid().v4()) 
+            : configuredItem;
+        newItemsList.add(newItemWithId);
+      }
+      
+      updatedLocalCart = updatedLocalCart.copyWith(
+        items: newItemsList,
+        lastUpdatedAt: DateTime.now()
+      );
+      await _saveCartToLocal(updatedLocalCart);
+      _currentlyLoadedLocalCart = updatedLocalCart; // Keep local ref updated
+      emit(state.copyWith(status: CartStatus.loaded, currentCart: updatedLocalCart));
+      add(_RecalculateCartTotals(cart: updatedLocalCart));
+      print("CartBloc: Batch add to local cart complete. Total items: ${updatedLocalCart.items.length}");
+    }
+  }
+
   Future<void> _onUpdateItemInCartRequested(
     UpdateItemInCartRequested event,
     Emitter<CartState> emit,
@@ -297,7 +381,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (currentAuthState.status == AuthStatus.authenticated || currentAuthState.status == AuthStatus.needsOnboarding) {
       if (state.status == CartStatus.syncing) return;
       emit(state.copyWith(status: CartStatus.syncing, clearErrorMessage: true));
-      if (state.currentCart?.id == null) {
+      final currentCart = state.currentCart;
+      if (currentCart == null) {
          emit(state.copyWith(status: CartStatus.error, errorMessage: "Cannot remove item: active server cart ID missing."));
          add(const LoadCartRequested());
          return;
@@ -306,7 +391,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         print("CartBloc: Removing item from server cart for user ${currentAuthState.user.id}, item ${event.cartItemId}");
         await _bookingRepository.removeCartItem(
           userId: currentAuthState.user.id,
-          cartId: state.currentCart!.id!,
+          cartId: currentCart.id, // Ensured currentCart is defined in scope now
           cartItemId: event.cartItemId,
         );
         add(const LoadCartRequested());
@@ -339,7 +424,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (currentAuthState.status == AuthStatus.authenticated || currentAuthState.status == AuthStatus.needsOnboarding) {
       if (state.status == CartStatus.syncing) return;
       emit(state.copyWith(status: CartStatus.syncing, clearErrorMessage: true, clearResolvedPromoDetails: true));
-       if (state.currentCart?.id == null) {
+      final currentCart = state.currentCart;
+       if (currentCart == null) {
          emit(state.copyWith(status: CartStatus.error, errorMessage: "Cannot apply promo: active server cart ID missing."));
          add(const LoadCartRequested());
          return;
@@ -348,12 +434,43 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         print("CartBloc: Applying promo '${event.promoCodeText}' to server cart for user ${currentAuthState.user.id}");
         final updatedCart = await _bookingRepository.applyPromoCodeToCart(
           userId: currentAuthState.user.id,
-          cartId: state.currentCart!.id!,
+          cartId: currentCart.id,
           promoCodeText: event.promoCodeText,
         );
-        // TODO: Fetch and set resolvedPromoCode... fields from a PromoCodeRepository if needed for display
-        // For now, the ID is set, and totals will be based on server's calculation via RPC.
-        emit(state.copyWith(status: CartStatus.loaded, currentCart: updatedCart));
+        // Placeholder promo details for UI and recalculation
+        String? promoString = event.promoCodeText; // Use the entered code, can be nulled if invalid
+        String? promoType = "PERCENTAGE"; // Placeholder type, can be nulled if invalid
+        int? promoValue = 10; // Example value (e.g., 10 for 10%), can be nulled if invalid
+
+        if (updatedCart == null) {
+          // Case 1: The promo code application process failed to return a cart (e.g., repository error)
+          emit(state.copyWith(
+            status: CartStatus.error,
+            errorMessage: "Failed to process promo code. Please try again.", // Generic message for this case
+            clearResolvedPromoDetails: true,
+          ));
+          add(_RecalculateCartTotals(cart: state.currentCart!)); 
+        } else if (updatedCart.appliedPromoCodeId == null) {
+          // Case 2: Cart returned, but promo code was not applied (invalid, expired, etc.)
+          emit(state.copyWith(
+            status: CartStatus.error,
+            errorMessage: "The promo code '${event.promoCodeText}' is invalid or could not be applied.",
+            clearResolvedPromoDetails: true,
+          ));
+          // Recalculate with the cart returned by the apply attempt, which might be same as original or slightly modified
+          // but without the promo. Or, stick to state.currentCart! if we want to ensure no other changes sneak in.
+          // For now, using updatedCart as it's the result of the operation.
+          add(_RecalculateCartTotals(cart: updatedCart)); 
+        } else {
+          // Case 3: Promo applied successfully
+          emit(state.copyWith(
+            status: CartStatus.loaded,
+            resolvedPromoCodeString: promoString, // Use the fetched/simulated details
+            resolvedPromoCodeDiscountType: promoType,
+            resolvedPromoCodeDiscountValue: promoValue,
+            clearErrorMessage: true // Clear previous errors
+          ));
+        }
         add(_RecalculateCartTotals(cart: updatedCart));
       } catch (e) {
         print("CartBloc: Error applying promo to server cart: $e");
@@ -379,7 +496,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (currentAuthState.status == AuthStatus.authenticated || currentAuthState.status == AuthStatus.needsOnboarding) {
       if (state.status == CartStatus.syncing) return;
       emit(state.copyWith(status: CartStatus.syncing, clearErrorMessage: true, clearResolvedPromoDetails: true));
-      if (state.currentCart?.id == null || state.currentCart?.appliedPromoCodeId == null) {
+      final currentCart = state.currentCart;
+      if (currentCart == null || currentCart.appliedPromoCodeId == null) {
          emit(state.copyWith(status: CartStatus.loaded)); 
          add(_RecalculateCartTotals(cart: state.currentCart));
          return;
@@ -388,7 +506,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         print("CartBloc: Removing promo from server cart for user ${currentAuthState.user.id}");
         final updatedCart = await _bookingRepository.removePromoCodeFromCart(
           userId: currentAuthState.user.id,
-          cartId: state.currentCart!.id!,
+          cartId: currentCart.id,
         );
         emit(state.copyWith(status: CartStatus.loaded, currentCart: updatedCart, clearResolvedPromoDetails: true));
         add(_RecalculateCartTotals(cart: updatedCart));
@@ -420,7 +538,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (currentAuthState.status == AuthStatus.authenticated || currentAuthState.status == AuthStatus.needsOnboarding) {
       if (state.status == CartStatus.syncing) return;
       emit(state.copyWith(status: CartStatus.syncing, clearErrorMessage: true));
-      if (state.currentCart?.id == null) {
+      final currentCart = state.currentCart;
+      if (currentCart == null) {
          emit(state.copyWith(status: CartStatus.loaded, setNullCurrentCart: true, clearResolvedPromoDetails: true));
          add(_RecalculateCartTotals(cart: null));
          return;
@@ -429,7 +548,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         print("CartBloc: Clearing server cart for user ${currentAuthState.user.id}");
         await _bookingRepository.clearUserCart(
           userId: currentAuthState.user.id,
-          cartId: state.currentCart!.id!,
+          cartId: currentCart.id, // Ensured currentCart is defined in scope now
         );
         emit(state.copyWith(status: CartStatus.loaded, setNullCurrentCart: true, clearResolvedPromoDetails: true));
         add(_RecalculateCartTotals(cart: null));
@@ -460,6 +579,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         displayDiscountAmountCents: 0,
         displayTaxAmountCents: 0,
         displayGrandTotalCents: 0,
+        vatRate: _platformVatRate, // Pass VAT rate
         currentCart: cart,
         status: state.status == CartStatus.initial ? CartStatus.loaded : state.status, // Ensure not stuck in initial
         clearResolvedPromoDetails: true, // No cart, no promo
@@ -509,6 +629,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       displayDiscountAmountCents: discount,
       displayTaxAmountCents: tax,
       displayGrandTotalCents: grandTotal,
+      vatRate: _platformVatRate, // Pass VAT rate
       currentCart: cart,
       clearResolvedPromoDetails: cart.appliedPromoCodeId == null && state.resolvedPromoCodeString != null,
     ));

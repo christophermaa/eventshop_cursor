@@ -40,6 +40,17 @@ class ClientSelectedAddon extends Equatable {
   factory ClientSelectedAddon.fromJson(Map<String, dynamic> json) =>
       _$ClientSelectedAddonFromJson(json);
 
+  /// Creates an empty [ClientSelectedAddon] instance.
+  /// Useful as a sentinel or placeholder.
+  factory ClientSelectedAddon.empty() {
+    return const ClientSelectedAddon(
+      productId: '',
+      productName: '',
+      productPriceCents: 0,
+      quantity: 0,
+    );
+  }
+
   Map<String, dynamic> toJson() => _$ClientSelectedAddonToJson(this);
 
   @override

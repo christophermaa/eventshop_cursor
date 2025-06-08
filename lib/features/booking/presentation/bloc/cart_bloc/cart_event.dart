@@ -34,6 +34,15 @@ class MergeLocalCartToServerRequested extends CartEvent {
 
 
 /// Triggered when a fully configured item (base product + addons) is to be added.
+class AddMultipleItemsToCartRequested extends CartEvent {
+  final List<ClientCartItem> itemsToAdd;
+
+  const AddMultipleItemsToCartRequested({required this.itemsToAdd});
+
+  @override
+  List<Object> get props => [itemsToAdd];
+}
+
 class AddItemToCartRequested extends CartEvent {
   final ClientCartItem configuredItem;
   const AddItemToCartRequested({required this.configuredItem});

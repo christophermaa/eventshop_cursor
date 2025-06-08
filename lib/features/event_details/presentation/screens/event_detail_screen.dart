@@ -4,7 +4,7 @@ import 'package:eventshop_cursor/features/event_details/data/repositories/event_
 import 'package:eventshop_cursor/features/event_details/data/repositories/faq_repository.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/bloc/event_detail_bloc.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/bloc/faq/faq_bloc.dart';
-import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_book_now_button.dart';
+import 'package:eventshop_cursor/features/event_details/presentation/widgets/booking_initiation_widget.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_hero_image.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/sections/event_title_section.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/activities_tab/activities_tab.dart';
@@ -243,11 +243,7 @@ class _EventDetailScreenViewState extends State<_EventDetailScreenView> with Sin
                 ),
               ),
             ),
-            floatingActionButton: EventBookNowButton(
-              onPressed: () {
-                // TODO: Implement book now functionality
-              },
-            ),
+            floatingActionButton: BookingInitiationWidget(event: event),
             floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
           );
         }

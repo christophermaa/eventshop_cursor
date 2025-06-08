@@ -19,6 +19,8 @@ class CartState extends Equatable {
   final String? resolvedPromoCodeDiscountType;
   final num? resolvedPromoCodeDiscountValue;
 
+  // Added VAT Rate for display purposes
+  final double vatRate;
 
   const CartState({
     this.status = CartStatus.initial,
@@ -31,10 +33,11 @@ class CartState extends Equatable {
     this.resolvedPromoCodeString,
     this.resolvedPromoCodeDiscountType,
     this.resolvedPromoCodeDiscountValue,
+    this.vatRate = 0.0, // Default VAT rate
   });
 
   factory CartState.initial() {
-    return const CartState();
+    return const CartState(vatRate: 0.0); // Initial VAT rate
   }
 
   CartState copyWith({
@@ -48,6 +51,7 @@ class CartState extends Equatable {
     String? resolvedPromoCodeString,
     String? resolvedPromoCodeDiscountType,
     num? resolvedPromoCodeDiscountValue,
+    double? vatRate,
     bool clearErrorMessage = false,
     bool clearResolvedPromoDetails = false,
     bool setNullCurrentCart = false, // Explicitly set currentCart to null
@@ -63,6 +67,7 @@ class CartState extends Equatable {
       resolvedPromoCodeString: clearResolvedPromoDetails ? null : resolvedPromoCodeString ?? this.resolvedPromoCodeString,
       resolvedPromoCodeDiscountType: clearResolvedPromoDetails ? null : resolvedPromoCodeDiscountType ?? this.resolvedPromoCodeDiscountType,
       resolvedPromoCodeDiscountValue: clearResolvedPromoDetails ? null : resolvedPromoCodeDiscountValue ?? this.resolvedPromoCodeDiscountValue,
+      vatRate: vatRate ?? this.vatRate,
     );
   }
 
@@ -78,5 +83,6 @@ class CartState extends Equatable {
         resolvedPromoCodeString,
         resolvedPromoCodeDiscountType,
         resolvedPromoCodeDiscountValue,
+        vatRate,
       ];
 }

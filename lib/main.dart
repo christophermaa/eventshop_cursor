@@ -24,6 +24,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:eventshop_cursor/shared/localization/l10n/app_localizations.dart';
 
+// Import for TicketConfigRepository
+import 'package:eventshop_cursor/features/booking/data/repositories/ticket_config_repository.dart';
+import 'package:eventshop_cursor/features/booking/data/repositories/booking_repository.dart'; // Added for BookingRepository
+import 'package:eventshop_cursor/features/booking/presentation/bloc/cart_bloc/cart_bloc.dart'; // Added for CartBloc
+import 'package:shared_preferences/shared_preferences.dart'; // Added for SharedPreferences
+
 Future<void> main() async {
   final Logger logger = Logger();
   await runZonedGuarded(
@@ -46,6 +52,7 @@ Future<void> main() async {
       Bloc.observer = SimpleBlocObserver();
 
       final localStorageService = LocalStorageService();
+      final SharedPreferences sharedPreferences = await SharedPreferences.getInstance(); // Initialize SharedPreferences
 
       runApp(
         MultiProvider(
@@ -62,6 +69,21 @@ Future<void> main() async {
                 context.read<SupabaseClient>(),
               ),
             ),
+            // Provide SupabaseTicketConfigRepository as TicketConfigRepository
+            Provider<TicketConfigRepository>(
+              create: (context) => SupabaseTicketConfigRepository(
+                supabaseClient: context.read<SupabaseClient>(),
+                now: DateTime.now(), // Pass current time for accurate sale period checks
+              ),
+            ),
+            // Provide BookingRepository (using BookingRepositoryImpl)
+            Provider<BookingRepository>(
+              create: (context) => BookingRepositoryImpl(
+                supabaseClient: context.read<SupabaseClient>(),
+              ),
+            ),
+            // Provide SharedPreferences instance
+            Provider<SharedPreferences>.value(value: sharedPreferences),
             BlocProvider<app_auth.AuthBloc>(
               create: (context) => app_auth.AuthBloc(
                 authRepository: context.read<AuthRepositoryImpl>(),
@@ -81,6 +103,13 @@ Future<void> main() async {
                 print("main.dart MultiProvider: Created SettingsBloc instance with hashCode: ${settingsBloc.hashCode}");
                 return settingsBloc;
               },
+            ),
+            BlocProvider<CartBloc>(
+              create: (context) => CartBloc(
+                bookingRepository: context.read<BookingRepository>(),
+                authBloc: context.read<app_auth.AuthBloc>(),
+                sharedPreferences: context.read<SharedPreferences>(),
+              ),
             ),
           ],
           child: BlocListener<app_auth.AuthBloc, app_auth.AuthState>(

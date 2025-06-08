@@ -38,6 +38,7 @@ import '../../features/user_tickets/presentation/screens/my_tickets_screen.dart'
 import '../../features/event_details/presentation/screens/event_detail_screen.dart'; // Import EventDetailScreen
 import '../../features/event_details/data/repositories/event_detail_repository.dart'; // Import EventDetailRepository
 import '../../features/event_details/presentation/bloc/event_detail_bloc.dart'; // Import EventDetailBloc
+import '../../features/booking/presentation/screens/cart_screen/cart_screen.dart'; // Import CartScreen
 
 import '../../shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 import 'route_names.dart';
@@ -198,6 +199,13 @@ class AppRouter {
             child: const ResetPasswordScreen(),
           );
         },
+      ),
+      // Cart Screen Route
+      GoRoute(
+        path: RouteNames.bookingCart,
+        name: RouteNames.bookingCart,
+        parentNavigatorKey: _rootNavigatorKey, // Uses root navigator as it's a full screen
+        builder: (context, state) => const CartScreen(),
       ),
       // Removed the duplicate top-level ChangePassword route
       ShellRoute(
