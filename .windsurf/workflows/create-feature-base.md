@@ -21,4 +21,4 @@ Please read and analyze any files that you need to understand the project as a w
 
 With each step, make sure to use best practices for UX UI, security, organization, and separation of concerns. If there are files you need to read or analyze to help you with steps, please make sure to use tool calls for them.
 
-After that, please let me know When you are ready to continue this feature development. Then I will give you prompts for each step.
+After that, suggest a plan but do not continue without asking. Please let me know When you are ready to continue with this feature development. Then I will give you prompts for each step.

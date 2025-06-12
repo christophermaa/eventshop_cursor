@@ -12,7 +12,7 @@ ProductModel _$ProductModelFromJson(Map<String, dynamic> json) => ProductModel(
   organizationId: json['organization_id'] as String,
   name: json['name'] as String,
   descriptionHtml: json['description_html'] as String?,
-  type: json['type'] as String,
+  type: $enumDecode(_$ProductTypeEnumEnumMap, json['type']),
   parentProductId: json['parent_product_id'] as String?,
   unitPriceCents: (json['unit_price_cents'] as num).toInt(),
   currency: json['currency'] as String,
@@ -48,7 +48,7 @@ Map<String, dynamic> _$ProductModelToJson(
   'organization_id': instance.organizationId,
   'name': instance.name,
   'description_html': instance.descriptionHtml,
-  'type': instance.type,
+  'type': _$ProductTypeEnumEnumMap[instance.type]!,
   'parent_product_id': instance.parentProductId,
   'unit_price_cents': instance.unitPriceCents,
   'currency': instance.currency,
@@ -69,4 +69,15 @@ Map<String, dynamic> _$ProductModelToJson(
   'metadata': instance.metadata,
   'created_at': instance.createdAt.toIso8601String(),
   'updated_at': instance.updatedAt.toIso8601String(),
+};
+
+const _$ProductTypeEnumEnumMap = {
+  ProductTypeEnum.ticketBase: 'ticket_base',
+  ProductTypeEnum.ticketTier: 'ticket_tier',
+  ProductTypeEnum.addonActivity: 'addon_activity',
+  ProductTypeEnum.addonRental: 'addon_rental',
+  ProductTypeEnum.addonService: 'addon_service',
+  ProductTypeEnum.addonFoodBev: 'addon_food_bev',
+  ProductTypeEnum.merchandiseEvent: 'merchandise_event',
+  ProductTypeEnum.merchandiseOrg: 'merchandise_org',
 };

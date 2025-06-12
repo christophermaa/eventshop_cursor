@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/shared/models/product_model.dart';
 import 'package:eventshop_cursor/shared/models/enum/product_type_enum.dart';
@@ -32,24 +33,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
   /// Groups products by ProductTypeEnum.
   Map<ProductTypeEnum, List<ProductModel>> _categorizeProducts(List<ProductModel> products) {
-    final Map<ProductTypeEnum, List<ProductModel>> categorized = {};
-    for (final product in products) {
-      final type = ProductTypeEnumExtension.fromString(product.type);
-      if (type != null) {
-        categorized.putIfAbsent(type, () => []).add(product);
-      }
-    }
-    return categorized;
-  }
-}
-
-/// Extension to convert string to ProductTypeEnum.
-extension ProductTypeEnumExtension on ProductTypeEnum {
-  static ProductTypeEnum? fromString(String? value) {
-    if (value == null) return null;
-    for (final type in ProductTypeEnum.values) {
-      if (type.toJsonValue() == value) return type;
-    }
-    return null;
+    return products.groupListsBy((product) => product.type);
   }
 }

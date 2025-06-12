@@ -2,7 +2,8 @@ import 'package:eventshop_cursor/features/booking/presentation/screens/product_c
 import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:flutter/material.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
-import 'package:eventshop_cursor/shared/models/product_model.dart'; // Added import
+import 'package:eventshop_cursor/shared/models/product_model.dart';
+import 'package:eventshop_cursor/shared/models/enum/product_type_enum.dart';
 
 class BookingInitiationWidget extends StatefulWidget {
   final EventModel event;
@@ -41,7 +42,7 @@ class _BookingInitiationWidgetState extends State<BookingInitiationWidget> {
       organizationId: widget.event.organizationId,
       name: widget.event.title,
       descriptionHtml: widget.event.descriptionHtml,
-      type: "event_ticket_base",
+      type: ProductTypeEnum.ticketBase,
       parentProductId: null,
       unitPriceCents: widget.event.isFree ? 0 : (widget.event.lowestTicketPriceCents ?? 0),
       currency: "USD", // Placeholder: Use a dynamic value

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:eventshop_cursor/shared/models/enum/product_type_enum.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'product_model.g.dart';
@@ -25,7 +26,7 @@ class ProductModel extends Equatable {
   final String? descriptionHtml;
 
   /// Product type (see ProductTypeEnum)
-  final String type;
+  final ProductTypeEnum type;
 
   /// Parent product ID (for variations/bundles, nullable)
   @JsonKey(name: 'parent_product_id')
@@ -148,7 +149,7 @@ class ProductModel extends Equatable {
     String? organizationId,
     String? name,
     String? descriptionHtml,
-    String? type,
+    ProductTypeEnum? type,
     String? parentProductId,
     int? unitPriceCents,
     String? currency,

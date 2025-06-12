@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:eventshop_cursor/shared/models/product_model.dart';
 import 'package:eventshop_cursor/core/config/app_constants.dart';
 import 'package:eventshop_cursor/core/utils/format_price_util.dart';
-import 'package:flutter_html/flutter_html.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 import 'package:html/parser.dart' as html_parser;
 
 /// Helper to parse HTML string to plain text for inline RichText description.
