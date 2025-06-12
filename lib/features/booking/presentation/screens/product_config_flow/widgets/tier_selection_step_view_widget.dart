@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart'; // For currency formatting
 import 'package:eventshop_cursor/features/booking/presentation/bloc/ticket_config_bloc/ticket_config_bloc.dart';
@@ -75,10 +76,33 @@ class TierSelectionStepViewWidget extends StatelessWidget {
                 title: Text(tier.name, style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: isSelected ? Theme.of(context).colorScheme.primary : null,
                 )),
-                subtitle: Text(
-                  // Using tier.description if descriptionHtml is null or empty
-                  '${(tier.descriptionHtml?.isNotEmpty ?? false) ? tier.descriptionHtml! : ''}\nPrice: $priceString',
-                  style: Theme.of(context).textTheme.bodySmall,
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (tier.descriptionHtml?.isNotEmpty ?? false) ...[
+                      Html(
+                        data: tier.descriptionHtml!,
+                        style: {
+                          'body': Style(
+                            margin: Margins.all(0),
+                            padding: HtmlPaddings.all(0),
+                            fontSize: FontSize(Theme.of(context).textTheme.bodySmall!.fontSize!),
+                            color: Theme.of(context).textTheme.bodySmall!.color,
+                            lineHeight: const LineHeight(1.4),
+                          ),
+                          'p': Style(
+                            margin: Margins.all(0),
+                            padding: HtmlPaddings.all(0),
+                          ),
+                        },
+                      ),
+                      SizedBox(height: spacing.xxs),
+                    ],
+                    Text(
+                      'Price: $priceString',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                  ],
                 ),
                 value: tier.id,
                 groupValue: selectedTierId,

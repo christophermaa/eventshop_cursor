@@ -21,6 +21,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+
   #theme
   google_fonts: ^6.2.1
   
