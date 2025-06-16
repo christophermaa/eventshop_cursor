@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:uuid/uuid.dart';
 
 // Models - Adjust paths if your project structure is different
@@ -37,36 +38,72 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     on<FinalizeCurrentTicketConfiguration>(_onFinalizeCurrentTicketConfiguration);
     on<SubmitAllConfiguredTicketsToCart>(_onSubmitAllConfiguredTicketsToCart);
     on<SubmitTicketConfigurationForUpdate>(_onSubmitTicketConfigurationForUpdate);
+    on<TicketPageChanged>(_onTicketPageChanged);
+  }
+
+  void _onTicketPageChanged(
+    TicketPageChanged event,
+    Emitter<TicketConfigState> emit,
+  ) {
+    if (event.pageIndex >= 0 && event.pageIndex < state.configuredTickets.length) {
+      emit(state.copyWith(currentTicketIndex: event.pageIndex));
+    }
   }
 
   Future<void> _onInitializeTicketConfiguration(
     InitializeTicketConfiguration event,
     Emitter<TicketConfigState> emit,
   ) async {
-    emit(state.copyWith(status: TicketConfigStatus.configuring, baseEventProduct: event.baseProduct, totalTicketsToConfigure: event.numberOfTickets, currentTicketIndex: 0));
+    emit(state.copyWith(
+        status: TicketConfigStatus.configuring,
+        baseEventProduct: event.baseProduct,
+        totalTicketsToConfigure: event.numberOfTickets,
+        currentTicketIndex: 0));
 
-    List<ClientCartItem> initialTickets = List.generate(
+    if (event.baseProduct.eventId == null) {
+      emit(state.copyWith(
+          status: TicketConfigStatus.error,
+          errorMessage: 'Cannot configure tickets: The product is not associated with an event.'));
+      return;
+    }
+
+    final initialTickets = List.generate(
       event.numberOfTickets,
       (index) => ClientCartItem(
-        id: _uuid.v4(), // Generate unique ID for each cart item
-        baseProductId: event.baseProduct.id, // Initially, this is the main event product ID
+        id: _uuid.v4(),
+        baseProductId: event.baseProduct.id,
         baseProductName: event.baseProduct.name,
         baseProductPriceCents: event.baseProduct.unitPriceCents,
         attendeeName: 'Attendee ${index + 1}',
-        quantity: 1, // Always 1 for configurable tickets
+        quantity: 1,
         selectedAddons: [],
         customFormData: {},
-        unitPriceAtAddCents: event.baseProduct.unitPriceCents, // Price at time of adding
-        parentEventProductId: event.baseProduct.id, // ID of the main event product
-        eventId: event.baseProduct.eventId, // UUID of the event itself
+        unitPriceAtAddCents: event.baseProduct.unitPriceCents,
+        parentEventProductId: event.baseProduct.id,
+        eventId: event.baseProduct.eventId,
       ),
     );
 
     try {
-      final tiers = await _repository.fetchAvailableTiers(event.baseProduct.id, event.baseProduct.eventId);
-      final addons = await _repository.fetchAvailableAddons(initialTickets.first.baseProductId, event.baseProduct.eventId);
-      
+      final results = await Future.wait([
+        _repository.fetchEventById(event.baseProduct.eventId!),
+        _repository.fetchAvailableTiers(event.baseProduct.id, event.baseProduct.eventId),
+        _repository.fetchAvailableAddons(initialTickets.first.baseProductId, event.baseProduct.eventId),
+      ]);
+
+      final fetchedEvent = results[0] as EventModel?;
+      final tiers = results[1] as List<ProductModel>;
+      final addons = results[2] as List<ProductModel>;
+
+      if (fetchedEvent == null) {
+        emit(state.copyWith(
+            status: TicketConfigStatus.error,
+            errorMessage: 'Could not load event details. Please try again.'));
+        return;
+      }
+
       emit(state.copyWith(
+        event: fetchedEvent,
         configuredTickets: initialTickets,
         availableTiers: tiers,
         availableAddons: addons,
@@ -94,47 +131,33 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     }
 
     try {
-      // Fetch the main event product (baseEventProduct) using parentEventProductId from the item to edit.
-      final ProductModel? baseEventProduct = await _repository.fetchProductById(itemToEdit.parentEventProductId!);
+      // Fetch event, base product, selected tier, and other data in parallel
+      final results = await Future.wait([
+        _repository.fetchEventById(itemToEdit.eventId!),
+        _repository.fetchProductById(itemToEdit.parentEventProductId!),
+        _repository.fetchProductById(itemToEdit.baseProductId),
+        _repository.fetchAvailableTiers(itemToEdit.parentEventProductId!, itemToEdit.eventId),
+        _repository.fetchAvailableAddons(itemToEdit.baseProductId, itemToEdit.eventId),
+      ]);
 
-      if (baseEventProduct == null) {
-        emit(state.copyWith(
-          status: TicketConfigStatus.error,
-          errorMessage: 'Failed to load base event product details for editing.',
-        ));
+      final fetchedEvent = results[0] as EventModel?;
+      final baseEventProduct = results[1] as ProductModel?;
+      final selectedTier = results[2] as ProductModel?;
+      final availableTiers = results[3] as List<ProductModel>;
+      final availableAddons = results[4] as List<ProductModel>;
+
+      if (fetchedEvent == null) {
+        emit(state.copyWith(status: TicketConfigStatus.error, errorMessage: 'Failed to load event details for editing.'));
         return;
       }
-
-      // The single ticket to edit is itemToEdit.
-      // final List<ClientCartItem> ticketsToConfigure = [itemToEdit]; // Unused variable
-      
-      // Determine the currently selected tier ProductModel for the item being edited.
-      // Fetch the full ProductModel for the tier using its ID.
-      ProductModel? selectedTier;
-      // itemToEdit.baseProductId is non-nullable, so the null check was redundant.
-      selectedTier = await _repository.fetchProductById(itemToEdit.baseProductId); // Removed '!' as baseProductId is not nullable
+      if (baseEventProduct == null) {
+        emit(state.copyWith(status: TicketConfigStatus.error, errorMessage: 'Failed to load base event product details for editing.'));
+        return;
+      }
       if (selectedTier == null) {
-          // If the tier product can't be fetched (e.g., inactive), it's an error or needs specific handling.
-          emit(state.copyWith(
-            status: TicketConfigStatus.error,
-            errorMessage: 'Failed to load selected tier details (ID: ${itemToEdit.baseProductId}) for editing.',
-          ));
-          return;
-        }
-      // Removed stray 'else' block that was causing parsing issues.
-      // The logic for a null selectedTier (if fetchProductById fails) is handled by the 'if (selectedTier == null)' check above.
-
-      // Fetch available tiers for the main event product.
-      final List<ProductModel> availableTiers = await _repository.fetchAvailableTiers(
-        baseEventProduct.id, // ID of the fetched main event product
-        itemToEdit.eventId // Event UUID from the cart item
-      );
-
-      // Fetch available add-ons for the currently selected tier of the item being edited.
-      final List<ProductModel> availableAddons = await _repository.fetchAvailableAddons(
-        itemToEdit.baseProductId, // This is the tier's product ID
-        itemToEdit.eventId // Event UUID from the cart item
-      );
+        emit(state.copyWith(status: TicketConfigStatus.error, errorMessage: 'Failed to load selected tier details (ID: ${itemToEdit.baseProductId}) for editing.'));
+        return;
+      }
 
       emit(state.copyWith(
         status: TicketConfigStatus.configuring, // Now set to configuring after successful fetches

@@ -66,11 +66,7 @@ class AddonSelectionStepViewWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Select Add-ons',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          SizedBox(height: spacing.s),
+
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),

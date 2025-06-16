@@ -99,6 +99,15 @@ class ClientCartItem extends Equatable {
 
   Map<String, dynamic> toJson() => _$ClientCartItemToJson(this);
 
+  /// Calculates the total price for this single item, including its addons.
+  int get totalPriceCents {
+    return selectedAddons.fold(
+      baseProductPriceCents,
+      (previousValue, addon) =>
+          previousValue + (addon.productPriceCents * addon.quantity),
+    );
+  }
+
   @override
   List<Object?> get props => [
         id,

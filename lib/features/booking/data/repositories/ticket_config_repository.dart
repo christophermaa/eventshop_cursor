@@ -2,9 +2,11 @@
 import 'package:eventshop_cursor/shared/models/enum/product_type_enum.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:eventshop_cursor/shared/models/product_model.dart';
+import 'package:eventshop_cursor/shared/models/event_model.dart';
 
 /// Abstract interface for fetching ticket configuration data such as available tiers and add-ons.
 abstract class TicketConfigRepository {
+  Future<EventModel?> fetchEventById(String eventId);
   Future<List<ProductModel>> fetchAvailableTiers(String baseProductId, String? eventId);
   Future<List<ProductModel>> fetchAvailableAddons(String forProductId, String? eventId);
   Future<ProductModel?> fetchProductById(String productId);
@@ -82,6 +84,29 @@ class SupabaseTicketConfigRepository implements TicketConfigRepository {
     } catch (e) {
       print('[SupabaseTicketConfigRepository] Exception fetching addons: $e');
       throw Exception('Failed to fetch addons: $e');
+    }
+  }
+
+  @override
+  Future<EventModel?> fetchEventById(String eventId) async {
+    try {
+      final response = await _supabaseClient
+          .from('events')
+          .select()
+          .eq('id', eventId)
+          .maybeSingle();
+
+      if (response == null) {
+        return null;
+      }
+
+      return EventModel.fromJson(response);
+    } on PostgrestException catch (e) {
+      print('[SupabaseTicketConfigRepository] PostgrestException fetching event: ${e.message}');
+      throw Exception('Failed to fetch event details: ${e.message}');
+    } catch (e) {
+      print('[SupabaseTicketConfigRepository] Exception fetching event: $e');
+      throw Exception('Failed to fetch event details: $e');
     }
   }
 

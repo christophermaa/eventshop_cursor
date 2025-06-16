@@ -84,6 +84,16 @@ class AddonRemovedFromCurrentTicket extends TicketConfigEvent {
   List<Object?> get props => [addonProductId];
 }
 
+/// Notifies the BLoC that the user has swiped to a different ticket page.
+class TicketPageChanged extends TicketConfigEvent {
+  final int pageIndex;
+
+  const TicketPageChanged({required this.pageIndex});
+
+  @override
+  List<Object?> get props => [pageIndex];
+}
+
 /// Changes the quantity of an existing addon for the current ticket configuration.
 class AddonQuantityChangedForCurrentTicket extends TicketConfigEvent {
   final String addonProductId;

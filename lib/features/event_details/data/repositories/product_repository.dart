@@ -20,6 +20,9 @@ class ProductRepository {
           .order('display_order', ascending: true)
           .order('name', ascending: true);
 
+      if (response == null || response is! List) {
+        throw Exception('Unexpected response from Supabase.');
+      }
       return response
           .map((json) => ProductModel.fromJson(Map<String, dynamic>.from(json)))
           .toList();
@@ -40,7 +43,9 @@ class ProductRepository {
           .order('display_order', ascending: true)
           .order('name', ascending: true);
 
-      return response
+      if (response == null || response is! List) {
+        throw Exception('Unexpected response from Supabase.');
+      }      return response
           .map((json) => ProductModel.fromJson(Map<String, dynamic>.from(json)))
           .toList();
     } catch (e) {

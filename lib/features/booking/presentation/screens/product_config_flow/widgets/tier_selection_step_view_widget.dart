@@ -27,12 +27,9 @@ class TierSelectionStepViewWidget extends StatelessWidget {
     );
 
     if (availableTiers.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: spacing.m),
-        child: Text(
-          'No ticket tiers available for this selection.',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16.0),
+        child: Text('No ticket tiers available for this selection.'),
       );
     }
 
@@ -42,84 +39,76 @@ class TierSelectionStepViewWidget extends StatelessWidget {
     // it implies no tier from this list is currently selected for this specific ticket item.
     String? selectedTierId = currentTicket.baseProductId;
     if (!availableTiers.any((tier) => tier.id == selectedTierId)) {
-        selectedTierId = null; 
+      selectedTierId = null;
     }
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: availableTiers.map((tier) {
+        final priceString = currencyFormatter.format(tier.unitPriceCents / 100);
+        final bool isSelected = selectedTierId == tier.id;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: spacing.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Select Ticket Tier',
-            style: Theme.of(context).textTheme.titleMedium,
+        return Card(
+          margin: const EdgeInsets.only(bottom: 8.0),
+          elevation: isSelected ? 2 : 0.5,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+            side: BorderSide(
+              color: isSelected
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.outlineVariant.withOpacity(0.5),
+              width: isSelected ? 1.5 : 1,
+            ),
           ),
-          SizedBox(height: spacing.s),
-          ...availableTiers.map((tier) {
-            final priceString = currencyFormatter.format(tier.unitPriceCents / 100);
-            final bool isSelected = selectedTierId == tier.id;
-
-            return Card(
-              margin: EdgeInsets.only(bottom: spacing.s),
-              elevation: isSelected ? 2 : 0.5,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(spacing.borderRadiusMedium),
-                side: BorderSide(
-                  color: isSelected
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.outlineVariant.withOpacity(0.5),
-                  width: isSelected ? 1.5 : 1,
-                ),
-              ),
-              child: RadioListTile<String>(
-                title: Text(tier.name, style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: isSelected ? Theme.of(context).colorScheme.primary : null,
-                )),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (tier.descriptionHtml?.isNotEmpty ?? false) ...[
-                      Html(
-                        data: tier.descriptionHtml!,
-                        style: {
-                          'body': Style(
-                            margin: Margins.all(0),
-                            padding: HtmlPaddings.all(0),
-                            fontSize: FontSize(Theme.of(context).textTheme.bodySmall!.fontSize!),
-                            color: Theme.of(context).textTheme.bodySmall!.color,
-                            lineHeight: const LineHeight(1.4),
-                          ),
-                          'p': Style(
-                            margin: Margins.all(0),
-                            padding: HtmlPaddings.all(0),
-                          ),
-                        },
+          child: RadioListTile<String>(
+            title: Text(tier.name,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: isSelected ? Theme.of(context).colorScheme.primary : null,
+                    )),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (tier.descriptionHtml?.isNotEmpty ?? false) ...[
+                  Html(
+                    data: tier.descriptionHtml!,
+                    style: {
+                      'body': Style(
+                        margin: Margins.all(0),
+                        padding: HtmlPaddings.all(0),
+                        fontSize: FontSize(Theme.of(context).textTheme.bodySmall!.fontSize!),
+                        color: Theme.of(context).textTheme.bodySmall!.color,
+                        lineHeight: const LineHeight(1.4),
                       ),
-                      SizedBox(height: spacing.xxs),
-                    ],
-                    Text(
-                      'Price: $priceString',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                value: tier.id,
-                groupValue: selectedTierId,
-                onChanged: (String? value) {
-                  if (value != null) {
-                    final selectedTierProduct = availableTiers.firstWhere((t) => t.id == value);
-                    context.read<TicketConfigBloc>().add(TicketTierSelected(selectedTierProduct: selectedTierProduct));
-                  }
-                },
-                activeColor: Theme.of(context).colorScheme.primary,
-                controlAffinity: ListTileControlAffinity.trailing,
-                contentPadding: EdgeInsets.symmetric(horizontal: spacing.m, vertical: spacing.xs),
-              ),
-            );
-          }).toList(),
-        ],
-      ),
+                      'p': Style(
+                        margin: Margins.all(0),
+                        padding: HtmlPaddings.all(0),
+                      ),
+                    },
+                  ),
+                  const SizedBox(height: 2.0),
+                ],
+                Text('Price: $priceString',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+              ],
+            ),
+            value: tier.id,
+            groupValue: selectedTierId,
+            onChanged: (value) {
+              if (value != null) {
+                context
+                    .read<TicketConfigBloc>()
+                    .add(TicketTierSelected(selectedTierProduct: tier));
+              }
+            },
+            activeColor: Theme.of(context).colorScheme.primary,
+            controlAffinity: ListTileControlAffinity.trailing,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          ),
+        );
+      }).toList(),
     );
   }
 }

@@ -12,6 +12,7 @@ enum TicketConfigStatus {
 
 class TicketConfigState extends Equatable {
   final TicketConfigStatus status;
+  final EventModel? event;
   final ProductModel? baseEventProduct;
   final int totalTicketsToConfigure;
   final int currentTicketIndex;
@@ -25,6 +26,7 @@ class TicketConfigState extends Equatable {
 
   const TicketConfigState({
     this.status = TicketConfigStatus.initial,
+    this.event,
     this.baseEventProduct,
     this.totalTicketsToConfigure = 1,
     this.currentTicketIndex = 0,
@@ -50,6 +52,7 @@ class TicketConfigState extends Equatable {
 
   TicketConfigState copyWith({
     TicketConfigStatus? status,
+    EventModel? event,
     ProductModel? baseEventProduct,
     int? totalTicketsToConfigure,
     int? currentTicketIndex,
@@ -68,6 +71,7 @@ class TicketConfigState extends Equatable {
   }) {
     return TicketConfigState(
       status: status ?? this.status,
+      event: event ?? this.event,
       baseEventProduct: setNullBaseEventProduct ? null : baseEventProduct ?? this.baseEventProduct,
       totalTicketsToConfigure: totalTicketsToConfigure ?? this.totalTicketsToConfigure,
       currentTicketIndex: currentTicketIndex ?? this.currentTicketIndex,
@@ -81,9 +85,18 @@ class TicketConfigState extends Equatable {
     );
   }
 
+  bool get allTicketsConfigured {
+    if (configuredTickets.isEmpty) return false;
+    return configuredTickets.every((ticket) =>
+      (ticket.baseProductId != null && ticket.baseProductId.isNotEmpty) &&
+      ((ticket.attendeeName ?? '').trim().isNotEmpty)
+    );
+  }
+
   @override
   List<Object?> get props => [
         status,
+        event,
         baseEventProduct,
         totalTicketsToConfigure,
         currentTicketIndex,

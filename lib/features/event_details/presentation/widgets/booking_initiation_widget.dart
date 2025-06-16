@@ -1,9 +1,12 @@
+import 'package:eventshop_cursor/features/booking/data/repositories/ticket_config_repository.dart';
+import 'package:eventshop_cursor/features/booking/presentation/bloc/ticket_config_bloc/ticket_config_bloc.dart';
 import 'package:eventshop_cursor/features/booking/presentation/screens/product_config_flow/configure_ticket_main_screen.dart';
 import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:flutter/material.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart'; // For AppSpacing
 import 'package:eventshop_cursor/shared/models/product_model.dart';
 import 'package:eventshop_cursor/shared/models/enum/product_type_enum.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BookingInitiationWidget extends StatefulWidget {
   final EventModel event;
@@ -67,9 +70,14 @@ class _BookingInitiationWidgetState extends State<BookingInitiationWidget> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => ConfigureTicketMainScreen(
-          baseProduct: baseProduct,
-          numberOfTickets: _quantity,
+        builder: (context) => BlocProvider(
+          create: (context) => TicketConfigBloc(
+            repository: context.read<TicketConfigRepository>(),
+          ),
+          child: ConfigureTicketMainScreen(
+            baseProduct: baseProduct,
+            numberOfTickets: _quantity,
+          ),
         ),
       ),
     );

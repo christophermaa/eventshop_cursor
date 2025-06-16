@@ -12,6 +12,8 @@ import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart'; /
 // TODO: Import ProductModel if needed for navigation to edit screen
 // import 'package:eventshop_cursor/shared/models/product_model.dart'; 
 // TODO: Import ConfigureTicketMainScreen for navigation
+import 'package:eventshop_cursor/features/booking/data/repositories/ticket_config_repository.dart';
+import 'package:eventshop_cursor/features/booking/presentation/bloc/ticket_config_bloc/ticket_config_bloc.dart';
 import 'package:eventshop_cursor/features/booking/presentation/screens/product_config_flow/configure_ticket_main_screen.dart';
 
 class CartScreen extends StatelessWidget {
@@ -54,8 +56,13 @@ class CartScreen extends StatelessWidget {
                       cartItem: cartItem,
                       onEditPressed: () {
                         Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => ConfigureTicketMainScreen(
-                            cartItemToEdit: cartItem,
+                          builder: (_) => BlocProvider<TicketConfigBloc>(
+                            create: (context) => TicketConfigBloc(
+                              repository: context.read<TicketConfigRepository>(),
+                            ),
+                            child: ConfigureTicketMainScreen(
+                              cartItemToEdit: cartItem,
+                            ),
                           ),
                         ));
                       },
