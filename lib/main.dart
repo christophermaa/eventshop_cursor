@@ -30,7 +30,10 @@ import 'package:eventshop_cursor/features/booking/data/repositories/booking_repo
 import 'package:eventshop_cursor/features/booking/presentation/bloc/cart_bloc/cart_bloc.dart'; // Added for CartBloc
 import 'package:shared_preferences/shared_preferences.dart'; // Added for SharedPreferences
 
+import 'package:flutter_web_plugins/url_strategy.dart';
+
 Future<void> main() async {
+  setUrlStrategy(PathUrlStrategy());
   final Logger logger = Logger();
   await runZonedGuarded(
     () async {

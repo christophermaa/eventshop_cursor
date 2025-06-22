@@ -235,7 +235,7 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                                         SizedBox(height: spacing.m),
                                         ElevatedButton(
                                           onPressed: () {
-                                            context.push(RouteNames.eventDetailsPath(event.slug));
+                                         // onTap omitted: uses EventCardWidget default context.go navigation;
                                           },
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: colorScheme.primary,
@@ -423,7 +423,7 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                                       SizedBox(height: spacing.m),
                                       ElevatedButton(
                                         onPressed: () {
-                                          context.push(RouteNames.eventDetailsPath(event.slug));
+                                       // onTap omitted: uses EventCardWidget default context.go navigation;
                                         },
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: colorScheme.primary,

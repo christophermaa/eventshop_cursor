@@ -6,6 +6,8 @@
 class RouteNames {
   RouteNames._(); // Private constructor to prevent instantiation
 
+  static const String eventSlugParam = 'eventSlug';
+
   static const String splash = '/splash';
   static const String onboarding = '/onboarding';
   static const String login = '/login';

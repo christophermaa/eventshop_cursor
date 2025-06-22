@@ -7,6 +7,8 @@ import 'package:eventshop_cursor/core/theme/app_theme.dart';
 import 'package:eventshop_cursor/shared/widgets/buttons/favorite_icon_widget.dart'; 
 import 'package:country_picker/country_picker.dart';
 import 'package:eventshop_cursor/shared/models/enum/event_category_enum.dart';
+import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 
 
 // If EventModel is truly shared or identical, this is fine.
@@ -104,7 +106,14 @@ class EventCardWidget extends StatelessWidget {
 
     return Card(
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+  if (onTap != null) {
+    onTap!();
+  } else if (event.slug != null) {
+    // Use context.go for navigation to event details if slug is available
+    context.go(RouteNames.eventDetailsPath(event.slug!));
+  }
+},
         borderRadius: BorderRadius.circular(spacing.borderRadiusLarge),
         child: SizedBox(
           height: fixedCardHeight, // Use fixed height if provided

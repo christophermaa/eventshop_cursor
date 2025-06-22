@@ -42,7 +42,7 @@ import '../../features/booking/presentation/screens/cart_screen/cart_screen.dart
 
 import '../../shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 import 'route_names.dart';
-import 'route_parameters.dart'; // Added for RouteParameters
+
 
 // Private navigators
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -121,7 +121,7 @@ class AppRouter {
         name: RouteNames.eventDetails,
         parentNavigatorKey: _rootNavigatorKey, // Ensure it uses the root navigator
         builder: (context, state) {
-          final eventSlug = state.pathParameters[RouteParameters.eventSlug]!;
+          final eventSlug = state.pathParameters['eventSlug']!;
           // Provide EventDetailRepository specifically for this route
           return RepositoryProvider<EventDetailRepository>(
             create: (context) => EventDetailRepository(

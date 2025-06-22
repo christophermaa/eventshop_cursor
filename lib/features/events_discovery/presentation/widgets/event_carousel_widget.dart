@@ -259,7 +259,6 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
                         )
                       : EventCardWidget(
                           event: widget.events[index],
-                          onTap: () => context.push(RouteNames.eventDetailsPath(widget.events[index].slug)),
                           isListView: false,
                           isInCarousel: true, // Carousel-specific styling
                           isInCarouselWeb: showWebDetails, // Show more info on web

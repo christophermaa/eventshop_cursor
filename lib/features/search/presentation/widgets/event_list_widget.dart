@@ -161,7 +161,7 @@ class _EventListWidgetState extends State<EventListWidget> {
                   width: preferredCardWidth,
                   child: EventCardWidget(
                     event: event,
-                    onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
+                    onTap: () => context.go(RouteNames.eventDetailsPath(event.slug)),
                     isListView: false, 
                     // Show summary only in wide web grid view
                     showSummary: true,
@@ -188,7 +188,7 @@ class _EventListWidgetState extends State<EventListWidget> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
                 child: EventBarWidget(
                   event: event,
-                  onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
+                  onTap: () => context.go(RouteNames.eventDetailsPath(event.slug)),
                   height: 68, // Compact height for search list
                   searchListView: true, // Custom style for search screen
                 ),

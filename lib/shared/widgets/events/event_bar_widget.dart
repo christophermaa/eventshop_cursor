@@ -3,6 +3,8 @@ import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:eventshop_cursor/core/theme/app_theme.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 
 /// Helper to get country name from code using country_picker
 String? getCountryNameFromCode(String? code) {
@@ -62,7 +64,13 @@ class EventBarWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         child: InkWell(
           borderRadius: BorderRadius.circular(borderRadius),
-          onTap: onTap,
+          onTap: () {
+            if (onTap != null) {
+              onTap!();
+            } else if (event.slug != null) {
+              context.go(RouteNames.eventDetailsPath(event.slug!));
+            }
+          },
           child: Padding(
             padding: effectivePadding,
             child: SizedBox(

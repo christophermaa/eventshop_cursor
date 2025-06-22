@@ -122,8 +122,8 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
                         // Pop the entire ticket config flow and return to event detail screen
                         final event = state.event;
                         if (event != null) {
-                          // Use go_router to navigate directly to event details, replacing the current stack
-                          context.goNamed(RouteNames.eventDetails, pathParameters: {'eventId': event.id});
+                          // Use go_router to navigate directly to event details using the event slug
+                          context.go(RouteNames.eventDetailsPath(event.slug));
                         } else {
                           // Fallback: just pop if event is not available
                           context.pop();

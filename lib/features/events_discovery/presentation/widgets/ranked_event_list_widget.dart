@@ -97,7 +97,7 @@ class RankedEventListWidget extends StatelessWidget {
                             final event = displayEvents[index];
                             return EventBarWidget(
                               event: event,
-                              onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
+                              // onTap omitted: uses EventBarWidget default context.go navigation
                               height: rowHeight - 8, // Slightly less to fit avatar
                               rankedView: true,
                               rankNumber: index + 1,
@@ -115,7 +115,7 @@ class RankedEventListWidget extends StatelessWidget {
                           final event = displayEvents[index];
                           return EventBarWidget(
                             event: event,
-                            onTap: () => context.push(RouteNames.eventDetailsPath(event.slug)),
+                            // onTap omitted: uses EventBarWidget default context.go navigation
                             height: rowHeight - 8,
                             rankedView: true,
                             rankNumber: index + 1,
