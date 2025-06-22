@@ -2,6 +2,7 @@ import 'package:eventshop_cursor/core/navigation/route_names.dart';
 import 'package:eventshop_cursor/features/booking/data/models/client_cart_item_model.dart';
 import 'package:eventshop_cursor/features/booking/presentation/bloc/cart_bloc/cart_bloc.dart';
 import 'package:eventshop_cursor/features/booking/presentation/bloc/ticket_config_bloc/ticket_config_bloc.dart';
+import 'package:eventshop_cursor/features/booking/presentation/screens/product_config_flow/widgets/configured_item_summary_widget.dart';
 import 'package:eventshop_cursor/shared/models/product_model.dart';
 import 'package:eventshop_cursor/features/booking/presentation/screens/product_config_flow/widgets/addon_selection_step_view_widget.dart';
 import 'package:eventshop_cursor/features/booking/presentation/screens/product_config_flow/widgets/attendee_name_step_view_widget.dart';
@@ -98,6 +99,7 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
                 itemToUpdate: state.currentTicketBeingConfigured));
             _showSuccessDialog(context, true);
           } else {
+            context.read<CartBloc>().add(AddMultipleItemsToCartRequested(itemsToAdd: state.configuredTickets));
             // Show dialog to proceed to checkout or continue shopping
             showDialog(
               context: context,
@@ -117,11 +119,13 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
                       child: const Text('Continue Shopping'),
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
-                        // Pop to event details (replace with correct navigation as needed)
+                        // Pop the entire ticket config flow and return to event detail screen
                         final event = state.event;
                         if (event != null) {
+                          // Use go_router to navigate directly to event details, replacing the current stack
                           context.goNamed(RouteNames.eventDetails, pathParameters: {'eventId': event.id});
                         } else {
+                          // Fallback: just pop if event is not available
                           context.pop();
                         }
                       },
@@ -187,6 +191,8 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
             currentTicketPriceCents:
                 state.currentTicketBeingConfigured.totalPriceCents,
             totalPriceCents: totalPriceCents,
+            currentTicketIndex: state.currentTicketIndex,
+            totalTickets: state.totalTicketsToConfigure,
           ),
         );
       },
@@ -392,6 +398,8 @@ class _BottomSummaryBar extends StatelessWidget {
   final bool isEditing;
   final int currentTicketPriceCents;
   final int totalPriceCents;
+  final int currentTicketIndex;
+  final int totalTickets;
 
   const _BottomSummaryBar({
     super.key,
@@ -399,6 +407,8 @@ class _BottomSummaryBar extends StatelessWidget {
     required this.isEditing,
     required this.currentTicketPriceCents,
     required this.totalPriceCents,
+    required this.currentTicketIndex,
+    required this.totalTickets,
   });
 
   @override
@@ -413,78 +423,185 @@ class _BottomSummaryBar extends StatelessWidget {
         currencyFormat.format(currentTicketPriceCents / 100);
     final totalPriceFormatted = currencyFormat.format(totalPriceCents / 100);
 
-    final button = FilledButton.icon(
-      onPressed: allTicketsConfigured
-          ? () {
-              final tickets =
-                  context.read<TicketConfigBloc>().state.configuredTickets;
-              context
-                  .read<CartBloc>()
-                  .add(AddMultipleItemsToCartRequested(itemsToAdd: tickets));
-              // Navigation/dialog is handled in the main screen's BlocConsumer listener
-            }
-          : null,
-      icon: const Icon(Icons.shopping_cart_checkout),
-      label: Text(isEditing ? 'Update Tickets' : 'Finalize Tickets'),
-      style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
-        textStyle: textStyles.labelLarge,
-      ),
-    );
+    final bool onLastTicket = currentTicketIndex == totalTickets - 1;
+    final bool allTicketsAreValid = context.select((TicketConfigBloc bloc) =>
+        bloc.state.configuredTickets.every(bloc.isTicketValid));
 
-    return BottomAppBar(
-      padding: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Wrap(
-                spacing: 16,
-                runSpacing: 4,
-                alignment: WrapAlignment.start,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  RichText(
-                    text: TextSpan(
-                      text: 'Ticket: ',
-                      style: textStyles.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant),
-                      children: [
-                        TextSpan(
-                          text: ticketPriceFormatted,
-                          style: textStyles.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onSurfaceVariant),
-                        ),
-                      ],
+    final buttonText = isEditing ? 'Update Ticket' : 'Finalize Tickets';
+    final VoidCallback? onPressedAction;
+
+    if (isEditing) {
+      // For editing, enable the button if the single ticket is valid.
+      onPressedAction = allTicketsAreValid
+          ? () => context
+              .read<TicketConfigBloc>()
+              .add(const SubmitTicketConfigurationForUpdate())
+          : null;
+    } else if (onLastTicket && allTicketsAreValid) {
+      // For new tickets, enable only on the last ticket when all are valid.
+      onPressedAction = () {
+        // Show the summary bottom sheet
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => BlocProvider.value(
+            value: BlocProvider.of<TicketConfigBloc>(context),
+            child: const _ConfiguredTicketsSummarySheet(),
+          ),
+        );
+      };
+    } else {
+      onPressedAction = null; // Button is disabled otherwise
+    }
+
+    // Bottom bar logic update: Show 'Next Ticket' if not last ticket and current is valid, else 'Finalize Tickets' on last ticket and all valid
+final bool showNextTicketButton = !onLastTicket && allTicketsAreValid;
+final bool showFinalizeButton = onLastTicket && allTicketsAreValid;
+
+final nextTicketButton = FilledButton.icon(
+  onPressed: showNextTicketButton
+      ? () => context.read<TicketConfigBloc>().add(const NextAttendeeRequested())
+      : null,
+  icon: const Icon(Icons.arrow_forward),
+  label: const Text('Next Ticket'),
+  style: FilledButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    textStyle: textStyles.labelLarge,
+  ),
+);
+
+final finalizeButton = FilledButton.icon(
+  onPressed: showFinalizeButton ? onPressedAction : null,
+  icon: const Icon(Icons.shopping_cart_checkout),
+  label: Text(buttonText),
+  style: FilledButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    textStyle: textStyles.labelLarge,
+  ),
+);
+
+return BottomAppBar(
+  padding: EdgeInsets.zero,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 4,
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              RichText(
+                text: TextSpan(
+                  text: 'Ticket: ',
+                  style: textStyles.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+                  children: [
+                    TextSpan(
+                      text: ticketPriceFormatted,
+                      style: textStyles.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant),
                     ),
-                  ),
-                  RichText(
-                    text: TextSpan(
-                      text: 'Total: ',
-                      style: textStyles.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600),
-                      children: [
-                        TextSpan(
-                          text: totalPriceFormatted,
-                          style: textStyles.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            button,
-          ],
+              RichText(
+                text: TextSpan(
+                  text: 'Total: ',
+                  style: textStyles.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  children: [
+                    TextSpan(
+                      text: totalPriceFormatted,
+                      style: textStyles.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+        const SizedBox(width: 16),
+        if (showNextTicketButton) nextTicketButton,
+        if (showFinalizeButton) finalizeButton,
+      ],
+    ),
+  ),
+);
+  }
+}
+
+class _ConfiguredTicketsSummarySheet extends StatelessWidget {
+  const _ConfiguredTicketsSummarySheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<TicketConfigBloc>().state;
+    final theme = Theme.of(context);
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.5,
+      maxChildSize: 1.0, // Allow full expansion
+      minChildSize: 0.3,
+      builder: (BuildContext context, ScrollController scrollController) {
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+            ),
+          ),
+          child: Column(
+            children: [
+              // Handle for pulling up/down
+              Container(
+                width: 40,
+                height: 5,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.onSurface.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              Text('Review Your Tickets', style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  controller: scrollController,
+                  itemCount: state.configuredTickets.length,
+                  itemBuilder: (context, index) {
+                    final item = state.configuredTickets[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                      child: ConfiguredItemSummaryWidget(configuredItem: item),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.shopping_cart_checkout),
+                  label: const Text('Add to Cart'),
+                  onPressed: () {
+                    context
+                        .read<TicketConfigBloc>()
+                        .add(const SubmitAllConfiguredTicketsToCart());
+                    Navigator.of(context).pop(); // Close the bottom sheet
+                  },
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    textStyle: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

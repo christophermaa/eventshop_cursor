@@ -17,6 +17,7 @@ class TicketConfigState extends Equatable {
   final int totalTicketsToConfigure;
   final int currentTicketIndex;
   final List<ClientCartItem> configuredTickets;
+  final bool isCurrentTicketConfigurationValid;
   final ProductModel? selectedTier; // Field for the currently selected tier
   final List<ProductModel>? availableTiers;
   final List<ProductModel>? availableAddons;
@@ -31,6 +32,7 @@ class TicketConfigState extends Equatable {
     this.totalTicketsToConfigure = 1,
     this.currentTicketIndex = 0,
     this.configuredTickets = const [],
+    this.isCurrentTicketConfigurationValid = false,
     this.selectedTier, // Added to constructor
     this.availableTiers,
     this.availableAddons,
@@ -57,6 +59,7 @@ class TicketConfigState extends Equatable {
     int? totalTicketsToConfigure,
     int? currentTicketIndex,
     List<ClientCartItem>? configuredTickets,
+    bool? isCurrentTicketConfigurationValid,
     ProductModel? selectedTier, // Added selectedTier parameter
     List<ProductModel>? availableTiers,
     List<ProductModel>? availableAddons,
@@ -76,6 +79,7 @@ class TicketConfigState extends Equatable {
       totalTicketsToConfigure: totalTicketsToConfigure ?? this.totalTicketsToConfigure,
       currentTicketIndex: currentTicketIndex ?? this.currentTicketIndex,
       configuredTickets: configuredTickets ?? this.configuredTickets,
+      isCurrentTicketConfigurationValid: isCurrentTicketConfigurationValid ?? this.isCurrentTicketConfigurationValid,
       selectedTier: selectedTier ?? this.selectedTier, // Use the new parameter
       availableTiers: setNullAvailableTiers ? null : availableTiers ?? this.availableTiers,
       availableAddons: setNullAvailableAddons ? null : availableAddons ?? this.availableAddons,
@@ -101,6 +105,7 @@ class TicketConfigState extends Equatable {
         totalTicketsToConfigure,
         currentTicketIndex,
         configuredTickets,
+        isCurrentTicketConfigurationValid,
         selectedTier, // Added to props
         availableTiers,
         availableAddons,

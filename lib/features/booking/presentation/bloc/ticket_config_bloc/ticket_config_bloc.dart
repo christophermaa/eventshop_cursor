@@ -4,6 +4,7 @@ library ticket_config_bloc;
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:uuid/uuid.dart';
@@ -109,6 +110,11 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
         availableAddons: addons,
         status: TicketConfigStatus.configuring,
       ));
+
+      // Automatically select the first tier as the default for the first ticket
+      if (tiers.isNotEmpty) {
+        add(TicketTierSelected(selectedTierProduct: tiers.first));
+      }
     } catch (e) {
       emit(state.copyWith(status: TicketConfigStatus.error, errorMessage: e.toString()));
     }
@@ -159,6 +165,24 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
         return;
       }
 
+      if (availableTiers.isNotEmpty) {
+        final previouslySelectedTierId = state.selectedTier?.id;
+        ProductModel? tierToSelect;
+
+        if (previouslySelectedTierId != null) {
+          // If a tier was already selected (editing), try to find it again
+          tierToSelect = availableTiers.firstWhereOrNull(
+            (t) => t.id == previouslySelectedTierId,
+          );
+        }
+
+        // If no tier is selected (or the old one is no longer valid), select the first one as default
+        tierToSelect ??= availableTiers.first;
+
+        // Dispatch an event to formally select this tier and update the state
+        add(TicketTierSelected(selectedTierProduct: tierToSelect));
+      }
+
       emit(state.copyWith(
         status: TicketConfigStatus.configuring, // Now set to configuring after successful fetches
         configuredTickets: [itemToEdit], // Use itemToEdit directly
@@ -178,6 +202,7 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     }
   }
 
+  /// Handles navigation to the next ticket. If the new ticket does not have a tier selected, auto-select the first available tier.
   Future<void> _onNextAttendeeRequested(
     NextAttendeeRequested event,
     Emitter<TicketConfigState> emit,
@@ -186,7 +211,7 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
       final newIndex = state.currentTicketIndex + 1;
       final currentTicketItem = state.configuredTickets[newIndex];
       try {
-        final addons = await _repository.fetchAvailableAddons(currentTicketItem.baseProductId, state.baseEventProduct?.eventId);
+        final addons = await _repository.fetchAvailableAddons(currentTicketItem.baseProductId, state.baseEventProduct!.eventId);
         emit(state.copyWith(
           currentTicketIndex: newIndex,
           availableAddons: addons,
@@ -206,7 +231,7 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
       final newIndex = state.currentTicketIndex - 1;
       final currentTicketItem = state.configuredTickets[newIndex];
       try {
-        final addons = await _repository.fetchAvailableAddons(currentTicketItem.baseProductId, state.baseEventProduct?.eventId);
+        final addons = await _repository.fetchAvailableAddons(currentTicketItem.baseProductId, state.baseEventProduct!.eventId);
         emit(state.copyWith(
           currentTicketIndex: newIndex,
           availableAddons: addons,
@@ -218,6 +243,13 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     }
   }
 
+  bool isTicketValid(ClientCartItem ticket) {
+    // A ticket is valid if it has a tier selected (baseProductId) and an attendee name.
+    return ticket.baseProductId != null &&
+        ticket.attendeeName != null &&
+        ticket.attendeeName!.trim().isNotEmpty;
+  }
+
   void _onAttendeeNameChanged(
     AttendeeNameChanged event,
     Emitter<TicketConfigState> emit,
@@ -226,9 +258,13 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
 
     List<ClientCartItem> updatedTickets = List.from(state.configuredTickets);
     ClientCartItem currentTicket = updatedTickets[state.currentTicketIndex];
+    
     updatedTickets[state.currentTicketIndex] = currentTicket.copyWith(attendeeName: event.name);
     
-    emit(state.copyWith(configuredTickets: updatedTickets));
+    emit(state.copyWith(
+      configuredTickets: updatedTickets,
+      isCurrentTicketConfigurationValid: isTicketValid(updatedTickets[state.currentTicketIndex]),
+    ));
   }
 
   Future<void> _onTicketTierSelected(
@@ -247,8 +283,8 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
       unitPriceAtAddCents: event.selectedTierProduct.unitPriceCents, // Update price snapshot
       selectedAddons: [], // Clear addons as they might be tier-specific or dependent on the new tier
       // Preserve parentEventProductId and eventId from the original main event product
-      parentEventProductId: currentTicket.parentEventProductId, // or state.baseEventProduct?.id if more direct
-      eventId: currentTicket.eventId, // or state.baseEventProduct?.eventId
+      parentEventProductId: state.baseEventProduct?.id, // Use state.baseEventProduct for reliability
+      eventId: state.baseEventProduct?.eventId, // Use state.baseEventProduct for reliability
     );
 
     try {
@@ -256,6 +292,7 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
       emit(state.copyWith(
         configuredTickets: updatedTickets,
         availableAddons: addons,
+        isCurrentTicketConfigurationValid: isTicketValid(updatedTickets[state.currentTicketIndex]),
       ));
     } catch (e) {
       emit(state.copyWith(status: TicketConfigStatus.error, errorMessage: e.toString()));
@@ -340,7 +377,8 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     }
   }
 
-  void _onSubmitAllConfiguredTicketsToCart(
+  /// Handles submission of all configured tickets to the cart. Emits success status after any async repo call or immediately.
+  Future<void> _onSubmitAllConfiguredTicketsToCart(
     SubmitAllConfiguredTicketsToCart event,
     Emitter<TicketConfigState> emit,
   ) async { // Made async for future potential repository calls
@@ -348,18 +386,10 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     if (state.status != TicketConfigStatus.allTicketsConfigured) {
       print('[TicketConfigBloc] ERROR: SubmitAllConfiguredTicketsToCart called when not all tickets were configured. Status: ${state.status}');
       // Optionally emit an error state or simply return if this is an invalid transition
-      // emit(state.copyWith(status: TicketConfigStatus.error, errorMessage: 'Submission attempted prematurely.'));
-      return;
-    }
+      emit(state.copyWith(status: TicketConfigStatus.submitting));
 
-    emit(state.copyWith(status: TicketConfigStatus.submitting));
-    print('[TicketConfigBloc] Status changed to submitting.');
-
-    // In a real application, you might have an async operation here:
-    // try {
-    //   await _repository.submitTicketsToCart(state.configuredTickets);
-    //   print('[TicketConfigBloc] Tickets submitted via repository.');
-    //   emit(state.copyWith(status: TicketConfigStatus.success));
+    // TODO: Implement repository call to validate or persist tickets if needed
+    // For now, immediately emit success so UI can trigger cart add event
     //   print('[TicketConfigBloc] Status changed to success.');
     // } catch (e) {
     //   print('[TicketConfigBloc] Error submitting tickets: $e');
@@ -374,6 +404,7 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     // The UI (ConfigureTicketMainScreen's BlocConsumer) is responsible for adding these to CartBloc upon success state.
     emit(state.copyWith(status: TicketConfigStatus.success));
     print('[TicketConfigBloc] Status changed to success. UI should now add to CartBloc.');
+  }
   }
 
   Future<void> _onSubmitTicketConfigurationForUpdate(
