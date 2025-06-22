@@ -264,6 +264,12 @@ class _EventCarouselWidgetState extends State<EventCarouselWidget> {
                           isInCarouselWeb: showWebDetails, // Show more info on web
                           isInMobileCarousel: !isWeb, // New flag for mobile carousel
                           fixedCardHeight: isWeb ? cardHeight : null, // Pass fixed height for web
+                          onTap: () {
+                            context.go(
+                              RouteNames.eventDetailsPath(widget.events[index].slug!),
+                              extra: {'source': 'discovery'},
+                            );
+                          },
                         ),
                 );
               },

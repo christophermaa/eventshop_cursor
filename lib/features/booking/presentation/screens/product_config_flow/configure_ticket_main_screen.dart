@@ -10,6 +10,7 @@ import 'package:eventshop_cursor/features/booking/presentation/screens/product_c
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/app_router.dart' show rootNavigatorKey;
 import 'package:intl/intl.dart';
 
 class ConfigureTicketMainScreen extends StatefulWidget {
@@ -37,19 +38,35 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.cartItemToEdit != null) {
-      context.read<TicketConfigBloc>().add(
-            InitializeTicketConfigurationForEdit(
-              itemToEdit: widget.cartItemToEdit!,
-            ),
-          );
-    } else {
-      context.read<TicketConfigBloc>().add(
-            InitializeTicketConfiguration(
-              baseProduct: widget.baseProduct!,
-              numberOfTickets: widget.numberOfTickets!,
-            ),
-          );
+    _initializeConfig();
+  }
+
+  @override
+  void didUpdateWidget(covariant ConfigureTicketMainScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Defensive: if BLoC state has been reset (e.g., after ResetTicketConfig), re-initialize
+    _initializeConfig();
+  }
+
+  void _initializeConfig() {
+    final bloc = context.read<TicketConfigBloc>();
+    final state = bloc.state;
+    // Only initialize if we're in initial state or have no configured tickets (prevents duplicate init)
+    if (state.status == TicketConfigStatus.initial || state.configuredTickets.isEmpty) {
+      if (widget.cartItemToEdit != null) {
+        bloc.add(
+          InitializeTicketConfigurationForEdit(
+            itemToEdit: widget.cartItemToEdit!,
+          ),
+        );
+      } else {
+        bloc.add(
+          InitializeTicketConfiguration(
+            baseProduct: widget.baseProduct!,
+            numberOfTickets: widget.numberOfTickets!,
+          ),
+        );
+      }
     }
   }
 
@@ -118,17 +135,17 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
                     TextButton(
                       child: const Text('Continue Shopping'),
                       onPressed: () {
-                        Navigator.of(dialogContext).pop();
-                        // Pop the entire ticket config flow and return to event detail screen
-                        final event = state.event;
-                        if (event != null) {
-                          // Use go_router to navigate directly to event details using the event slug
-                          context.go(RouteNames.eventDetailsPath(event.slug));
-                        } else {
-                          // Fallback: just pop if event is not available
-                          context.pop();
-                        }
-                      },
+  // 1. Close the dialog using the root navigator.
+  Navigator.of(dialogContext, rootNavigator: true).pop();
+
+  // 2. Reset the ticket config state.
+  context.read<TicketConfigBloc>().add(const ResetTicketConfig());
+
+  // 3. Immediately navigate to discovery for a clean, predictable UX.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    context.go(RouteNames.discovery);
+  });
+},
                     ),
                   ],
                 );
@@ -146,6 +163,19 @@ class _ConfigureTicketMainScreenState extends State<ConfigureTicketMainScreen> {
         if (state.status == TicketConfigStatus.initial || event == null) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        // Defensive: If there are no configured tickets, show a friendly message instead of crashing or looping
+        if (state.configuredTickets.isEmpty) {
+          return Scaffold(
+            body: Center(
+              child: Text(
+                'No tickets to configure. Please try again or start a new booking.',
+                style: Theme.of(context).textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            ),
           );
         }
 

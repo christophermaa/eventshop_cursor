@@ -97,7 +97,10 @@ class RankedEventListWidget extends StatelessWidget {
                             final event = displayEvents[index];
                             return EventBarWidget(
                               event: event,
-                              // onTap omitted: uses EventBarWidget default context.go navigation
+                              onTap: () => context.go(
+                                RouteNames.eventDetailsPath(event.slug),
+                                extra: {'source': 'discovery'},
+                              ),
                               height: rowHeight - 8, // Slightly less to fit avatar
                               rankedView: true,
                               rankNumber: index + 1,
@@ -114,7 +117,11 @@ class RankedEventListWidget extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final event = displayEvents[index];
                           return EventBarWidget(
-                            event: event,
+  event: event,
+  onTap: () => context.go(
+    RouteNames.eventDetailsPath(event.slug),
+    extra: {'source': 'discovery'},
+  ),
                             // onTap omitted: uses EventBarWidget default context.go navigation
                             height: rowHeight - 8,
                             rankedView: true,

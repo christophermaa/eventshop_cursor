@@ -11,6 +11,8 @@ import 'package:eventshop_cursor/features/search/presentation/widgets/filter_dra
 import 'package:eventshop_cursor/shared/widgets/app_bars/custom_app_bar.dart';
 import 'package:eventshop_cursor/shared/widgets/navigation/main_scaffold.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
+import 'package:go_router/go_router.dart';
 
 /// {@template search_screen}
 /// The main screen for searching events.
@@ -129,13 +131,30 @@ class _SearchScreenViewState extends State<_SearchScreenView> { // RENAMED CLASS
                 // final currentFilters = context.read<EventFilterBloc>().state.currentFilters;
                 // _applySearchAndFilters(context, currentFilters, searchTerm);
               },
-                onApplySearchAndFilters: () { // ADDED: Explicit trigger from FilterBar (e.g. search button)
+              onApplySearchAndFilters: () { // ADDED: Explicit trigger from FilterBar (e.g. search button)
                 final currentFilters = context.read<EventFilterBloc>().state.currentFilters;
                 _applySearchAndFilters(context, currentFilters, _currentSearchTerm);
               },
             ),
-            const Expanded(
-              child: EventListWidget(), // This will be the search feature's EventListWidget
+            Expanded(
+              child: EventListWidget(
+                onEventTap: (event, index) {
+                  final filters = context.read<EventFilterBloc>().state.currentFilters;
+                  final searchTerm = _currentSearchTerm;
+                  final scrollOffset = 0.0; // Optionally: _scrollController.offset if you want to restore scroll position
+                  context.go(
+                    RouteNames.eventDetailsPath(event.slug),
+                    extra: {
+                      'source': 'search',
+                      'searchState': {
+                        'filters': filters,
+                        'searchTerm': searchTerm,
+                        'scrollOffset': scrollOffset,
+                      },
+                    },
+                  );
+                },
+              ),
             ),
           ],
         ),

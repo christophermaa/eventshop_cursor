@@ -45,7 +45,7 @@ import 'route_names.dart';
 
 
 // Private navigators
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 final _onboardingNavigatorKey = GlobalKey<NavigatorState>(); // Key for onboarding shell
 
@@ -56,7 +56,7 @@ class AppRouter {
   AppRouter({required this.authBloc});
 
   late final GoRouter router = GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: RouteNames.splash,
     debugLogDiagnostics: true,
     refreshListenable: GoRouterRefreshStream(authBloc.stream.cast<app_auth.AuthState>()),
@@ -119,7 +119,7 @@ class AppRouter {
       GoRoute(
         path: RouteNames.eventDetails, // Uses '/event/:eventSlug' directly
         name: RouteNames.eventDetails,
-        parentNavigatorKey: _rootNavigatorKey, // Ensure it uses the root navigator
+        parentNavigatorKey: rootNavigatorKey, // Ensure it uses the root navigator
         builder: (context, state) {
           final eventSlug = state.pathParameters['eventSlug']!;
           // Provide EventDetailRepository specifically for this route
@@ -204,7 +204,7 @@ class AppRouter {
       GoRoute(
         path: RouteNames.bookingCart,
         name: RouteNames.bookingCart,
-        parentNavigatorKey: _rootNavigatorKey, // Uses root navigator as it's a full screen
+        parentNavigatorKey: rootNavigatorKey, // Uses root navigator as it's a full screen
         builder: (context, state) => const CartScreen(),
       ),
       // Removed the duplicate top-level ChangePassword route

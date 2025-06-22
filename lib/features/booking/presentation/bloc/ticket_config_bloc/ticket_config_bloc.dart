@@ -40,6 +40,9 @@ class TicketConfigBloc extends Bloc<TicketConfigEvent, TicketConfigState> {
     on<SubmitAllConfiguredTicketsToCart>(_onSubmitAllConfiguredTicketsToCart);
     on<SubmitTicketConfigurationForUpdate>(_onSubmitTicketConfigurationForUpdate);
     on<TicketPageChanged>(_onTicketPageChanged);
+    on<ResetTicketConfig>((event, emit) {
+      emit(TicketConfigState.initial());
+    });
   }
 
   void _onTicketPageChanged(

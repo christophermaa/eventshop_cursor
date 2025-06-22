@@ -1,3 +1,4 @@
+import 'package:eventshop_cursor/shared/models/event_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventshop_cursor/features/search/presentation/bloc/event_search_bloc/event_search_bloc.dart';
@@ -20,7 +21,8 @@ enum _EmptyStateType { promptToSearch, noResultsForFilter, noEventsAtAll }
 /// {@endtemplate}
 class EventListWidget extends StatefulWidget {
   /// {@macro event_list_widget}
-  const EventListWidget({super.key});
+  final void Function(EventModel event, int index)? onEventTap;
+  const EventListWidget({super.key, this.onEventTap});
 
   @override
   State<EventListWidget> createState() => _EventListWidgetState();
@@ -161,7 +163,9 @@ class _EventListWidgetState extends State<EventListWidget> {
                   width: preferredCardWidth,
                   child: EventCardWidget(
                     event: event,
-                    onTap: () => context.go(RouteNames.eventDetailsPath(event.slug)),
+                    onTap: widget.onEventTap != null
+                        ? () => widget.onEventTap!(event, index)
+                        : null,
                     isListView: false, 
                     // Show summary only in wide web grid view
                     showSummary: true,
@@ -188,7 +192,9 @@ class _EventListWidgetState extends State<EventListWidget> {
                 padding: const EdgeInsets.symmetric(vertical: 6.0),
                 child: EventBarWidget(
                   event: event,
-                  onTap: () => context.go(RouteNames.eventDetailsPath(event.slug)),
+                  onTap: widget.onEventTap != null
+                      ? () => widget.onEventTap!(event, index)
+                      : null,
                   height: 68, // Compact height for search list
                   searchListView: true, // Custom style for search screen
                 ),

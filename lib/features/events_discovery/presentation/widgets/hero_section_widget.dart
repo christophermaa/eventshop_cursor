@@ -36,6 +36,14 @@ class HeroSectionWidget extends StatefulWidget {
 }
 
 class _HeroSectionWidgetState extends State<HeroSectionWidget> {
+  // --- Hero text and dots spacing constants (adjust here for all layouts) ---
+  static const double textTopPadding = 0; // Padding above title (inside card)
+  static const double textBottomPadding = 0; // Padding below description (inside card)
+  static const double textToDotsSpacing = 12; // Space between description and navigation dots
+  static const double textLeftRightInset = 12; // Horizontal padding for text/dots in card
+  static const double textBottomInsetSingle = 24; // Distance from card bottom to text/dots in single card
+  static const double textBottomInsetMulti = 0; // Distance from card bottom to text in multi-card
+
   late final PageController _pageController;
   int _currentPage = 0;
   Timer? _autoScrollTimer;
@@ -107,11 +115,12 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
 
         if (cardsPerPage > 1 && events.length > 1) {
           // --- Multi-card carousel for wide screens ---
-          return SizedBox(
-            height: actualHeight + spacing.m * 2,
-            child: Stack(
-              children: [
-                PageView.builder(
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: actualHeight + spacing.m * 2,
+                child: PageView.builder(
                   itemCount: pageCount,
                   controller: _pageController,
                   onPageChanged: (index) {
@@ -141,13 +150,208 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                         return Container(
                           width: heroWidth,
                           margin: EdgeInsets.symmetric(horizontal: spacing.l / 2),
-                          child: Card(
-                            margin: EdgeInsets.zero,
-                            clipBehavior: Clip.antiAlias,
+                          child: Material(
+                            elevation: 4.0,
+                            color: Colors.transparent,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(spacing.borderRadiusLarge),
                             ),
-                            elevation: 4.0,
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () {
+                                if (event.slug.isNotEmpty) {
+                                  context.go(
+                                    RouteNames.eventDetailsPath(event.slug),
+                                    extra: {'source': 'discovery-hero'},
+                                  );
+                                }
+                              },
+                              child: AspectRatio(
+                                aspectRatio: 16 / 9,
+                                child: Stack(
+                                  children: [
+                                    if (event.mainImageUrl != null && event.mainImageUrl!.isNotEmpty)
+                                      Positioned.fill(
+                                        child: CachedNetworkImage(
+                                          imageUrl: event.mainImageUrl!,
+                                          fit: BoxFit.cover,
+                                          placeholder: (context, url) => Container(
+                                            color: colorScheme.surfaceContainerHighest,
+                                            child: Center(child: CircularProgressIndicator(color: colorScheme.primary)),
+                                          ),
+                                          errorWidget: (context, url, error) => Container(
+                                            color: colorScheme.surfaceContainerHighest,
+                                            child: Icon(Icons.broken_image_rounded, size: spacing.iconSizeLarge, color: colorScheme.errorContainer),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      Positioned.fill(
+                                        child: Container(
+                                          color: colorScheme.surfaceContainerHighest,
+                                          child: Icon(Icons.image_outlined, size: spacing.iconSizeLarge, color: colorScheme.onSurfaceVariant.withOpacity(0.5)),
+                                        ),
+                                      ),
+                                    Positioned.fill(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Colors.black.withOpacity(0.7),
+                                              Colors.black.withOpacity(0.5),
+                                              Colors.transparent,
+                                            ],
+                                            begin: Alignment.bottomCenter,
+                                            end: Alignment.topCenter,
+                                            stops: const [0.0, 0.4, 1.0],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      left: spacing.cardPadding,
+                                      right: spacing.cardPadding,
+                                      bottom: spacing.cardPadding,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          // --- Hero Title ---
+                                          Text(
+                                            event.title,
+                                            style: textTheme.headlineSmall?.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                              shadows: [
+                                                Shadow(
+                                                  blurRadius: 4.0,
+                                                  color: Colors.black.withOpacity(0.5),
+                                                  offset: const Offset(1.0, 1.0),
+                                                ),
+                                              ]
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          if (displayDescription.isNotEmpty)
+                                            // --- Description with bottom padding for spacing to dots ---
+                                            Padding(
+                                              padding: EdgeInsets.only(top: spacing.s, bottom: textToDotsSpacing),
+                                              child: Text(
+                                                displayDescription,
+                                                style: textTheme.bodyMedium?.copyWith(
+                                                  color: Colors.white.withOpacity(0.9),
+                                                  shadows: [
+                                                    Shadow(
+                                                      blurRadius: 2.0,
+                                                      color: Colors.black.withOpacity(0.7),
+                                                      offset: const Offset(1.0, 1.0),
+                                                    ),
+                                                  ]
+                                                ),
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    );
+                  },
+                ),
+              ),
+              // --- Page indicator dots for multi-card carousel (now below the cards) ---
+              if (pageCount > 1) ...[
+                SizedBox(height: spacing.l),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(pageCount, (index) =>
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () {
+                          _pageController.animateToPage(
+                            index,
+                            duration: const Duration(milliseconds: 400),
+                            curve: Curves.easeInOut,
+                          );
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: _currentPage == index ? 16 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _currentPage == index
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.primary.withOpacity(0.4),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          );
+        }
+
+        // --- Step 1: Single hero card, centered with max height and consistent margins ---
+        return SizedBox(
+          height: actualHeight + spacing.m * 2,
+          child: Stack(
+            children: [
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  child: SizedBox(
+                    height: actualHeight,
+                    width: heroWidth > screenWidth ? screenWidth - horizontalPadding * 2 : heroWidth,
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: events.length,
+                      onPageChanged: (index) {
+                        setState(() {
+                          _currentPage = index;
+                        });
+                      },
+                      itemBuilder: (context, index) {
+                        final event = events[index];
+                        String displayDescription = event.shortSummary?.trim() ?? '';
+                        if (displayDescription.isEmpty && event.descriptionHtml != null) {
+                          displayDescription = event.descriptionHtml!
+                              .replaceAll(RegExp(r'<[^>]*>|&nbsp;'), ' ')
+                              .replaceAll(RegExp(r'\s+'), ' ')
+                              .trim();
+                          const maxLength = 150;
+                          if (displayDescription.length > maxLength) {
+                            displayDescription = '${displayDescription.substring(0, maxLength)}...';
+                          }
+                        }
+                        return Material(
+                          elevation: 4.0,
+                          color: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(spacing.borderRadiusLarge),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              if (event.slug.isNotEmpty) {
+                                context.go(
+                                  RouteNames.eventDetailsPath(event.slug),
+                                  extra: {'source': 'discovery-hero'},
+                                );
+                              }
+                            },
                             child: AspectRatio(
                               aspectRatio: 16 / 9,
                               child: Stack(
@@ -191,13 +395,14 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                                     ),
                                   ),
                                   Positioned(
-                                    bottom: spacing.cardPadding,
-                                    left: spacing.cardPadding,
-                                    right: spacing.cardPadding,
+                                    bottom: textBottomInsetSingle,
+                                    left: textLeftRightInset,
+                                    right: textLeftRightInset,
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
+                                        // --- Hero Title ---
                                         Text(
                                           event.title,
                                           style: textTheme.headlineSmall?.copyWith(
@@ -232,210 +437,11 @@ class _HeroSectionWidgetState extends State<HeroSectionWidget> {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
-                                        SizedBox(height: spacing.m),
-                                        ElevatedButton(
-                                          onPressed: () {
-                                         // onTap omitted: uses EventCardWidget default context.go navigation;
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: colorScheme.primary,
-                                            foregroundColor: colorScheme.onPrimary,
-                                            padding: EdgeInsets.symmetric(horizontal: spacing.l, vertical: spacing.s),
-                                          ),
-                                          child: Text(event.eventType == 'trip' ? 'Explore Trip' : 'View Details'),
-                                        ),
                                       ],
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ),
-                        );
-                      }),
-                    );
-                  },
-                ),
-                // --- Page indicator dots for multi-card carousel ---
-                if (pageCount > 1)
-                  Positioned(
-                    bottom: 22,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(pageCount, (index) =>
-                        MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: () {
-                              _pageController.animateToPage(
-                                index,
-                                duration: const Duration(milliseconds: 400),
-                                curve: Curves.easeInOut,
-                              );
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              width: _currentPage == index ? 16 : 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: _currentPage == index
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.primary.withOpacity(0.4),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        }
-
-        // --- Step 1: Single hero card, centered with max height and consistent margins ---
-        return SizedBox(
-          height: actualHeight + spacing.m * 2,
-          child: Stack(
-            children: [
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: SizedBox(
-                    height: actualHeight,
-                    width: heroWidth > screenWidth ? screenWidth - horizontalPadding * 2 : heroWidth,
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: events.length,
-                      onPageChanged: (index) {
-                        setState(() {
-                          _currentPage = index;
-                        });
-                      },
-                      itemBuilder: (context, index) {
-                        final event = events[index];
-                        String displayDescription = event.shortSummary?.trim() ?? '';
-                        if (displayDescription.isEmpty && event.descriptionHtml != null) {
-                          displayDescription = event.descriptionHtml!
-                              .replaceAll(RegExp(r'<[^>]*>|&nbsp;'), ' ')
-                              .replaceAll(RegExp(r'\s+'), ' ')
-                              .trim();
-                          const maxLength = 150;
-                          if (displayDescription.length > maxLength) {
-                            displayDescription = '${displayDescription.substring(0, maxLength)}...';
-                          }
-                        }
-                        return Card(
-                          margin: EdgeInsets.zero,
-                          clipBehavior: Clip.antiAlias,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(spacing.borderRadiusLarge),
-                          ),
-                          elevation: 4.0,
-                          child: AspectRatio(
-                            aspectRatio: 16 / 9,
-                            child: Stack(
-                              children: [
-                                if (event.mainImageUrl != null && event.mainImageUrl!.isNotEmpty)
-                                  Positioned.fill(
-                                    child: CachedNetworkImage(
-                                      imageUrl: event.mainImageUrl!,
-                                      fit: BoxFit.cover,
-                                      placeholder: (context, url) => Container(
-                                        color: colorScheme.surfaceContainerHighest,
-                                        child: Center(child: CircularProgressIndicator(color: colorScheme.primary)),
-                                      ),
-                                      errorWidget: (context, url, error) => Container(
-                                        color: colorScheme.surfaceContainerHighest,
-                                        child: Icon(Icons.broken_image_rounded, size: spacing.iconSizeLarge, color: colorScheme.errorContainer),
-                                      ),
-                                    ),
-                                  )
-                                else
-                                  Positioned.fill(
-                                    child: Container(
-                                      color: colorScheme.surfaceContainerHighest,
-                                      child: Icon(Icons.image_outlined, size: spacing.iconSizeLarge, color: colorScheme.onSurfaceVariant.withOpacity(0.5)),
-                                    ),
-                                  ),
-                                Positioned.fill(
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.black.withOpacity(0.7),
-                                          Colors.black.withOpacity(0.5),
-                                          Colors.transparent,
-                                        ],
-                                        begin: Alignment.bottomCenter,
-                                        end: Alignment.topCenter,
-                                        stops: const [0.0, 0.4, 1.0],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: spacing.cardPadding,
-                                  left: spacing.cardPadding,
-                                  right: spacing.cardPadding,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        event.title,
-                                        style: textTheme.headlineSmall?.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          shadows: [
-                                            Shadow(
-                                              blurRadius: 4.0,
-                                              color: Colors.black.withOpacity(0.5),
-                                              offset: const Offset(1.0, 1.0),
-                                            ),
-                                          ]
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      if (displayDescription.isNotEmpty) ...[
-                                        SizedBox(height: spacing.s),
-                                        Text(
-                                          displayDescription,
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            color: Colors.white.withOpacity(0.9),
-                                             shadows: [
-                                              Shadow(
-                                                blurRadius: 2.0,
-                                                color: Colors.black.withOpacity(0.7),
-                                                offset: const Offset(1.0, 1.0),
-                                              ),
-                                            ]
-                                          ),
-                                          maxLines: 3,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                      SizedBox(height: spacing.m),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                       // onTap omitted: uses EventCardWidget default context.go navigation;
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: colorScheme.primary,
-                                          foregroundColor: colorScheme.onPrimary,
-                                          padding: EdgeInsets.symmetric(horizontal: spacing.l, vertical: spacing.s),
-                                        ),
-                                        child: Text(event.eventType == 'trip' ? 'Explore Trip' : 'View Details'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         );

@@ -13,6 +13,8 @@ import 'package:eventshop_cursor/features/event_details/presentation/widgets/tab
 import 'package:eventshop_cursor/features/event_details/presentation/bloc/product/product_bloc.dart';
 import 'package:eventshop_cursor/features/event_details/data/repositories/product_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:eventshop_cursor/core/navigation/route_names.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/overview_tab/overview_tab.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/tickets_tab/tickets_tab.dart';
 import 'package:eventshop_cursor/features/event_details/presentation/widgets/tabs/trip_info_tab/trip_info_tab.dart';
@@ -62,6 +64,41 @@ class _EventDetailScreenView extends StatefulWidget {
 }
 
 class _EventDetailScreenViewState extends State<_EventDetailScreenView> with SingleTickerProviderStateMixin {
+  Map<String, dynamic>? _navExtras;
+
+  @override
+void didChangeDependencies() {
+  super.didChangeDependencies();
+  // Always use GoRouterState.of(context).extra for navigation extras
+  final goRouterExtra = GoRouterState.of(context).extra;
+  if (goRouterExtra != null && goRouterExtra is Map<String, dynamic>) {
+    _navExtras = goRouterExtra;
+  }
+}
+
+  Widget _buildBackButton(BuildContext context) {
+  final canPop = Navigator.of(context).canPop();
+  final source = _navExtras != null ? _navExtras!['source'] as String? : null;
+  // Show back button if we can pop, or if we arrived via a known navigation source
+  if (canPop || source != null) {
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      onPressed: () {
+        if (source == 'search') {
+          final searchState = _navExtras?['searchState'] as Map<String, dynamic>?;
+          context.go(RouteNames.search, extra: {'restoreState': searchState ?? {}});
+        } else if (source == 'discovery' || source == 'discovery-hero') {
+          context.go(RouteNames.discovery);
+        } else if (canPop) {
+          Navigator.of(context).pop();
+        }
+      },
+    );
+  }
+  // Always return a widget to preserve AppBar alignment
+  return const SizedBox.shrink();
+}
   late ScrollController _scrollController;
   bool _isAppBarSolid = false;
   bool _showAppBarTitle = false;
@@ -192,6 +229,7 @@ class _EventDetailScreenViewState extends State<_EventDetailScreenView> with Sin
                 headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) { // innerBoxIsScrolled is no longer directly used for AppBar styling here
                   return <Widget>[
                     SliverAppBar(
+  leading: _buildBackButton(context),
                       title: _showAppBarTitle ? Text(event.title) : null, // Show title based on scroll
                       pinned: true,
                       floating: false, // Set to true if you want it to appear as soon as you scroll up

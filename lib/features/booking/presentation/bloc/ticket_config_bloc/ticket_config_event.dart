@@ -8,6 +8,11 @@ abstract class TicketConfigEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Resets the ticket configuration state to initial.
+class ResetTicketConfig extends TicketConfigEvent {
+  const ResetTicketConfig();
+}
+
 /// Starts the ticket configuration flow with a base product and the number of tickets.
 class InitializeTicketConfiguration extends TicketConfigEvent {
   final ProductModel baseProduct;

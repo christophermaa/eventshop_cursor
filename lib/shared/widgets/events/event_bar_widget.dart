@@ -174,7 +174,14 @@ class EventBarWidget extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       child: InkWell(
         borderRadius: BorderRadius.circular(borderRadius),
-        onTap: onTap,
+        onTap: () {
+  if (onTap != null) {
+    onTap!();
+  } else if (event.slug != null) {
+    context.go(RouteNames.eventDetailsPath(event.slug!));
+  }
+},
+
         child: Padding(
           padding: searchListView
               ? _withVerticalPadding(effectivePadding, top: 2, bottom: 2)
